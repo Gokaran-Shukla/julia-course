@@ -122,11 +122,11 @@ end
   }
   const CRun = {
     /* segs: [[fileName, code], …] run in order in one Julia process */
-    async run(segs, { stdin = "", words = "", timeoutMs = 90000 } = {}) {
+    async run(segs, { stdin = "", words = "", timeoutMs = 90000, raw = false } = {}) {
       if (typeof segs === "string") segs = [["main.jl", segs]];
       const t0 = performance.now();
       const req = {
-        source: wrapper(segs, words), lang: "julia", allowStoreCodeDebug: false,
+        source: raw ? segs[0][1] : wrapper(segs, words), lang: "julia", allowStoreCodeDebug: false,
         options: { userArguments: "", executeParameters: { args: [], stdin },
           compilerOptions: { executorRequest: true, skipAsm: true, overrides: [] },
           filters: { execute: true, binary: false }, tools: [], libraries: [] },
