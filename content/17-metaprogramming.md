@@ -15,7 +15,7 @@ s = :x                            # a Symbol: a name
 println(typeof(s), " ", s)
 ex = :(a + 2b)                    # a quoted expression: not evaluated
 println(typeof(ex), " ", ex, " head=", ex.head, " args=", ex.args)
-dump(ex)
+println(ex.args[3].head, " ", ex.args[3].args)        # the sub-expression 2b is itself a call
 a, b = 1, 10
 println(eval(ex))                 # evaluate it (in the global scope of the current module)
 ex2 = Meta.parse("sin(x)^2 + cos(x)^2")
@@ -424,8 +424,6 @@ M = rand(1:9, 3, 3)
 @einsum tr_check[i] := M[i, i]                    # a repeated index on one array: the diagonal
 println("diagonal:              ", tr_check == [M[i, i] for i in 1:3], " (integer arrays keep Int: ", eltype(tr_check), ")")
 
-println("\ngenerated code for C[i, j] := A[i, k] * B[k, j]:")
-println(Base.remove_linenums!(@macroexpand @einsum C[i, j] := A[i, k] * B[k, j]))
 
 Abig, Bbig = rand(200, 200), rand(200, 200)
 mul_einsum(A, B) = (@einsum C[i, j] := A[i, k] * B[k, j]; C)
@@ -440,5 +438,21 @@ println("\n200×200: @einsum ", round(@elapsed(mul_einsum(Abig, Bbig)) * 1e3; di
 
 **Creating or overwriting.** For `:=`, the macro emits an allocation with `zeros` of the promoted element type of all arrays involved and the lengths of the output ranges; for `=`, it writes into the existing array. The whole result is wrapped in `esc`, because all the names in it (`A`, `B`, `C`, `i`, `j`, `k`) are the user's: the loop variables become locals of the user's scope, and `C` is assigned there.
 
-**Results.** All contractions match Base. `@macroexpand` shows ordinary nested loops: there is no interpretation at run time, which is why macros give notation without overhead. Against optimised BLAS, the naive triple loop is slower for large matrices (BLAS uses blocking, SIMD and multiple threads; Module 19), which is why real Einstein-summation packages (Tullio.jl, TensorOperations.jl) generate tiled, vectorised and threaded loops, or call BLAS when the contraction is a matrix product.
+**Results.** All contractions match Base. In the REPL, `@macroexpand @einsum C[i, j] := A[i, k] * B[k, j]` shows the generated code (printing large expressions is slow to compile, so it is left out of the online version). Without line-number nodes it reads:
+
+```text
+C = zeros(promote_type(eltype(A), eltype(B)), length(axes(A, 1)), length(axes(B, 2)))
+@inbounds for j = axes(B, 2)
+    for i = axes(A, 1)
+        var"##acc#257" = zero(eltype(C))
+        for k = axes(A, 2)
+            var"##acc#257" += A[i, k] * B[k, j]
+        end
+        C[i, j] = var"##acc#257"
+    end
+end
+C
+```
+
+These are ordinary nested loops: there is no interpretation at run time, which is why macros give notation without overhead. Against optimised BLAS, the naive triple loop is slower for large matrices (BLAS uses blocking, SIMD and multiple threads; Module 19), which is why real Einstein-summation packages (Tullio.jl, TensorOperations.jl) generate tiled, vectorised and threaded loops, or call BLAS when the contraction is a matrix product.
 :::
