@@ -774,6 +774,7 @@ def build() -> None:
         "window.CM_MANIFEST=" + json.dumps(manifest, ensure_ascii=False) + ";\n")
     (OUT / "assets" / "check-data.json").write_text(json.dumps(checkdata, ensure_ascii=False))
     (OUT / "_check.html").write_text(CHECK_PAGE)
+    (OUT / "_probe.html").write_text(PROBE_PAGE)
     (OUT / "assets" / "quizbank.js").write_text("window.CM_QUIZBANK=" + json.dumps(quizbank, ensure_ascii=False) + ";\n")
 
     nav = sidebar(modules, "", "")
@@ -917,6 +918,28 @@ CHECK_PAGE = r"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>check</
   document.title = "DONE " + (bad ? "FAIL" : "OK");
 })();
 </script></body></html>"""
+
+
+
+# Developer tool: run arbitrary code on the online runner.  Open _probe.html#<base64url of the code>;
+# several programs can be separated by a line "#----".  Reports exit code, time, stdout and stderr.
+PROBE_PAGE = r"""<!doctype html><meta charset="utf-8"><title>probe</title>
+<body data-root="" data-page="probe"><pre id="o">running…</pre>
+<script src="assets/app.js"></script>
+<script>
+(async () => {
+  const h = location.hash.slice(1).replace(/-/g, "+").replace(/_/g, "/");
+  const src = new TextDecoder().decode(Uint8Array.from(atob(h), (c) => c.charCodeAt(0)));
+  const o = document.getElementById("o"); o.textContent = "";
+  for (const [k, code] of src.split(/\n#----\n/).entries()) {
+    const t0 = performance.now();
+    const r = await CMRun.run([["main.jl", code]], {});
+    o.textContent += `== program ${k + 1}: code=${r.code} timedOut=${r.timedOut} ${Math.round(performance.now() - t0)} ms\nOUT:\n${r.out}\nERR:\n${r.err}\n\n`;
+  }
+  document.title = "DONE";
+})();
+</script></body>
+"""
 
 
 if __name__ == "__main__":

@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>probe</title>
+<body data-root="" data-page="probe"><pre id="o">running…</pre>
+<script src="assets/app.js"></script>
+<script>
+(async () => {
+  const h = location.hash.slice(1).replace(/-/g, "+").replace(/_/g, "/");
+  const src = new TextDecoder().decode(Uint8Array.from(atob(h), (c) => c.charCodeAt(0)));
+  const o = document.getElementById("o"); o.textContent = "";
+  for (const [k, code] of src.split(/\n#----\n/).entries()) {
+    const t0 = performance.now();
+    const r = await CMRun.run([["main.jl", code]], {});
+    o.textContent += `== program ${k + 1}: code=${r.code} timedOut=${r.timedOut} ${Math.round(performance.now() - t0)} ms\nOUT:\n${r.out}\nERR:\n${r.err}\n\n`;
+  }
+  document.title = "DONE";
+})();
+</script></body>
