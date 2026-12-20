@@ -242,7 +242,7 @@ See also `erf` in SpecialFunctions.jl for the cumulative distribution.
 """
 gaussian(x; μ=0.0, σ=1.0) = exp(-(x - μ)^2 / (2σ^2)) / (σ * sqrt(2π))
 
-using Markdown                        # loaded automatically in the REPL
+import REPL                           # loaded in the REPL anyway; makes @doc return formatted Markdown
 println(gaussian(0.0))
 println(@doc gaussian)                # what ?gaussian shows in the REPL
 ```
@@ -539,31 +539,17 @@ using Test
 # in a real package: using Spectra
 
 @testset "Spectra" begin
-    @testset "construction" begin
-        s = Spectrum(1:5, [0, 1, 0, 1, 0])
-        @test length(s) == 5 && s.energy isa Vector{Float64}
-        @test_throws DimensionMismatch Spectrum(1:3, [1, 2])
-        @test_throws ArgumentError Spectrum([1, 3, 2], [0, 0, 0])
-    end
-    @testset "integrate" begin
-        @test integrate(Spectrum(0:2, [1, 1, 1])) == 2.0              # constant
-        @test integrate(Spectrum(0:0.5:2, 2 .* (0:0.5:2))) ≈ 4.0      # linear: exact
-        g = Spectrum(range(-8, 8; length=2001), exp.(-range(-8, 8; length=2001) .^ 2))
-        @test integrate(g) ≈ sqrt(π) rtol = 1e-6                     # Gaussian
-    end
-    @testset "smooth" begin
-        s = Spectrum(1:7, [0, 0, 0, 7, 0, 0, 0])
-        @test smooth(s, 0).intensity == s.intensity                  # w = 0 changes nothing
-        @test smooth(s, 1).intensity[3:5] ≈ [7 / 3, 7 / 3, 7 / 3]
-        @test_throws ArgumentError smooth(s, -1)
-    end
-    @testset "find_peaks" begin
-        x = 0:0.1:10
-        y = 3 .* exp.(-(x .- 3) .^ 2 ./ 0.1) .+ exp.(-(x .- 7) .^ 2 ./ 0.1)
-        @test find_peaks(Spectrum(x, y); prominence=0.5) ≈ [3.0, 7.0]
-        @test find_peaks(Spectrum(x, y); prominence=2.0) ≈ [3.0]
-        @test isempty(find_peaks(Spectrum(1:5, [1, 2, 3, 4, 5]); prominence=0.1))
-    end
+    s = Spectrum(1:7, [0, 0, 0, 7, 0, 0, 0])
+    @test length(s) == 7 && s.energy isa Vector{Float64}
+    @test_throws ArgumentError Spectrum([1, 3, 2], [0, 0, 0])
+    @test integrate(Spectrum(0:0.5:2, 2 .* (0:0.5:2))) ≈ 4.0         # linear: exact
+    g = range(-8, 8; length=2001)
+    @test integrate(Spectrum(g, exp.(-g .^ 2))) ≈ sqrt(π) rtol = 1e-6  # Gaussian
+    @test smooth(s, 1).intensity[3:5] ≈ [7 / 3, 7 / 3, 7 / 3]
+    x = 0:0.1:10
+    y = 3 .* exp.(-(x .- 3) .^ 2 ./ 0.1) .+ exp.(-(x .- 7) .^ 2 ./ 0.1)
+    @test find_peaks(Spectrum(x, y); prominence=0.5) ≈ [3.0, 7.0]
+    @test find_peaks(Spectrum(x, y); prominence=2.0) ≈ [3.0]
 end
 """)
 
@@ -606,7 +592,7 @@ println("integrated intensity: raw ", round(integrate(raw); digits=1), ", smooth
 
 **The algorithms.** `smooth` is a moving average with a window that shrinks at the edges, using views to avoid copying. `find_peaks` uses **topographic prominence**: walk left and right from each local maximum while the signal stays below the peak, record the lowest point on each side, and accept the peak if it rises at least `prominence` above the higher of those two minima. Noise creates many tiny local maxima, and prominence is what filters them out (this is how `scipy.signal.find_peaks` and Peaks.jl work). `integrate` is the trapezoidal rule.
 
-**The tests** follow section 12.4: exact cases (constants and linear functions for the trapezoid rule), a known integral (∫e^{−x²} = √π), invariants (smoothing preserves constants, w = 0 changes nothing), the error cases, and peak finding at two prominence thresholds.
+**The tests** follow section 12.4: validation, an exact case (the trapezoid rule is exact for linear functions), a known integral (∫e^{−x²} = √π), a hand-computed smoothing result, and peak finding at two prominence thresholds. A real package would test more (edge cases, every error path, nested `@testset`s per file); the suite is kept short here because each `@test` is compiled when the tests run, and the online runner has a 20-second limit.
 
 **The demonstration** adds noise to two Gaussian peaks on a sloped background: the raw data contain hundreds of tiny local maxima, and the prominence threshold alone can't reliably separate noise from signal, but after smoothing, a prominence of 5 finds exactly the two physical peaks near 6.2 and 13.5. Smoothing preserves the integrated intensity, as the moving average's test promised.
 :::

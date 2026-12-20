@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Julia Compiles · Julia Mastery</title>
+<meta name="description" content="An interactive Julia course for science and engineering, from beginner to expert, with tutorials, diagrams and step-by-step memory visualizations, single- and multiple-answer quizzes and an auto-graded exercise for every concept, and an ambitious project after every module, all with line-by-line solutions. Readers run Julia in the browser. Similar to an online textbook or tutorial site.">
+<meta name="description" content="Julia for science and engineering, from first program to expert: multiple dispatch, types, performance, numerics and parallel computing">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232856b6'/><text x='50' y='72' font-size='44' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>jl</text></svg>">
+<script>try{var t=localStorage.getItem('cxx-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+
+</head>
+<body data-page="module" data-root="../">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">jl</span> <span>Julia Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="../playground.html">Playground</a>
+    <a href="../arena.html">Practice Arena</a>
+    <a href="../progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="../modules/01-how-julia-works.html" data-mod="01-how-julia-works"><span class="mnum">1</span><span class="mtitle">How Julia Works</span><span class="mprog" data-mod="01-how-julia-works"></span></a></li><li class=""><a href="../modules/02-numbers-types-variables.html" data-mod="02-numbers-types-variables"><span class="mnum">2</span><span class="mtitle">Numbers, Types and Variables</span><span class="mprog" data-mod="02-numbers-types-variables"></span></a></li><li class=""><a href="../modules/03-control-flow-and-functions.html" data-mod="03-control-flow-and-functions"><span class="mnum">3</span><span class="mtitle">Control Flow and Functions</span><span class="mprog" data-mod="03-control-flow-and-functions"></span></a></li><li class=""><a href="../modules/04-strings-and-text.html" data-mod="04-strings-and-text"><span class="mnum">4</span><span class="mtitle">Strings and Text</span><span class="mprog" data-mod="04-strings-and-text"></span></a></li><li class=""><a href="../modules/05-collections.html" data-mod="05-collections"><span class="mnum">5</span><span class="mtitle">Collections: Arrays, Tuples, Dictionaries and Sets</span><span class="mprog" data-mod="05-collections"></span></a></li><li class=""><a href="../modules/06-arrays-in-depth.html" data-mod="06-arrays-in-depth"><span class="mnum">6</span><span class="mtitle">Arrays in Depth</span><span class="mprog" data-mod="06-arrays-in-depth"></span></a></li><li class="side-part">Part II · The Julia Way</li><li class=""><a href="../modules/07-composite-types.html" data-mod="07-composite-types"><span class="mnum">7</span><span class="mtitle">Composite Types</span><span class="mprog" data-mod="07-composite-types"></span></a></li><li class=""><a href="../modules/08-the-type-system.html" data-mod="08-the-type-system"><span class="mnum">8</span><span class="mtitle">The Type System</span><span class="mprog" data-mod="08-the-type-system"></span></a></li><li class=""><a href="../modules/09-multiple-dispatch.html" data-mod="09-multiple-dispatch"><span class="mnum">9</span><span class="mtitle">Multiple Dispatch</span><span class="mprog" data-mod="09-multiple-dispatch"></span></a></li><li class=""><a href="../modules/10-interfaces-and-generic-programming.html" data-mod="10-interfaces-and-generic-programming"><span class="mnum">10</span><span class="mtitle">Interfaces and Generic Programming</span><span class="mprog" data-mod="10-interfaces-and-generic-programming"></span></a></li><li class=""><a href="../modules/11-error-handling.html" data-mod="11-error-handling"><span class="mnum">11</span><span class="mtitle">Error Handling</span><span class="mprog" data-mod="11-error-handling"></span></a></li><li class=""><a href="../modules/12-modules-packages-projects.html" data-mod="12-modules-packages-projects"><span class="mnum">12</span><span class="mtitle">Modules, Packages and Projects</span><span class="mprog" data-mod="12-modules-packages-projects"></span></a></li><li class=""><a href="../modules/13-functional-programming.html" data-mod="13-functional-programming"><span class="mnum">13</span><span class="mtitle">Functional Programming and Higher-Order Functions</span><span class="mprog" data-mod="13-functional-programming"></span></a></li><li class="side-part">Part III · Performance</li><li class="active"><a href="../modules/14-how-julia-compiles.html" data-mod="14-how-julia-compiles"><span class="mnum">14</span><span class="mtitle">How Julia Compiles</span><span class="mprog" data-mod="14-how-julia-compiles"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a></div></aside>
+  <main class="content" id="main">
+<article class="module" data-module="14-how-julia-compiles">
+  <div class="module-hero">
+    <div class="kicker">Module 14 <span class="pill focus">★★★ Core</span><span class="pill">⏱ 9 h</span><span class="pill">2 quizzes</span><span class="pill">2 exercises</span></div>
+    <h1>How Julia Compiles</h1>
+    <p class="lede">The compilation pipeline in detail (parsing, macro expansion, lowering, type inference, optimisation, LLVM, native code) and the tools that show each stage (Meta.parse, @macroexpand, @code_lowered, @code_typed, @code_llvm, @code_native); methods, method instances and specialisation, including when Julia deliberately does not specialise (@nospecialize, Function, Type and Vararg arguments); type inference, inferred return types and what makes them abstract; inlining, constant propagation and compile-time evaluation; world age, redefining methods, invokelatest and invalidation; compilation latency and how precompilation, precompile statements and package images reduce it. Project: a compilation profiler that separates compile time from run time and flags functions whose return type can&#x27;t be inferred.</p>
+    <div class="mod-score" data-mod="14-how-julia-compiles"></div>
+  </div>
+  <details class="toc" open><summary>In this module</summary><ol><li><a href="#14-1-the-pipeline-stage-by-stage">14.1 The pipeline, stage by stage</a></li><li><a href="#14-2-methods-method-instances-and-specialisation">14.2 Methods, method instances and specialisation</a></li><li><a href="#14-3-type-inference">14.3 Type inference</a></li><li><a href="#14-4-inlining-constant-propagation-and-compile-time-evaluation">14.4 Inlining, constant propagation and compile-time evaluation</a></li><li><a href="#14-5-world-age-and-redefinition">14.5 World age and redefinition</a></li><li><a href="#14-6-latency-compile-time-versus-run-time">14.6 Latency: compile time versus run time</a></li><li><a href="#exercises">Exercises</a></li><li><a href="#challenge-questions">Challenge questions</a></li><li><a href="#module-project-a-compilation-profiler">Module project: a compilation profiler</a></li></ol></details>
+  <p>Module 1 sketched how Julia turns source code into machine code: lazily, the first time a function is called with particular argument types, specialised for those types. Part III is about performance, and performance in Julia is mostly about <strong>helping that compiler</strong>: giving it code whose types it can infer, so it can produce the same machine code a C compiler would. This module looks at the compiler closely enough that the rules of Module 15 stop being folklore and become consequences.</p>
+<h2 id="14-1-the-pipeline-stage-by-stage"><a class="anchor" href="#14-1-the-pipeline-stage-by-stage">#</a>14.1 The pipeline, stage by stage</h2>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">ex</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Meta</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="s">"y = 2x + sin(x)"</span><span class="p">)</span><span class="w">          </span><span class="c"># text → expression tree</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">ex</span><span class="p">,</span><span class="w"> </span><span class="s">"   "</span><span class="p">,</span><span class="w"> </span><span class="n">typeof</span><span class="p">(</span><span class="n">ex</span><span class="p">),</span><span class="w"> </span><span class="s">"   "</span><span class="p">,</span><span class="w"> </span><span class="n">ex</span><span class="o">.</span><span class="n">head</span><span class="p">,</span><span class="w"> </span><span class="s">"   "</span><span class="p">,</span><span class="w"> </span><span class="n">ex</span><span class="o">.</span><span class="n">args</span><span class="p">)</span>
+</span><span class="ln"><span class="n">dump</span><span class="p">(</span><span class="n">Meta</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="s">"2x + 1"</span><span class="p">))</span><span class="w">                  </span><span class="c"># the full tree structure</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="nd">@macroexpand</span><span class="w"> </span><span class="nd">@assert</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="s">"x must be positive"</span><span class="p">)</span><span class="w">   </span><span class="c"># macros are expanded before lowering</span>
+</span></code></pre><textarea class="raw" hidden>ex = Meta.parse(&quot;y = 2x + sin(x)&quot;)          # text → expression tree
+println(ex, &quot;   &quot;, typeof(ex), &quot;   &quot;, ex.head, &quot;   &quot;, ex.args)
+dump(Meta.parse(&quot;2x + 1&quot;))                  # the full tree structure
+println(@macroexpand @assert x &gt; 0 &quot;x must be positive&quot;)   # macros are expanded before lowering</textarea></div>
+<p>Parsing produces an <code>Expr</code>, Julia's representation of code as data (Module 17 manipulates these directly). <strong>Macros</strong> run next, transforming expressions into other expressions. Then <strong>lowering</strong> turns structured code into a flat sequence of simple statements with explicit control flow:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">InteractiveUtils</span>
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">clamp_sum</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">lo</span><span class="p">,</span><span class="w"> </span><span class="n">hi</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">zero</span><span class="p">(</span><span class="n">eltype</span><span class="p">(</span><span class="n">v</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">v</span>
+</span><span class="ln"><span class="w">        </span><span class="n">s</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">clamp</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">lo</span><span class="p">,</span><span class="w"> </span><span class="n">hi</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">s</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">display</span><span class="p">(</span><span class="nd">@code_lowered</span><span class="w"> </span><span class="n">clamp_sum</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">],</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">))</span>
+</span></code></pre><textarea class="raw" hidden>using InteractiveUtils
+function clamp_sum(v, lo, hi)
+    s = zero(eltype(v))
+    for x in v
+        s += clamp(x, lo, hi)
+    end
+    return s
+end
+display(@code_lowered clamp_sum([1, 5, 9], 2, 8))</textarea></div>
+<p>The <code>for</code> loop has become calls to <code>iterate</code>, a test for <code>nothing</code>, and <code>goto</code>s: exactly the iteration protocol of Module 10. Lowered code is still untyped and generic. The decisive step is <strong>type inference</strong>, run when the function is first called with concrete argument types:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">InteractiveUtils</span>
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">clamp_sum</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">lo</span><span class="p">,</span><span class="w"> </span><span class="n">hi</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">zero</span><span class="p">(</span><span class="n">eltype</span><span class="p">(</span><span class="n">v</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">v</span>
+</span><span class="ln"><span class="w">        </span><span class="n">s</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">clamp</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">lo</span><span class="p">,</span><span class="w"> </span><span class="n">hi</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">s</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">display</span><span class="p">(</span><span class="nd">@code_typed</span><span class="w"> </span><span class="n">clamp_sum</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">],</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">))</span>
+</span></code></pre><textarea class="raw" hidden>using InteractiveUtils
+function clamp_sum(v, lo, hi)
+    s = zero(eltype(v))
+    for x in v
+        s += clamp(x, lo, hi)
+    end
+    return s
+end
+display(@code_typed clamp_sum([1, 5, 9], 2, 8))</textarea></div>
+<p>Every statement now has a type annotation (<code>::Int64</code>), the calls to <code>iterate</code>, <code>clamp</code> and <code>+</code> have been <strong>inlined</strong> into primitive operations (<code>Base.slt_int</code>, <code>Base.add_int</code>, <code>Base.arrayref</code>-style memory loads), and the return type is known. From here, LLVM produces optimised native code, which <code>@code_llvm</code> and <code>@code_native</code> show. The whole loop compiles to a handful of instructions per element, often vectorised with SIMD.</p>
+<figure class="diagram dg-flow"><div class="svgbox"><svg class="dg" viewBox="0 0 1124 114" width="1124" role="img"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahead"/></marker></defs><rect class="ffile" x="10" y="10" width="124" height="38" rx="6"/><text class="ffile-t" x="72" y="34" text-anchor="middle">call f(args)</text><line class="farrow" x1="137" y1="29" x2="161" y2="29" marker-end="url(#ah)"/><rect class="fproc" x="166.39999999999998" y="10" width="280" height="38" rx="20"/><text class="fproc-t" x="306" y="34" text-anchor="middle">method lookup by argument types</text><line class="farrow" x1="450" y1="29" x2="474" y2="29" marker-end="url(#ah)"/><rect class="ffile" x="478.59999999999997" y="10" width="75" height="38" rx="6"/><text class="ffile-t" x="516" y="34" text-anchor="middle">method</text><line class="farrow" x1="557" y1="29" x2="581" y2="29" marker-end="url(#ah)"/><rect class="fproc" x="585.8" y="10" width="297" height="38" rx="20"/><text class="fproc-t" x="734" y="34" text-anchor="middle">already compiled for these types?</text><line class="farrow" x1="885" y1="29" x2="909" y2="29" marker-end="url(#ah)"/><rect class="ffile" x="914.3999999999999" y="10" width="149" height="38" rx="6"/><text class="ffile-t" x="989" y="34" text-anchor="middle">run native code</text><rect class="ffile" x="10" y="66" width="75" height="38" rx="6"/><text class="ffile-t" x="48" y="90" text-anchor="middle">method</text><line class="farrow" x1="88" y1="85" x2="112" y2="85" marker-end="url(#ah)"/><rect class="fproc" x="117.19999999999999" y="66" width="297" height="38" rx="20"/><text class="fproc-t" x="266" y="90" text-anchor="middle">no: type inference + optimisation</text><line class="farrow" x1="417" y1="85" x2="441" y2="85" marker-end="url(#ah)"/><rect class="ffile" x="445.79999999999995" y="66" width="92" height="38" rx="6"/><text class="ffile-t" x="492" y="90" text-anchor="middle">typed IR</text><line class="farrow" x1="540" y1="85" x2="564" y2="85" marker-end="url(#ah)"/><rect class="fproc" x="569.4" y="66" width="70" height="38" rx="20"/><text class="fproc-t" x="604" y="90" text-anchor="middle">LLVM</text><line class="farrow" x1="642" y1="85" x2="666" y2="85" marker-end="url(#ah)"/><rect class="ffile" x="671.4" y="66" width="116" height="38" rx="6"/><text class="ffile-t" x="730" y="90" text-anchor="middle">native code</text><line class="farrow" x1="791" y1="85" x2="815" y2="85" marker-end="url(#ah)"/><rect class="fproc" x="819.5999999999999" y="66" width="92" height="38" rx="20"/><text class="fproc-t" x="865" y="90" text-anchor="middle">cache it</text><line class="farrow" x1="914" y1="85" x2="938" y2="85" marker-end="url(#ah)"/><rect class="ffile" x="943.1999999999999" y="66" width="149" height="38" rx="6"/><text class="ffile-t" x="1018" y="90" text-anchor="middle">run native code</text></svg></div><figcaption>What happens on the first call of a method with new argument types</figcaption></figure>
+<h2 id="14-2-methods-method-instances-and-specialisation"><a class="anchor" href="#14-2-methods-method-instances-and-specialisation">#</a>14.2 Methods, method instances and specialisation</h2>
+<p>A <strong>method</strong> is what you write (<code>f(x::Number) = …</code>). A <strong>method instance</strong> is that method specialised for concrete argument types (<code>f(::Int64)</code>, <code>f(::Float64)</code>); each has its own inferred, optimised and compiled code. You can watch them appear:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">f</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
+</span><span class="ln"><span class="n">count_instances</span><span class="p">(</span><span class="n">m</span><span class="o">::</span><span class="kt">Method</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">collect</span><span class="p">(</span><span class="n">Base</span><span class="o">.</span><span class="n">specializations</span><span class="p">(</span><span class="n">m</span><span class="p">)))</span>
+</span><span class="ln"><span class="n">m</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">only</span><span class="p">(</span><span class="n">methods</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"instances before any call: "</span><span class="p">,</span><span class="w"> </span><span class="n">count_instances</span><span class="p">(</span><span class="n">m</span><span class="p">))</span>
+</span><span class="ln"><span class="n">f</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="mi">2</span><span class="p">);</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w">                     </span><span class="c"># Int64: compiled once, reused</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"after three Int calls:     "</span><span class="p">,</span><span class="w"> </span><span class="n">count_instances</span><span class="p">(</span><span class="n">m</span><span class="p">))</span>
+</span><span class="ln"><span class="n">f</span><span class="p">(</span><span class="mf">1.0</span><span class="p">);</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="mi">1</span><span class="o">//</span><span class="mi">2</span><span class="p">);</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="kt">Int8</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"after Float64, Rational, Int8: "</span><span class="p">,</span><span class="w"> </span><span class="n">count_instances</span><span class="p">(</span><span class="n">m</span><span class="p">))</span>
+</span><span class="ln"><span class="k">for</span><span class="w"> </span><span class="n">mi</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">Base</span><span class="o">.</span><span class="n">specializations</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">println</span><span class="p">(</span><span class="s">"   "</span><span class="p">,</span><span class="w"> </span><span class="n">mi</span><span class="o">.</span><span class="n">specTypes</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre><textarea class="raw" hidden>f(x) = 2x + 1
+count_instances(m::Method) = length(collect(Base.specializations(m)))
+m = only(methods(f))
+println(&quot;instances before any call: &quot;, count_instances(m))
+f(1); f(2); f(3)                     # Int64: compiled once, reused
+println(&quot;after three Int calls:     &quot;, count_instances(m))
+f(1.0); f(1//2); f(Int8(3))
+println(&quot;after Float64, Rational, Int8: &quot;, count_instances(m))
+for mi in Base.specializations(m)
+    println(&quot;   &quot;, mi.specTypes)
+end</textarea></div>
+<p>Each distinct combination of argument types creates one method instance, compiled once and cached. This is why Julia code is fast <em>and</em> generic: you write <code>f</code> once, and the compiler writes a specialised version for every type you use it with.</p>
+<h3 id="when-julia-does-not-specialise"><a class="anchor" href="#when-julia-does-not-specialise">#</a>When Julia does not specialise</h3>
+<p>Specialising on every argument could compile an unbounded number of versions, so Julia applies a few heuristics: it does <strong>not</strong> specialise on an argument of type <code>Function</code>, <code>Type</code> or <code>Vararg</code> if the function only passes it on to another function without calling it (it still specialises when the function calls it). You can also ask for less specialisation explicitly, for code where compile time matters more than run time:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">describe</span><span class="p">(</span><span class="nd">@nospecialize</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">string</span><span class="p">(</span><span class="n">typeof</span><span class="p">(</span><span class="n">x</span><span class="p">),</span><span class="w"> </span><span class="s">" with "</span><span class="p">,</span><span class="w"> </span><span class="n">sizeof</span><span class="p">(</span><span class="n">x</span><span class="p">),</span><span class="w"> </span><span class="s">" bytes"</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">describe</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span><span class="w"> </span><span class="n">describe</span><span class="p">(</span><span class="mf">1.0</span><span class="p">);</span><span class="w"> </span><span class="n">describe</span><span class="p">(</span><span class="s">"abc"</span><span class="p">);</span><span class="w"> </span><span class="n">describe</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">]);</span><span class="w"> </span><span class="n">describe</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mf">2.0</span><span class="p">))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">length</span><span class="p">(</span><span class="n">collect</span><span class="p">(</span><span class="n">Base</span><span class="o">.</span><span class="n">specializations</span><span class="p">(</span><span class="n">only</span><span class="p">(</span><span class="n">methods</span><span class="p">(</span><span class="n">describe</span><span class="p">))))),</span><span class="w"> </span><span class="s">" instance(s) for 5 argument types"</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">describe</span><span class="p">(</span><span class="ss">:sym</span><span class="p">))</span>
+</span></code></pre><textarea class="raw" hidden>function describe(@nospecialize(x))
+    return string(typeof(x), &quot; with &quot;, sizeof(x), &quot; bytes&quot;)
+end
+describe(1); describe(1.0); describe(&quot;abc&quot;); describe([1, 2]); describe((1, 2.0))
+println(length(collect(Base.specializations(only(methods(describe))))), &quot; instance(s) for 5 argument types&quot;)
+println(describe(:sym))</textarea></div>
+<p><code>@nospecialize</code> makes Julia compile one generic version for all argument types (with dynamic dispatch inside). It is used in code that handles many types but isn't performance-critical, such as printing, logging and REPL utilities, to keep compilation latency down.</p>
+<h2 id="14-3-type-inference"><a class="anchor" href="#14-3-type-inference">#</a>14.3 Type inference</h2>
+<p>Type inference works out, for each method instance, the type of every variable and the return type. You can query its conclusions:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">InteractiveUtils</span>
+</span><span class="ln"><span class="n">pos</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">0</span><span class="w">               </span><span class="c"># returns x's type or Int</span>
+</span><span class="ln"><span class="n">safe_pos</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">zero</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w">    </span><span class="c"># always returns x's type</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">Base</span><span class="o">.</span><span class="n">return_types</span><span class="p">(</span><span class="n">pos</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">Int</span><span class="p">,)),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">Base</span><span class="o">.</span><span class="n">return_types</span><span class="p">(</span><span class="n">pos</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">Float64</span><span class="p">,)))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">Base</span><span class="o">.</span><span class="n">return_types</span><span class="p">(</span><span class="n">safe_pos</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">Float64</span><span class="p">,)))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">Base</span><span class="o">.</span><span class="n">return_types</span><span class="p">(</span><span class="n">parse</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">Type</span><span class="p">{</span><span class="kt">Int</span><span class="p">},</span><span class="w"> </span><span class="kt">String</span><span class="p">)))</span>
+</span><span class="ln"><span class="n">first_or_nothing</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">isempty</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="nb">nothing</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">v</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">Base</span><span class="o">.</span><span class="n">return_types</span><span class="p">(</span><span class="n">first_or_nothing</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">Vector</span><span class="p">{</span><span class="kt">Float64</span><span class="p">},)))</span>
+</span><span class="ln"><span class="n">read_any</span><span class="p">(</span><span class="n">d</span><span class="o">::</span><span class="kt">Dict</span><span class="p">{</span><span class="kt">String</span><span class="p">,</span><span class="kt">Any</span><span class="p">},</span><span class="w"> </span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">Base</span><span class="o">.</span><span class="n">return_types</span><span class="p">(</span><span class="n">read_any</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">Dict</span><span class="p">{</span><span class="kt">String</span><span class="p">,</span><span class="kt">Any</span><span class="p">},</span><span class="w"> </span><span class="kt">String</span><span class="p">)))</span>
+</span></code></pre><textarea class="raw" hidden>using InteractiveUtils
+pos(x) = x &gt; 0 ? x : 0               # returns x&#x27;s type or Int
+safe_pos(x) = x &gt; 0 ? x : zero(x)    # always returns x&#x27;s type
+println(Base.return_types(pos, (Int,)), &quot; &quot;, Base.return_types(pos, (Float64,)))
+println(Base.return_types(safe_pos, (Float64,)))
+println(Base.return_types(parse, (Type{Int}, String)))
+first_or_nothing(v) = isempty(v) ? nothing : v[1]
+println(Base.return_types(first_or_nothing, (Vector{Float64},)))
+read_any(d::Dict{String,Any}, k) = d[k]
+println(Base.return_types(read_any, (Dict{String,Any}, String)))</textarea></div>
+<ul>
+<li><code>pos(::Int)</code> is inferred as <code>Int64</code>, but <code>pos(::Float64)</code> as <code>Union{Float64, Int64}</code>: the function returns <em>different types depending on a value</em>, so the compiler can only describe the result as a union. Small unions are handled efficiently (Module 8), but every caller now has to branch on the type. <code>safe_pos</code> uses <code>zero(x)</code> and is <strong>type-stable</strong>: the return type depends only on the argument types.</li>
+<li><code>first_or_nothing</code> returns <code>Union{Nothing, Float64}</code>: intentional, fine.</li>
+<li><code>read_any</code> returns <code>Any</code>: values from a <code>Dict{String,Any}</code> can be anything, so everything downstream of them is dynamically typed. This is the main way type instability enters real code: containers with abstract element types, untyped struct fields, and global variables.</li>
+</ul>
+<p><strong>Type stability</strong> (the output type is determined by the input types, not their values) is the property the next module is built around. <code>@code_warntype</code> highlights every non-concrete type in a method instance; we will use it heavily in Module 15.</p>
+<div class="quiz" data-qid="14-how-julia-compiles-q1" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which of these functions are type-stable for a <code>Float64</code> argument? (Select all that apply.)</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="14-how-julia-compiles-q1"><span class="opt-text"><code>f(x) = x &gt; 0 ? x : zero(x)</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="14-how-julia-compiles-q1"><span class="opt-text"><code>g(x) = x &gt; 0 ? x : 0</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="14-how-julia-compiles-q1"><span class="opt-text"><code>h(x) = x &gt; 0 ? sqrt(x) : NaN</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="14-how-julia-compiles-q1"><span class="opt-text"><code>k(x) = x &gt; 0 ? x : nothing</code> (if a concrete type is required)</span></label><label class="opt" data-correct="1"><input type="checkbox" name="14-how-julia-compiles-q1"><span class="opt-text"><code>m(x) = round(Int, x)</code></span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p><code>f</code> and <code>h</code> always return a <code>Float64</code>. <code>g</code> returns a <code>Float64</code> or an <code>Int</code> depending on the value of <code>x</code>. <code>k</code> returns <code>Union{Float64, Nothing}</code>, which is not concrete (although it is a small union the compiler handles well, and often intended). <code>round(Int, x)</code> always returns an <code>Int</code>.</p></div></div>
+<h2 id="14-4-inlining-constant-propagation-and-compile-time-evaluation"><a class="anchor" href="#14-4-inlining-constant-propagation-and-compile-time-evaluation">#</a>14.4 Inlining, constant propagation and compile-time evaluation</h2>
+<p>After inference, the optimiser <strong>inlines</strong> small callees (replaces the call with the callee's body), which removes call overhead and, more importantly, exposes the combined code to further optimisation. Combined with <strong>constant propagation</strong>, it can make whole computations disappear:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">InteractiveUtils</span>
+</span><span class="ln"><span class="n">area</span><span class="p">(</span><span class="n">r</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">π</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">r</span><span class="o">^</span><span class="mi">2</span>
+</span><span class="ln"><span class="n">total_area</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">area</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">area</span><span class="p">(</span><span class="mf">2.0</span><span class="p">)</span><span class="w">          </span><span class="c"># all inputs are constants</span>
+</span><span class="ln"><span class="n">display</span><span class="p">(</span><span class="nd">@code_typed</span><span class="w"> </span><span class="n">total_area</span><span class="p">())</span>
+</span><span class="ln">
+</span><span class="ln"><span class="nd">@inline</span><span class="w"> </span><span class="n">square</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="w">                     </span><span class="c"># @inline: a strong hint to inline</span>
+</span><span class="ln"><span class="nd">@noinline</span><span class="w"> </span><span class="n">cube</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="w">                 </span><span class="c"># @noinline: keep it as a call (e.g. for profiling)</span>
+</span><span class="ln"><span class="n">use</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">square</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">cube</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+</span><span class="ln"><span class="n">display</span><span class="p">(</span><span class="nd">@code_typed</span><span class="w"> </span><span class="n">use</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</span></code></pre><textarea class="raw" hidden>using InteractiveUtils
+area(r) = π * r^2
+total_area() = area(1.0) + area(2.0)          # all inputs are constants
+display(@code_typed total_area())
+
+@inline square(x) = x * x                     # @inline: a strong hint to inline
+@noinline cube(x) = x * x * x                 # @noinline: keep it as a call (e.g. for profiling)
+use(x) = square(x) + cube(x)
+display(@code_typed use(3))</textarea></div>
+<p><code>total_area</code> compiles to <code>return 15.707963267948966</code>: the compiler evaluated the entire function at compile time. <code>use(3)</code> shows <code>square</code> inlined into a multiplication, while <code>cube</code> remains a call (<code>invoke cube(…)</code>). Julia inlines automatically based on a cost model; <code>@inline</code> and <code>@noinline</code> override it. In practice you rarely need either: small functions are inlined anyway, which is why Julia programmers write many small functions without paying for them.</p>
+<p>The compiler also tracks the <strong>effects</strong> of each function (does it throw? does it write to memory? does it always terminate?). Functions proved pure and terminating can be <strong>evaluated at compile time</strong> when called with constant arguments, which is what happened to <code>fib_slow(30)</code> in Module 3, where the timing came out as nanoseconds until the argument was made a variable.</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">fib</span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">fib</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">fib</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span>
+</span><span class="ln"><span class="n">fib30</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fib</span><span class="p">(</span><span class="mi">30</span><span class="p">)</span>
+</span><span class="ln"><span class="n">fib30</span><span class="p">()</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"constant argument: "</span><span class="p">,</span><span class="w"> </span><span class="nd">@elapsed</span><span class="p">(</span><span class="n">fib30</span><span class="p">()),</span><span class="w"> </span><span class="s">" s"</span><span class="p">)</span><span class="w">    </span><span class="c"># computed while compiling fib30</span>
+</span><span class="ln"><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">30</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"variable argument: "</span><span class="p">,</span><span class="w"> </span><span class="nd">@elapsed</span><span class="p">(</span><span class="n">fib</span><span class="p">(</span><span class="n">n</span><span class="p">)),</span><span class="w"> </span><span class="s">" s"</span><span class="p">)</span><span class="w">     </span><span class="c"># computed at run time</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">Base</span><span class="o">.</span><span class="n">infer_effects</span><span class="p">(</span><span class="n">fib</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">Int</span><span class="p">,)))</span>
+</span></code></pre><textarea class="raw" hidden>fib(n) = n &lt;= 2 ? 1 : fib(n - 1) + fib(n - 2)
+fib30() = fib(30)
+fib30()
+println(&quot;constant argument: &quot;, @elapsed(fib30()), &quot; s&quot;)    # computed while compiling fib30
+n = 30
+println(&quot;variable argument: &quot;, @elapsed(fib(n)), &quot; s&quot;)     # computed at run time
+println(Base.infer_effects(fib, (Int,)))</textarea></div>
+<h2 id="14-5-world-age-and-redefinition"><a class="anchor" href="#14-5-world-age-and-redefinition">#</a>14.5 World age and redefinition</h2>
+<p>Julia lets you redefine methods while a program runs (that is how the REPL and Revise.jl work). Compiled code that depended on the old definition is <strong>invalidated</strong> and recompiled when next needed. To keep this sound, every running task sees a fixed snapshot of the method table, called its <strong>world age</strong>: a function that defines a new method with <code>eval</code> cannot call that method in the same call, because it is still running in the older world:</p>
+<div class="code runnable" data-lang="julia" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">Julia · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">define_and_call</span><span class="p">()</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@eval</span><span class="w"> </span><span class="n">newly_defined</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">100</span><span class="w">     </span><span class="c"># adds a method in a NEW world</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">newly_defined</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w">              </span><span class="c"># this call runs in the OLD world</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">define_and_call</span><span class="p">())</span>
+</span></code></pre><textarea class="raw" hidden>function define_and_call()
+    @eval newly_defined(x) = x + 100     # adds a method in a NEW world
+    return newly_defined(1)              # this call runs in the OLD world
+end
+println(define_and_call())</textarea></div>
+<div class="code runnable" data-lang="julia" data-mode="warn" data-flags=""><div class="code-head"><span class="code-label">Julia · triggers a warning on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">define_and_call_latest</span><span class="p">()</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@eval</span><span class="w"> </span><span class="n">newly_defined2</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">100</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">Base</span><span class="o">.</span><span class="n">invokelatest</span><span class="p">(</span><span class="n">newly_defined2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w">   </span><span class="c"># look the method up in the latest world</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">define_and_call_latest</span><span class="p">())</span>
+</span><span class="ln"><span class="n">g</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span>
+</span><span class="ln"><span class="n">h</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">g</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">h</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+</span><span class="ln"><span class="n">g</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="w">                                         </span><span class="c"># redefine g: h's compiled code is invalidated</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">h</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span><span class="w">                                     </span><span class="c"># recompiled against the new g</span>
+</span></code></pre><textarea class="raw" hidden>function define_and_call_latest()
+    @eval newly_defined2(x) = x + 100
+    return Base.invokelatest(newly_defined2, 1)   # look the method up in the latest world
+end
+println(define_and_call_latest())
+g(x) = 1
+h(x) = g(x) + 1
+println(h(0))
+g(x) = 10                                         # redefine g: h&#x27;s compiled code is invalidated
+println(h(0))                                     # recompiled against the new g</textarea></div>
+<p><code>Base.invokelatest</code> performs a dynamic call in the newest world (slower, but correct); the top level of a script or REPL always runs in the latest world. Redefining <code>g</code> in a script prints a <code>WARNING: Method definition … overwritten</code>, because in a file that is usually a mistake (two definitions of the same method); in the REPL, redefining is normal and silent. Invalidation is also a source of latency: loading a package that adds methods to widely used Base functions can invalidate a lot of already-compiled code, which then has to be compiled again. Package authors measure and reduce this with SnoopCompile.jl.</p>
+<h2 id="14-6-latency-compile-time-versus-run-time"><a class="anchor" href="#14-6-latency-compile-time-versus-run-time">#</a>14.6 Latency: compile time versus run time</h2>
+<p>Compilation is the price of specialisation, and it is paid at the first call. You can measure it, and you can move it ahead of time:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">work</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">v</span>
+</span><span class="ln"><span class="w">        </span><span class="n">s</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">sqrt</span><span class="p">(</span><span class="n">abs</span><span class="p">(</span><span class="n">x</span><span class="p">))</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sin</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">s</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">randn</span><span class="p">(</span><span class="mi">1000</span><span class="p">)</span>
+</span><span class="ln"><span class="n">stats1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nd">@timed</span><span class="w"> </span><span class="n">work</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w">          </span><span class="c"># @timed returns a named tuple instead of printing</span>
+</span><span class="ln"><span class="n">stats2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nd">@timed</span><span class="w"> </span><span class="n">work</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"first call:  "</span><span class="p">,</span><span class="w"> </span><span class="n">round</span><span class="p">(</span><span class="n">stats1</span><span class="o">.</span><span class="n">time</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1e3</span><span class="p">;</span><span class="w"> </span><span class="n">digits</span><span class="o">=</span><span class="mi">3</span><span class="p">),</span><span class="w"> </span><span class="s">" ms (compile time "</span><span class="p">,</span><span class="w"> </span><span class="n">round</span><span class="p">(</span><span class="n">stats1</span><span class="o">.</span><span class="n">compile_time</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1e3</span><span class="p">;</span><span class="w"> </span><span class="n">digits</span><span class="o">=</span><span class="mi">3</span><span class="p">),</span><span class="w"> </span><span class="s">" ms)"</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"second call: "</span><span class="p">,</span><span class="w"> </span><span class="n">round</span><span class="p">(</span><span class="n">stats2</span><span class="o">.</span><span class="n">time</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1e3</span><span class="p">;</span><span class="w"> </span><span class="n">digits</span><span class="o">=</span><span class="mi">4</span><span class="p">),</span><span class="w"> </span><span class="s">" ms"</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">precompile</span><span class="p">(</span><span class="n">work</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">Vector</span><span class="p">{</span><span class="kt">Float32</span><span class="p">},))</span><span class="w">   </span><span class="c"># compile a specialisation now, without running it</span>
+</span><span class="ln"><span class="n">stats3</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nd">@timed</span><span class="w"> </span><span class="n">work</span><span class="p">(</span><span class="kt">Float32</span><span class="o">.</span><span class="p">(</span><span class="n">v</span><span class="p">))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"Float32 call after precompile: "</span><span class="p">,</span><span class="w"> </span><span class="n">round</span><span class="p">(</span><span class="n">stats3</span><span class="o">.</span><span class="n">time</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1e3</span><span class="p">;</span><span class="w"> </span><span class="n">digits</span><span class="o">=</span><span class="mi">4</span><span class="p">),</span><span class="w"> </span><span class="s">" ms, compile "</span><span class="p">,</span>
+</span><span class="ln"><span class="w">        </span><span class="n">round</span><span class="p">(</span><span class="n">stats3</span><span class="o">.</span><span class="n">compile_time</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1e3</span><span class="p">;</span><span class="w"> </span><span class="n">digits</span><span class="o">=</span><span class="mi">4</span><span class="p">),</span><span class="w"> </span><span class="s">" ms"</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>function work(v)
+    s = 0.0
+    for x in v
+        s += sqrt(abs(x)) * sin(x)
+    end
+    return s
+end
+v = randn(1000)
+stats1 = @timed work(v)          # @timed returns a named tuple instead of printing
+stats2 = @timed work(v)
+println(&quot;first call:  &quot;, round(stats1.time * 1e3; digits=3), &quot; ms (compile time &quot;, round(stats1.compile_time * 1e3; digits=3), &quot; ms)&quot;)
+println(&quot;second call: &quot;, round(stats2.time * 1e3; digits=4), &quot; ms&quot;)
+
+precompile(work, (Vector{Float32},))   # compile a specialisation now, without running it
+stats3 = @timed work(Float32.(v))
+println(&quot;Float32 call after precompile: &quot;, round(stats3.time * 1e3; digits=4), &quot; ms, compile &quot;,
+        round(stats3.compile_time * 1e3; digits=4), &quot; ms&quot;)</textarea></div>
+<p><code>precompile(f, argtypes)</code> compiles a method instance without running it. Packages use the same mechanism at a larger scale: when a package is installed, Julia <strong>precompiles</strong> it and, since Julia 1.9, stores the native code in a <strong>package image</strong> on disk, so loading it later costs milliseconds instead of seconds. Package authors make sure the right method instances are in that image by running a representative workload at precompile time with <strong>PrecompileTools.jl</strong>:</p>
+<div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">module</span><span class="w"> </span><span class="n">MyPackage</span>
+</span><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">PrecompileTools</span>
+</span><span class="ln">
+</span><span class="ln"><span class="c"># … the package code …</span>
+</span><span class="ln">
+</span><span class="ln"><span class="nd">@setup_workload</span><span class="w"> </span><span class="k">begin</span>
+</span><span class="ln"><span class="w">    </span><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rand</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@compile_workload</span><span class="w"> </span><span class="k">begin</span><span class="w">          </span><span class="c"># everything called here is compiled into the package image</span>
+</span><span class="ln"><span class="w">        </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">analyse</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">summary</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre><textarea class="raw" hidden>module MyPackage
+using PrecompileTools
+
+# … the package code …
+
+@setup_workload begin
+    data = rand(100)
+    @compile_workload begin          # everything called here is compiled into the package image
+        result = analyse(data)
+        summary(result)
+    end
+end
+end</textarea></div>
+<p>Other tools in the latency toolbox: <code>julia --trace-compile=stderr</code> prints every method instance as it is compiled; <code>@time</code> reports compilation percentage; <strong>PackageCompiler.jl</strong> builds a custom system image or a standalone application with everything precompiled; and Julia 1.12's experimental <code>--trim</code> mode produces small executables by compiling only what is reachable from an entry point.</p>
+<div class="quiz" data-qid="14-how-julia-compiles-q2" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>A script takes 8 s, of which the profiler says 7 s is compilation of plotting code. Which change helps most?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="14-how-julia-compiles-q2"><span class="opt-text">adding type annotations to every function argument</span></label><label class="opt" data-correct="0"><input type="radio" name="14-how-julia-compiles-q2"><span class="opt-text">replacing broadcasting with explicit loops</span></label><label class="opt" data-correct="1"><input type="radio" name="14-how-julia-compiles-q2"><span class="opt-text">doing the work in a long-running session (or with packages whose workloads are precompiled into their package images) so the compilation is paid once</span></label><label class="opt" data-correct="0"><input type="radio" name="14-how-julia-compiles-q2"><span class="opt-text">adding <code>@inline</code> to the plotting functions</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Type annotations on arguments don't reduce compilation (functions are specialised on the actual types anyway), loops versus broadcasting changes run time, not compile time, and inlining usually <em>increases</em> compile time. Compilation latency is addressed by compiling less often: keep a session alive (Revise), or rely on precompilation and package images (and PackageCompiler for deployment).</p></div></div>
+<h2 id="exercises"><a class="anchor" href="#exercises">#</a>Exercises</h2>
+<div class="exercise" data-eid="14-how-julia-compiles-ex1" data-flags=""><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Make these functions type-stable</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Each function below returns the right <em>values</em> but is not type-stable. Rewrite each so that its return type depends only on the argument types (the tests check <code>Base.return_types</code>):</p>
+<ul>
+<li><code>relu(x)</code> returns <code>x</code> if it is positive and zero otherwise; for a <code>Float64</code> input it must return a <code>Float64</code>, and for an <code>Int</code> an <code>Int</code>.</li>
+<li><code>mean_or_nothing(v)</code> returns the mean of a vector of numbers, or <code>nothing</code> for an empty vector; the result for a <code>Vector{Int}</code> must be inferred as <code>Union{Nothing, Float64}</code> (small union: fine), not something wider.</li>
+<li><code>total_length(words)</code> returns the total number of characters in a vector of strings; it currently starts its accumulator as <code>0.0</code> and converts at the end.</li>
+</ul></div><textarea class="ex-starter" hidden>relu(x) = x &gt; 0 ? x : 0
+mean_or_nothing(v) = isempty(v) ? nothing : sum(v) / length(v) &gt; 0 ? sum(v) / length(v) : 0
+function total_length(words)
+    n = 0.0
+    for w in words
+        n += length(w)
+    end
+    return n &gt; 0 ? Int(n) : 0.0
+end</textarea><textarea class="ex-tests" hidden>rt(f, types) = only(Base.return_types(f, types))
+@check_eq relu(-2.5) 0.0
+@check_eq relu(3) 3
+@check_eq rt(relu, (Float64,)) Float64
+@check_eq rt(relu, (Int,)) Int
+@check_eq rt(relu, (Float32,)) Float32
+@check_eq mean_or_nothing([1, 2, 3, 6]) 3.0
+@check_eq mean_or_nothing(Int[]) nothing
+@check_eq mean_or_nothing([-1, -3]) -2.0
+@check_eq rt(mean_or_nothing, (Vector{Int},)) Union{Nothing,Float64}
+@check_eq total_length([&quot;ab&quot;, &quot;cde&quot;, &quot;&quot;]) 5
+@check_eq total_length(String[]) 0
+@check_eq rt(total_length, (Vector{String},)) Int
+check_done()</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · Julia 1.11 on Compiler Explorer · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 12 checks your code must pass</summary><div class="answer-body"><ul><li><code>@check_eq relu(-2.5) 0.0</code></li><li><code>@check_eq relu(3) 3</code></li><li><code>@check_eq rt(relu, (Float64,)) Float64</code></li><li><code>@check_eq rt(relu, (Int,)) Int</code></li><li><code>@check_eq rt(relu, (Float32,)) Float32</code></li><li><code>@check_eq mean_or_nothing([1, 2, 3, 6]) 3.0</code></li><li><code>@check_eq mean_or_nothing(Int[]) nothing</code></li><li><code>@check_eq mean_or_nothing([-1, -3]) -2.0</code></li><li><code>@check_eq rt(mean_or_nothing, (Vector{Int},)) Union{Nothing,Float64}</code></li><li><code>@check_eq total_length([&quot;ab&quot;, &quot;cde&quot;, &quot;&quot;]) 5</code></li><li><code>@check_eq total_length(String[]) 0</code></li><li><code>@check_eq rt(total_length, (Vector{String},)) Int</code></li></ul><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">rt</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">types</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">only</span><span class="p">(</span><span class="n">Base</span><span class="o">.</span><span class="n">return_types</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">types</span><span class="p">))</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">relu</span><span class="p">(</span><span class="o">-</span><span class="mf">2.5</span><span class="p">)</span><span class="w"> </span><span class="mf">0.0</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">relu</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="mi">3</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">rt</span><span class="p">(</span><span class="n">relu</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">Float64</span><span class="p">,))</span><span class="w"> </span><span class="kt">Float64</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">rt</span><span class="p">(</span><span class="n">relu</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">Int</span><span class="p">,))</span><span class="w"> </span><span class="kt">Int</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">rt</span><span class="p">(</span><span class="n">relu</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">Float32</span><span class="p">,))</span><span class="w"> </span><span class="kt">Float32</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">mean_or_nothing</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">])</span><span class="w"> </span><span class="mf">3.0</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">mean_or_nothing</span><span class="p">(</span><span class="kt">Int</span><span class="p">[])</span><span class="w"> </span><span class="nb">nothing</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">mean_or_nothing</span><span class="p">([</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">3</span><span class="p">])</span><span class="w"> </span><span class="o">-</span><span class="mf">2.0</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">rt</span><span class="p">(</span><span class="n">mean_or_nothing</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">Vector</span><span class="p">{</span><span class="kt">Int</span><span class="p">},))</span><span class="w"> </span><span class="kt">Union</span><span class="p">{</span><span class="kt">Nothing</span><span class="p">,</span><span class="kt">Float64</span><span class="p">}</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">total_length</span><span class="p">([</span><span class="s">"ab"</span><span class="p">,</span><span class="w"> </span><span class="s">"cde"</span><span class="p">,</span><span class="w"> </span><span class="s">""</span><span class="p">])</span><span class="w"> </span><span class="mi">5</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">total_length</span><span class="p">(</span><span class="kt">String</span><span class="p">[])</span><span class="w"> </span><span class="mi">0</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">rt</span><span class="p">(</span><span class="n">total_length</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">Vector</span><span class="p">{</span><span class="kt">String</span><span class="p">},))</span><span class="w"> </span><span class="kt">Int</span>
+</span><span class="ln"><span class="n">check_done</span><span class="p">()</span>
+</span></code></pre><textarea class="raw" hidden>rt(f, types) = only(Base.return_types(f, types))
+@check_eq relu(-2.5) 0.0
+@check_eq relu(3) 3
+@check_eq rt(relu, (Float64,)) Float64
+@check_eq rt(relu, (Int,)) Int
+@check_eq rt(relu, (Float32,)) Float32
+@check_eq mean_or_nothing([1, 2, 3, 6]) 3.0
+@check_eq mean_or_nothing(Int[]) nothing
+@check_eq mean_or_nothing([-1, -3]) -2.0
+@check_eq rt(mean_or_nothing, (Vector{Int},)) Union{Nothing,Float64}
+@check_eq total_length([&quot;ab&quot;, &quot;cde&quot;, &quot;&quot;]) 5
+@check_eq total_length(String[]) 0
+@check_eq rt(total_length, (Vector{String},)) Int
+check_done()</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">relu</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">zero</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+</span><span class="ln"><span class="n">mean_or_nothing</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">isempty</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="nb">nothing</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">total_length</span><span class="p">(</span><span class="n">words</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">w</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">words</span>
+</span><span class="ln"><span class="w">        </span><span class="n">n</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">n</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre><textarea class="raw" hidden>relu(x) = x &gt; 0 ? x : zero(x)
+mean_or_nothing(v) = isempty(v) ? nothing : sum(v) / length(v)
+function total_length(words)
+    n = 0
+    for w in words
+        n += length(w)
+    end
+    return n
+end</textarea></div><p><strong>Line by line.</strong> <code>zero(x)</code> produces a zero of the same type as <code>x</code>, so both branches of <code>relu</code> have one type. The starter's <code>mean_or_nothing</code> also had a value bug hidden by its instability: it replaced negative means by 0, which the <code>[-1, -3]</code> test catches. Its fix just returns the mean, giving the intended small union. In <code>total_length</code>, starting the accumulator at <code>0.0</code> makes it a <code>Float64</code>, and the final branch returns either an <code>Int</code> or a <code>Float64</code>; starting at <code>0</code> (an <code>Int</code>, the type <code>length</code> returns) keeps everything an <code>Int</code>. <code>Base.return_types</code> asks type inference what each method instance returns, which is how the tests verify stability; Julia's <code>Test</code> standard library provides <code>@inferred f(x)</code> for the same purpose.</p></div></details></div>
+<div class="exercise" data-eid="14-how-julia-compiles-ex2" data-flags=""><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">A function barrier</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Data read from files often arrive in a <code>Vector{Any}</code>. Code that loops over such a vector is slow, because every element has an unknown type. A <strong>function barrier</strong> fixes this: convert the data to a concretely typed container once, then pass it to a separate <strong>kernel</strong> function, which is compiled for the concrete type.</p>
+<p>Write:</p>
+<ul>
+<li><code>kernel(v)</code> that returns the sum of squares of the deviations from the mean, Σ(xᵢ − x̄)², written as a plain loop;</li>
+<li><code>process(raw::Vector{Any})</code> that narrows <code>raw</code> to the tightest element type with <code>identity.(raw)</code> (or <code>[x for x in raw]</code>), and calls <code>kernel</code> on the result.</li>
+</ul>
+<p>The tests check the values and that <code>kernel</code> is type-stable for <code>Vector{Float64}</code> and <code>Vector{Int}</code>.</p></div><textarea class="ex-starter" hidden>function process(raw::Vector{Any})
+    m = sum(raw) / length(raw)
+    s = 0
+    for x in raw
+        s += (x - m)^2
+    end
+    return s
+end
+kernel(v) = 0</textarea><textarea class="ex-tests" hidden>@check_close process(Any[1.0, 2.0, 3.0, 4.0]) 5.0
+@check_close process(Any[2, 4, 4, 4, 5, 5, 7, 9]) 32.0
+@check_close process(Any[1, 2.5]) 1.125
+@check typeof(identity.(Any[1.0, 2.0])) == Vector{Float64}
+@check_eq only(Base.return_types(kernel, (Vector{Float64},))) Float64
+@check_eq only(Base.return_types(kernel, (Vector{Int},))) Float64
+data = Any[randn() for _ in 1:10^5]
+process(data); kernel(identity.(data))
+@check_close process(data) kernel(Float64.(data)) 1e-8
+check_done()</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · Julia 1.11 on Compiler Explorer · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 7 checks your code must pass</summary><div class="answer-body"><ul><li><code>@check_close process(Any[1.0, 2.0, 3.0, 4.0]) 5.0</code></li><li><code>@check_close process(Any[2, 4, 4, 4, 5, 5, 7, 9]) 32.0</code></li><li><code>@check_close process(Any[1, 2.5]) 1.125</code></li><li><code>@check typeof(identity.(Any[1.0, 2.0])) == Vector{Float64}</code></li><li><code>@check_eq only(Base.return_types(kernel, (Vector{Float64},))) Float64</code></li><li><code>@check_eq only(Base.return_types(kernel, (Vector{Int},))) Float64</code></li><li><code>@check_close process(data) kernel(Float64.(data)) 1e-8</code></li></ul><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="nd">@check_close</span><span class="w"> </span><span class="n">process</span><span class="p">(</span><span class="kt">Any</span><span class="p">[</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">2.0</span><span class="p">,</span><span class="w"> </span><span class="mf">3.0</span><span class="p">,</span><span class="w"> </span><span class="mf">4.0</span><span class="p">])</span><span class="w"> </span><span class="mf">5.0</span>
+</span><span class="ln"><span class="nd">@check_close</span><span class="w"> </span><span class="n">process</span><span class="p">(</span><span class="kt">Any</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">])</span><span class="w"> </span><span class="mf">32.0</span>
+</span><span class="ln"><span class="nd">@check_close</span><span class="w"> </span><span class="n">process</span><span class="p">(</span><span class="kt">Any</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mf">2.5</span><span class="p">])</span><span class="w"> </span><span class="mf">1.125</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="n">typeof</span><span class="p">(</span><span class="n">identity</span><span class="o">.</span><span class="p">(</span><span class="kt">Any</span><span class="p">[</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">2.0</span><span class="p">]))</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kt">Vector</span><span class="p">{</span><span class="kt">Float64</span><span class="p">}</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">only</span><span class="p">(</span><span class="n">Base</span><span class="o">.</span><span class="n">return_types</span><span class="p">(</span><span class="n">kernel</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">Vector</span><span class="p">{</span><span class="kt">Float64</span><span class="p">},)))</span><span class="w"> </span><span class="kt">Float64</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">only</span><span class="p">(</span><span class="n">Base</span><span class="o">.</span><span class="n">return_types</span><span class="p">(</span><span class="n">kernel</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">Vector</span><span class="p">{</span><span class="kt">Int</span><span class="p">},)))</span><span class="w"> </span><span class="kt">Float64</span>
+</span><span class="ln"><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">Any</span><span class="p">[</span><span class="n">randn</span><span class="p">()</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="mi">10</span><span class="o">^</span><span class="mi">5</span><span class="p">]</span>
+</span><span class="ln"><span class="n">process</span><span class="p">(</span><span class="n">data</span><span class="p">);</span><span class="w"> </span><span class="n">kernel</span><span class="p">(</span><span class="n">identity</span><span class="o">.</span><span class="p">(</span><span class="n">data</span><span class="p">))</span>
+</span><span class="ln"><span class="nd">@check_close</span><span class="w"> </span><span class="n">process</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="w"> </span><span class="n">kernel</span><span class="p">(</span><span class="kt">Float64</span><span class="o">.</span><span class="p">(</span><span class="n">data</span><span class="p">))</span><span class="w"> </span><span class="mf">1e-8</span>
+</span><span class="ln"><span class="n">check_done</span><span class="p">()</span>
+</span></code></pre><textarea class="raw" hidden>@check_close process(Any[1.0, 2.0, 3.0, 4.0]) 5.0
+@check_close process(Any[2, 4, 4, 4, 5, 5, 7, 9]) 32.0
+@check_close process(Any[1, 2.5]) 1.125
+@check typeof(identity.(Any[1.0, 2.0])) == Vector{Float64}
+@check_eq only(Base.return_types(kernel, (Vector{Float64},))) Float64
+@check_eq only(Base.return_types(kernel, (Vector{Int},))) Float64
+data = Any[randn() for _ in 1:10^5]
+process(data); kernel(identity.(data))
+@check_close process(data) kernel(Float64.(data)) 1e-8
+check_done()</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">kernel</span><span class="p">(</span><span class="n">v</span><span class="o">::</span><span class="kt">AbstractVector</span><span class="p">{</span><span class="o">&lt;:</span><span class="kt">Real</span><span class="p">})</span>
+</span><span class="ln"><span class="w">    </span><span class="n">m</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">zero</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">v</span>
+</span><span class="ln"><span class="w">        </span><span class="n">s</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">m</span><span class="p">)</span><span class="o">^</span><span class="mi">2</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">s</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">process</span><span class="p">(</span><span class="n">raw</span><span class="o">::</span><span class="kt">Vector</span><span class="p">{</span><span class="kt">Any</span><span class="p">})</span>
+</span><span class="ln"><span class="w">    </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">identity</span><span class="o">.</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span><span class="w">          </span><span class="c"># Vector{Float64}, Vector{Int}, … : the narrowest element type</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">kernel</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w">            </span><span class="c"># the barrier: kernel is compiled for that concrete type</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre><textarea class="raw" hidden>function kernel(v::AbstractVector{&lt;:Real})
+    m = sum(v) / length(v)
+    s = zero(m)
+    for x in v
+        s += (x - m)^2
+    end
+    return s
+end
+
+function process(raw::Vector{Any})
+    v = identity.(raw)          # Vector{Float64}, Vector{Int}, … : the narrowest element type
+    return kernel(v)            # the barrier: kernel is compiled for that concrete type
+end</textarea></div><p><strong>Line by line.</strong> <code>identity.(raw)</code> broadcasts the identity function, and broadcasting computes the narrowest common element type of the results, so a <code>Vector{Any}</code> holding only floats becomes a <code>Vector{Float64}</code> (mixed integers and floats become <code>Vector{Real}</code>, still better than <code>Any</code>, and <code>float.(raw)</code> would give <code>Float64</code>). The single call <code>kernel(v)</code> is a <strong>dynamic dispatch</strong>: Julia looks at the run-time type of <code>v</code> once and enters the method instance compiled for it, where everything is concretely typed and the loop runs at full speed. The cost of the barrier is one dynamic call per <em>dataset</em> instead of one per <em>element</em>. In <code>kernel</code>, <code>s = zero(m)</code> makes the accumulator a <code>Float64</code> from the start (the mean is always a float), which keeps it type-stable even for integer input.</p></div></details></div>
+<h2 id="challenge-questions"><a class="anchor" href="#challenge-questions">#</a>Challenge questions</h2>
+<p><strong>1.</strong> Why does Julia compile functions at their first call rather than ahead of time like C, or by interpreting like Python?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>Ahead-of-time compilation requires knowing the types in advance: either the programmer declares them everywhere (C, Fortran), or the compiler must generate generic code that handles any type at run time (slow). Interpretation (CPython) is flexible but executes each operation through generic dispatch. Julia's just-ahead-of-time compilation waits until the concrete argument types are known, then compiles code specialised for exactly those types: the flexibility of a dynamic language with the code quality of static compilation. The price is compilation latency at first call, mitigated by caching (method instances, package images).</p></div></details>
+<p><strong>2.</strong> A function calls <code>eval</code> to define helper functions on the fly and immediately calls them, and fails with a "method too new to be called from this world context" error. Explain, and give two fixes.</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>Each task runs in a fixed world age: the set of methods that existed when the current top-level call began. Methods added by <code>eval</code> during the call belong to a newer world, so ordinary calls from the running function can't see them (this guarantees that compiled code doesn't change meaning mid-execution). Fixes: call the new function through <code>Base.invokelatest(f, args...)</code>, which dispatches in the newest world; or restructure so the definitions happen at top level before the calls (for example, generate the code with a macro at definition time, or return to the top level between defining and calling). Usually the best fix is to avoid <code>eval</code> and use closures or dispatch instead.</p></div></details>
+<p><strong>3.</strong> Specialisation makes code fast but costs compile time. Give two situations where you would deliberately reduce it, and how.</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>(1) Code called with a huge variety of argument types where run time doesn't matter: printing, logging, error reporting, user-interface glue, or a function that just forwards a callback. Use <code>@nospecialize</code> on those arguments (or on the whole module with <code>Base.@nospecializeinfer</code> / module-level <code>@nospecialize</code>), so one generic instance serves all types. (2) Functions taking long tuples or many type parameters where each combination would compile a new instance (e.g. heterogeneous tuples of options): pass them in a container with an abstract or <code>Any</code> element type, or a <code>Dict</code>, accepting dynamic dispatch, or use a function barrier so that only the performance-critical kernel is specialised.</p></div></details>
+<h2 id="module-project-a-compilation-profiler"><a class="anchor" href="#module-project-a-compilation-profiler">#</a>Module project: a compilation profiler</h2>
+<p><strong>Goal.</strong> Write a small tool that, for a list of functions and argument sets,</p>
+<ol>
+<li>separates <strong>compile time</strong> from <strong>run time</strong> by timing the first call and the median of several later calls with <code>@timed</code>;</li>
+<li>asks type inference for the <strong>return type</strong> and flags functions whose result is not concrete;</li>
+<li>counts the <strong>method instances</strong> created per function;</li>
+<li>prints a report, then fixes the unstable functions and shows the effect on run time.</li>
+</ol>
+<p>Use a set of functions with typical problems: a type-unstable accumulator, a function returning different types for different values, a closure capturing a reassigned variable, a function using an untyped global, and their fixed versions.</p>
+<details class="answer"><summary>Full solution with line-by-line explanation</summary><div class="answer-body"><div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">Printf</span><span class="p">,</span><span class="w"> </span><span class="n">Statistics</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span> <span class="kt">Profile</span>
+</span><span class="ln"><span class="w">    </span><span class="n">name</span><span class="o">::</span><span class="kt">String</span>
+</span><span class="ln"><span class="w">    </span><span class="n">first_ms</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="w">    </span><span class="n">compile_ms</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="w">    </span><span class="n">run_ms</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="w">    </span><span class="n">rettype</span><span class="o">::</span><span class="kt">Any</span>
+</span><span class="ln"><span class="w">    </span><span class="n">instances</span><span class="o">::</span><span class="kt">Int</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">profile</span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">args</span><span class="p">;</span><span class="w"> </span><span class="n">reps</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nd">@timed</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="n">args</span><span class="o">...</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">runs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[(</span><span class="nd">@timed</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="n">args</span><span class="o">...</span><span class="p">))</span><span class="o">.</span><span class="n">time</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="n">reps</span><span class="p">]</span>
+</span><span class="ln"><span class="w">    </span><span class="n">rt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Base</span><span class="o">.</span><span class="n">return_types</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="kt">Tuple</span><span class="p">{</span><span class="kt">map</span><span class="p">(</span><span class="kt">typeof</span><span class="p">,</span><span class="w"> </span><span class="kt">args</span><span class="p">)</span><span class="o">...</span><span class="p">})</span>
+</span><span class="ln"><span class="w">    </span><span class="n">ninst</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">m</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">collect</span><span class="p">(</span><span class="n">Base</span><span class="o">.</span><span class="n">specializations</span><span class="p">(</span><span class="n">m</span><span class="p">))),</span><span class="w"> </span><span class="n">methods</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">Profile</span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="mf">1e3</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">s1</span><span class="o">.</span><span class="n">time</span><span class="p">,</span><span class="w"> </span><span class="mf">1e3</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">s1</span><span class="o">.</span><span class="n">compile_time</span><span class="p">,</span><span class="w"> </span><span class="mf">1e3</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">median</span><span class="p">(</span><span class="n">runs</span><span class="p">),</span>
+</span><span class="ln"><span class="w">                   </span><span class="n">length</span><span class="p">(</span><span class="n">rt</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">rt</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">Union</span><span class="p">{</span><span class="kt">rt</span><span class="o">...</span><span class="p">},</span><span class="w"> </span><span class="n">ninst</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">show_report</span><span class="p">(</span><span class="n">ps</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@printf</span><span class="p">(</span><span class="s">"</span><span class="si">%-22s</span><span class="s"> </span><span class="si">%10s</span><span class="s"> </span><span class="si">%10s</span><span class="s"> </span><span class="si">%10s</span><span class="s">  </span><span class="si">%-28s</span><span class="s"> </span><span class="si">%s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="s">"function"</span><span class="p">,</span><span class="w"> </span><span class="s">"1st call"</span><span class="p">,</span><span class="w"> </span><span class="s">"compile"</span><span class="p">,</span><span class="w"> </span><span class="s">"run"</span><span class="p">,</span><span class="w"> </span><span class="s">"inferred return type"</span><span class="p">,</span><span class="w"> </span><span class="s">"inst"</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">ps</span>
+</span><span class="ln"><span class="w">        </span><span class="n">flag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">isconcretetype</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">rettype</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">""</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s">"  ← not concrete"</span>
+</span><span class="ln"><span class="w">        </span><span class="nd">@printf</span><span class="p">(</span><span class="s">"</span><span class="si">%-22s</span><span class="s"> </span><span class="si">%8.2f</span><span class="s">ms </span><span class="si">%8.2f</span><span class="s">ms </span><span class="si">%8.3f</span><span class="s">ms  </span><span class="si">%-28s</span><span class="s"> </span><span class="si">%d%s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span>
+</span><span class="ln"><span class="w">                </span><span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="o">.</span><span class="n">first_ms</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="o">.</span><span class="n">compile_ms</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="o">.</span><span class="n">run_ms</span><span class="p">,</span><span class="w"> </span><span class="n">string</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">rettype</span><span class="p">),</span><span class="w"> </span><span class="n">p</span><span class="o">.</span><span class="n">instances</span><span class="p">,</span><span class="w"> </span><span class="n">flag</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="c"># ---- functions with typical problems ----</span>
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">acc_unstable</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w">                 </span><span class="c"># starts as Int, becomes Float64</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">v</span>
+</span><span class="ln"><span class="w">        </span><span class="n">s</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">x</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">s</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">acc_stable</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">zero</span><span class="p">(</span><span class="n">eltype</span><span class="p">(</span><span class="n">v</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">v</span>
+</span><span class="ln"><span class="w">        </span><span class="n">s</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">x</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">s</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">scale_unstable</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mi">2</span><span class="n">x</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">0</span><span class="w">       </span><span class="c"># Float64 or Int</span>
+</span><span class="ln"><span class="n">scale_stable</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mi">2</span><span class="n">x</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">zero</span><span class="p">(</span><span class="mi">2</span><span class="n">x</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">count_closure_boxed</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+</span><span class="ln"><span class="w">    </span><span class="n">foreach</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">)),</span><span class="w"> </span><span class="n">v</span><span class="p">)</span><span class="w">  </span><span class="c"># n is reassigned inside a closure: boxed</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">n</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">count_closure_fixed</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">count</span><span class="p">(</span><span class="o">&gt;</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="n">v</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">THRESHOLD</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.5</span><span class="w">                          </span><span class="c"># a non-constant global</span>
+</span><span class="ln"><span class="n">above_global</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">count</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">THRESHOLD</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">)</span>
+</span><span class="ln"><span class="k">const</span><span class="w"> </span><span class="n">THRESHOLD_C</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.5</span>
+</span><span class="ln"><span class="n">above_const</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">count</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">THRESHOLD_C</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">randn</span><span class="p">(</span><span class="mi">200_000</span><span class="p">)</span>
+</span><span class="ln"><span class="n">xs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.7</span>
+</span><span class="ln"><span class="n">ps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">profile</span><span class="p">(</span><span class="s">"acc_unstable"</span><span class="p">,</span><span class="w"> </span><span class="n">acc_unstable</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">v</span><span class="p">,)),</span>
+</span><span class="ln"><span class="w">      </span><span class="n">profile</span><span class="p">(</span><span class="s">"acc_stable"</span><span class="p">,</span><span class="w"> </span><span class="n">acc_stable</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">v</span><span class="p">,)),</span>
+</span><span class="ln"><span class="w">      </span><span class="n">profile</span><span class="p">(</span><span class="s">"scale_unstable"</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">scale_unstable</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="n">v</span><span class="p">,)),</span>
+</span><span class="ln"><span class="w">      </span><span class="n">profile</span><span class="p">(</span><span class="s">"scale_stable"</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">scale_stable</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="n">v</span><span class="p">,)),</span>
+</span><span class="ln"><span class="w">      </span><span class="n">profile</span><span class="p">(</span><span class="s">"count_closure_boxed"</span><span class="p">,</span><span class="w"> </span><span class="n">count_closure_boxed</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">v</span><span class="p">,)),</span>
+</span><span class="ln"><span class="w">      </span><span class="n">profile</span><span class="p">(</span><span class="s">"count_closure_fixed"</span><span class="p">,</span><span class="w"> </span><span class="n">count_closure_fixed</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">v</span><span class="p">,)),</span>
+</span><span class="ln"><span class="w">      </span><span class="n">profile</span><span class="p">(</span><span class="s">"above_global"</span><span class="p">,</span><span class="w"> </span><span class="n">above_global</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">v</span><span class="p">,)),</span>
+</span><span class="ln"><span class="w">      </span><span class="n">profile</span><span class="p">(</span><span class="s">"above_const"</span><span class="p">,</span><span class="w"> </span><span class="n">above_const</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">v</span><span class="p">,))]</span>
+</span><span class="ln"><span class="n">show_report</span><span class="p">(</span><span class="n">ps</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">println</span><span class="p">()</span>
+</span><span class="ln"><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">bad</span><span class="p">,</span><span class="w"> </span><span class="n">good</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">[(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">)]</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@printf</span><span class="p">(</span><span class="s">"</span><span class="si">%-20s</span><span class="s"> → </span><span class="si">%-20s</span><span class="s"> run time ×</span><span class="si">%.1f</span><span class="s"> faster</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">ps</span><span class="p">[</span><span class="n">bad</span><span class="p">]</span><span class="o">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">ps</span><span class="p">[</span><span class="n">good</span><span class="p">]</span><span class="o">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">ps</span><span class="p">[</span><span class="n">bad</span><span class="p">]</span><span class="o">.</span><span class="n">run_ms</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">ps</span><span class="p">[</span><span class="n">good</span><span class="p">]</span><span class="o">.</span><span class="n">run_ms</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">method instances of scale_stable after calls with 3 types:"</span><span class="p">)</span>
+</span><span class="ln"><span class="n">scale_stable</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span><span class="w"> </span><span class="n">scale_stable</span><span class="p">(</span><span class="mf">1.0f0</span><span class="p">);</span><span class="w"> </span><span class="n">scale_stable</span><span class="p">(</span><span class="n">big</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+</span><span class="ln"><span class="k">for</span><span class="w"> </span><span class="n">mi</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">Base</span><span class="o">.</span><span class="n">specializations</span><span class="p">(</span><span class="n">only</span><span class="p">(</span><span class="n">methods</span><span class="p">(</span><span class="n">scale_stable</span><span class="p">)))</span>
+</span><span class="ln"><span class="w">    </span><span class="n">println</span><span class="p">(</span><span class="s">"   "</span><span class="p">,</span><span class="w"> </span><span class="n">mi</span><span class="o">.</span><span class="n">specTypes</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre><textarea class="raw" hidden>using Printf, Statistics
+
+struct Profile
+    name::String
+    first_ms::Float64
+    compile_ms::Float64
+    run_ms::Float64
+    rettype::Any
+    instances::Int
+end
+
+function profile(name, f, args; reps=7)
+    s1 = @timed f(args...)
+    runs = [(@timed f(args...)).time for _ in 1:reps]
+    rt = Base.return_types(f, Tuple{map(typeof, args)...})
+    ninst = sum(m -&gt; length(collect(Base.specializations(m))), methods(f))
+    return Profile(name, 1e3 * s1.time, 1e3 * s1.compile_time, 1e3 * median(runs),
+                   length(rt) == 1 ? rt[1] : Union{rt...}, ninst)
+end
+
+function show_report(ps)
+    @printf(&quot;%-22s %10s %10s %10s  %-28s %s\n&quot;, &quot;function&quot;, &quot;1st call&quot;, &quot;compile&quot;, &quot;run&quot;, &quot;inferred return type&quot;, &quot;inst&quot;)
+    for p in ps
+        flag = isconcretetype(p.rettype) ? &quot;&quot; : &quot;  ← not concrete&quot;
+        @printf(&quot;%-22s %8.2fms %8.2fms %8.3fms  %-28s %d%s\n&quot;,
+                p.name, p.first_ms, p.compile_ms, p.run_ms, string(p.rettype), p.instances, flag)
+    end
+end
+
+# ---- functions with typical problems ----
+function acc_unstable(v)                 # starts as Int, becomes Float64
+    s = 0
+    for x in v
+        s += x
+    end
+    return s
+end
+function acc_stable(v)
+    s = zero(eltype(v))
+    for x in v
+        s += x
+    end
+    return s
+end
+
+scale_unstable(x) = x &gt; 0 ? 2x : 0       # Float64 or Int
+scale_stable(x) = x &gt; 0 ? 2x : zero(2x)
+
+function count_closure_boxed(v)
+    n = 0
+    foreach(x -&gt; (x &gt; 0 &amp;&amp; (n += 1)), v)  # n is reassigned inside a closure: boxed
+    return n
+end
+count_closure_fixed(v) = count(&gt;(0), v)
+
+THRESHOLD = 0.5                          # a non-constant global
+above_global(v) = count(x -&gt; x &gt; THRESHOLD, v)
+const THRESHOLD_C = 0.5
+above_const(v) = count(x -&gt; x &gt; THRESHOLD_C, v)
+
+v = randn(200_000)
+xs = 1.7
+ps = [profile(&quot;acc_unstable&quot;, acc_unstable, (v,)),
+      profile(&quot;acc_stable&quot;, acc_stable, (v,)),
+      profile(&quot;scale_unstable&quot;, x -&gt; sum(scale_unstable, x), (v,)),
+      profile(&quot;scale_stable&quot;, x -&gt; sum(scale_stable, x), (v,)),
+      profile(&quot;count_closure_boxed&quot;, count_closure_boxed, (v,)),
+      profile(&quot;count_closure_fixed&quot;, count_closure_fixed, (v,)),
+      profile(&quot;above_global&quot;, above_global, (v,)),
+      profile(&quot;above_const&quot;, above_const, (v,))]
+show_report(ps)
+
+println()
+for (bad, good) in [(1, 2), (3, 4), (5, 6), (7, 8)]
+    @printf(&quot;%-20s → %-20s run time ×%.1f faster\n&quot;, ps[bad].name, ps[good].name, ps[bad].run_ms / ps[good].run_ms)
+end
+
+println(&quot;\nmethod instances of scale_stable after calls with 3 types:&quot;)
+scale_stable(1); scale_stable(1.0f0); scale_stable(big(2))
+for mi in Base.specializations(only(methods(scale_stable)))
+    println(&quot;   &quot;, mi.specTypes)
+end</textarea></div>
+<p><strong>Measuring.</strong> <code>@timed</code> returns a named tuple with the elapsed <code>time</code> and the <code>compile_time</code> spent compiling during the call. The first call includes compilation; the <strong>median</strong> of several later calls is a robust estimate of the steady-state run time (the minimum is also common; the mean is distorted by occasional slow runs).</p>
+<p><strong>Asking the compiler.</strong> <code>Base.return_types(f, argtypes)</code> runs type inference for the given argument types and returns the inferred return types (one per matching method); a non-concrete result means callers can't be fully specialised. <code>Base.specializations(m)</code> lists the method instances compiled so far for a method, so the profiler can count how many specialisations each function produced.</p>
+<p><strong>The four problems.</strong></p>
+<ul>
+<li><code>acc_unstable</code> starts its accumulator as <code>Int</code> and adds <code>Float64</code>s, so <code>s</code> is a <code>Union{Int, Float64}</code> inside the loop; inference widens and the loop can't be vectorised. <code>zero(eltype(v))</code> fixes it.</li>
+<li><code>scale_unstable</code> returns <code>2x</code> (<code>Float64</code>) or <code>0</code> (<code>Int</code>), so its callers see a union; <code>zero(2x)</code> makes both branches the same type. (The inferred return type of the anonymous wrapper with <code>sum</code> reveals it.)</li>
+<li><code>count_closure_boxed</code> captures <code>n</code> and reassigns it inside the closure, so <code>n</code> lives in a <code>Core.Box</code> with type <code>Any</code> and every increment is dynamic. Using <code>count</code> (or a <code>Ref</code>) removes the box.</li>
+<li><code>above_global</code> reads a <strong>non-constant global</strong>: its type could change at any time, so every comparison is a dynamic dispatch; the inferred return type may still be <code>Int</code>, which is why the profiler also measures time. Declaring the global <code>const</code> (or passing the threshold as an argument) fixes it.</li>
+</ul>
+<p><strong>Reading the report.</strong> Each fixed version is faster, often by an order of magnitude. Note that the inferred return type alone doesn't reveal every problem (the global and the boxed closure can still return a concrete <code>Int</code>): instabilities <em>inside</em> a function hurt even when its result is stable. Module 15 introduces <code>@code_warntype</code>, which shows the type of every variable inside a function, and makes such problems visible directly.</p></div></details>
+  <div class="module-done"><button class="btn" id="mark-done" data-mod="14-how-julia-compiles">Mark module as completed ✓</button></div>
+  <nav class="prevnext"><a class="prev" href="13-functional-programming.html">← 13. Functional Programming and Higher-Order Functions</a><a class="next" href="../progress.html">See your progress →</a></nav>
+</article></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/memviz.js" defer></script>
+<script src="../assets/widgets.js" defer></script>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>
