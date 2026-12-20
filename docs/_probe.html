@@ -23,7 +23,9 @@ let code = String(Base64.base64decode("${b64}"))
     showerror(stderr, e)
     println(stderr)
     ln > 0 && println(stderr, "  in main.jl, line ", ln)
-    ${bt ? 'Base.show_backtrace(stderr, catch_backtrace()); println(stderr)' : ''}
+    ${bt ? `for fr in stacktrace(catch_backtrace())
+      string(fr.file) == "main.jl" && println(stderr, "  in ", fr.func, " at main.jl:", fr.line)
+    end` : ''}
     flush(stdout); flush(stderr)
     exit(1)
   end
@@ -36,6 +38,7 @@ const SRCS = {
  test: 'using Test\n@testset "t" begin @test 1+1==2 end',
  w1: W('x=[1,2,3]\nprintln("before")\nprintln(x[5])', false),
  w2: W('x=[1,2,3]\nprintln("before")\nprintln(x[5])', true),
+ w5: W('function f(n)\\n  n < 0 && throw(DomainError(n, "negative"))\\n  sqrt(n)\\nend\\ng(x) = 2f(x)\\nprintln(g(4.0))\\ng(-1)', true),
  w3: W('function f(n)\n  n < 0 && throw(DomainError(n, "negative"))\n  sqrt(n)\nend\nprintln(f(4.0))\nf(-1)', false),
  w4: W('println("hi")\nfoo(x = 1', false),
  loop: 'function s(n) t=0.0; for i in 1:n t+=sqrt(i) end; t end\nprintln(@elapsed s(10^8)); println(s(10^8))',
