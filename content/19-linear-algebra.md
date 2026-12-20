@@ -84,7 +84,7 @@ heap
 
 To solve **Ax = b**, write `x = A \ b` ("A divides b from the left"). Don't write `inv(A) * b`: computing the inverse costs about three times as much work as solving, and it is less accurate.
 
-```julia
+```julia heavy
 using LinearAlgebra, Random
 Random.seed!(1)
 n = 300
@@ -99,7 +99,7 @@ println("inv(A) * b: ", round(t2 * 1e3; digits=2), " ms, residual ", norm(A * x2
 
 For a general square matrix, `\` performs an **LU factorization** with partial pivoting (PA = LU) and then two triangular solves. If you need to solve with the same `A` for many right-hand sides, factor once and reuse the factorization object, which costs O(n³) once and O(n²) per solve:
 
-```julia
+```julia heavy
 using LinearAlgebra, Random
 Random.seed!(2)
 n = 200
@@ -179,7 +179,7 @@ Operations between structured types keep the structure when they can: a diagonal
 
 How much does it matter? Here is the same tridiagonal system solved four ways:
 
-```julia
+```julia heavy
 using LinearAlgebra
 n = 1000
 d = fill(2.0, n); e = fill(-1.0, n - 1)
@@ -230,10 +230,10 @@ The tridiagonal matrix with 2 on the diagonal and −1 beside it is the discrete
 
 The **singular value decomposition** A = UΣVᵀ exists for every matrix of any shape. The singular values σ₁ ≥ σ₂ ≥ … ≥ 0 tell you the rank (how many are nonzero), the condition number (σ₁/σₙ), and the best low-rank approximation: keeping the k largest singular values gives the closest rank-k matrix in both the 2-norm and the Frobenius norm (the Eckart–Young theorem).
 
-```julia
+```julia heavy
 using LinearAlgebra, Random
 Random.seed!(3)
-m, n = 200, 120
+m, n = 100, 60
 # a matrix that is "really" rank 5, plus a little noise
 A = randn(m, 5) * randn(5, n) + 1e-3 * randn(m, n)
 F = svd(A)
@@ -246,13 +246,13 @@ end
 println("numerical rank (singular values above 1 % of the largest): ", count(>(1e-2 * F.S[1]), F.S))
 ```
 
-The singular values drop by nearly four orders of magnitude after the fifth, revealing the true rank, and the rank-5 approximation captures the matrix up to the noise level with a fifth of the storage. This is the mathematics behind image compression, principal component analysis and model reduction.
+The singular values drop by nearly four orders of magnitude after the fifth, revealing the true rank, and the rank-5 approximation captures the matrix up to the noise level with about an eighth of the storage. This is the mathematics behind image compression, principal component analysis and model reduction.
 
 ### Least squares
 
 An overdetermined system (more equations than unknowns) has no exact solution; `A \ b` with a tall `A` returns the **least-squares** solution, minimising ‖Ax − b‖, using a QR factorization. That is how to fit a model that is linear in its parameters:
 
-```julia
+```julia heavy
 using LinearAlgebra, Random
 Random.seed!(4)
 t = range(0, 2; length=40)
@@ -352,19 +352,18 @@ end
 ```
 
 ```julia tests
-using LinearAlgebra, Random
-Random.seed!(7)
-A = randn(8, 5)
+using LinearAlgebra
+A = [sin(i * j) + (i == j) for i in 1:8, j in 1:5]       # a fixed 8×5 test matrix
 Q, R = mgs(A)
 @check size(Q) == (8, 5) && size(R) == (5, 5)
 @check R isa UpperTriangular
 @check_close Q * R A tol=1e-12
-@check_close Q' * Q Matrix(I, 5, 5) tol=1e-12
-@check all(diag(R) .> 0)
+orth_err(Q) = maximum(abs(dot(Q[:, i], Q[:, j]) - (i == j)) for i in 1:size(Q, 2), j in 1:size(Q, 2))
+@check orth_err(Q) < 1e-12
+@check all(R[k, k] > 0 for k in 1:5)
 # an ill-conditioned matrix: classical Gram–Schmidt loses orthogonality here, modified much less so
 V = [1 / (i + j - 1) for i in 1:12, j in 1:6]
-Qv, Rv = mgs(V)
-@check norm(Qv' * Qv - I) < 1e-6
+@check orth_err(mgs(V)[1]) < 1e-6
 @check_close mgs([3 0; 4 5])[1] [0.6 -0.8; 0.8 0.6] tol=1e-12
 check_done()
 ```

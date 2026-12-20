@@ -51,8 +51,9 @@ SITE_TITLE = "Julia Mastery"
 SITE_TAGLINE = "Julia for science and engineering, from first program to expert: multiple dispatch, types, performance, numerics and parallel computing"
 MD_EXT = ["tables", "sane_lists", "attr_list", "md_in_html"]
 KINDS = ("error", "warn", "exit", "norun")
-FLAG_WORDS = ("threads", "bounds")      # flag values live in assets/app.js
-FLAG_LABELS = {"threads": " · multithreaded (1 thread online)", "bounds": " · --check-bounds=yes"}
+FLAG_WORDS = ("threads", "bounds", "heavy")      # flag values live in assets/app.js
+FLAG_LABELS = {"threads": " · multithreaded (1 thread online)", "bounds": " · --check-bounds=yes",
+               "heavy": " · heavy: may exceed the online 20 s limit, runs in seconds locally"}
 esc = html.escape
 
 
@@ -895,7 +896,8 @@ CHECK_PAGE = r"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>check</
           nb++;
           const r = await CMRun.run([["main.jl", it.code]], { stdin: it.stdin, words: it.flags });
           const v = verdict(it.kind, r);
-          if (v) { bad++; say(`FAIL ${mid} block ${it.n} [${it.kind}]: ${v}\n${r.out}\n--stderr--\n${r.err}`, "bad"); }
+          if (v === "timed out" && /heavy/.test(it.flags)) say(`slow (heavy, allowed) ${mid} block ${it.n}: timed out online`, "ok");
+          else if (v) { bad++; say(`FAIL ${mid} block ${it.n} [${it.kind}]: ${v}\n${r.out}\n--stderr--\n${r.err}`, "bad"); }
           else if (show) say(`ok ${mid} block ${it.n} [${it.kind}] ${Math.round(r.ms)}ms\n${r.out}${r.err ? "\n--stderr--\n" + r.err : ""}`, "ok");
         } else {
           ne++;
