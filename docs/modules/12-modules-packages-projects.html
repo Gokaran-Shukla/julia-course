@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modules, Packages and Projects · Julia Mastery</title>
+<meta name="description" content="An interactive Julia course for science and engineering, from beginner to expert, with tutorials, diagrams and step-by-step memory visualizations, single- and multiple-answer quizzes and an auto-graded exercise for every concept, and an ambitious project after every module, all with line-by-line solutions. Readers run Julia in the browser. Similar to an online textbook or tutorial site.">
+<meta name="description" content="Julia for science and engineering, from first program to expert: multiple dispatch, types, performance, numerics and parallel computing">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232856b6'/><text x='50' y='72' font-size='44' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>jl</text></svg>">
+<script>try{var t=localStorage.getItem('cxx-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+
+</head>
+<body data-page="module" data-root="../">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">jl</span> <span>Julia Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="../playground.html">Playground</a>
+    <a href="../arena.html">Practice Arena</a>
+    <a href="../progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="../modules/01-how-julia-works.html" data-mod="01-how-julia-works"><span class="mnum">1</span><span class="mtitle">How Julia Works</span><span class="mprog" data-mod="01-how-julia-works"></span></a></li><li class=""><a href="../modules/02-numbers-types-variables.html" data-mod="02-numbers-types-variables"><span class="mnum">2</span><span class="mtitle">Numbers, Types and Variables</span><span class="mprog" data-mod="02-numbers-types-variables"></span></a></li><li class=""><a href="../modules/03-control-flow-and-functions.html" data-mod="03-control-flow-and-functions"><span class="mnum">3</span><span class="mtitle">Control Flow and Functions</span><span class="mprog" data-mod="03-control-flow-and-functions"></span></a></li><li class=""><a href="../modules/04-strings-and-text.html" data-mod="04-strings-and-text"><span class="mnum">4</span><span class="mtitle">Strings and Text</span><span class="mprog" data-mod="04-strings-and-text"></span></a></li><li class=""><a href="../modules/05-collections.html" data-mod="05-collections"><span class="mnum">5</span><span class="mtitle">Collections: Arrays, Tuples, Dictionaries and Sets</span><span class="mprog" data-mod="05-collections"></span></a></li><li class=""><a href="../modules/06-arrays-in-depth.html" data-mod="06-arrays-in-depth"><span class="mnum">6</span><span class="mtitle">Arrays in Depth</span><span class="mprog" data-mod="06-arrays-in-depth"></span></a></li><li class="side-part">Part II · The Julia Way</li><li class=""><a href="../modules/07-composite-types.html" data-mod="07-composite-types"><span class="mnum">7</span><span class="mtitle">Composite Types</span><span class="mprog" data-mod="07-composite-types"></span></a></li><li class=""><a href="../modules/08-the-type-system.html" data-mod="08-the-type-system"><span class="mnum">8</span><span class="mtitle">The Type System</span><span class="mprog" data-mod="08-the-type-system"></span></a></li><li class=""><a href="../modules/09-multiple-dispatch.html" data-mod="09-multiple-dispatch"><span class="mnum">9</span><span class="mtitle">Multiple Dispatch</span><span class="mprog" data-mod="09-multiple-dispatch"></span></a></li><li class=""><a href="../modules/10-interfaces-and-generic-programming.html" data-mod="10-interfaces-and-generic-programming"><span class="mnum">10</span><span class="mtitle">Interfaces and Generic Programming</span><span class="mprog" data-mod="10-interfaces-and-generic-programming"></span></a></li><li class=""><a href="../modules/11-error-handling.html" data-mod="11-error-handling"><span class="mnum">11</span><span class="mtitle">Error Handling</span><span class="mprog" data-mod="11-error-handling"></span></a></li><li class="active"><a href="../modules/12-modules-packages-projects.html" data-mod="12-modules-packages-projects"><span class="mnum">12</span><span class="mtitle">Modules, Packages and Projects</span><span class="mprog" data-mod="12-modules-packages-projects"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a></div></aside>
+  <main class="content" id="main">
+<article class="module" data-module="12-modules-packages-projects">
+  <div class="module-hero">
+    <div class="kicker">Module 12 <span class="pill focus">★★ Important</span><span class="pill">⏱ 8 h</span><span class="pill">2 quizzes</span><span class="pill">2 exercises</span></div>
+    <h1>Modules, Packages and Projects</h1>
+    <p class="lede">Modules as namespaces; export and public; using versus import, qualified names and relative module paths; splitting code across files with include; the anatomy of a package (Project.toml, src, test, docs); environments, Project.toml and Manifest.toml, and reproducibility; the package manager (add, remove, update, status, instantiate, develop) and semantic versioning with [compat]; generating a package; testing with the Test standard library (@test, @testset, @test_throws, @inferred, approximate comparisons); docstrings and documentation; precompilation and the Revise workflow. Project: building and testing a small spectral-analysis package, file by file, in a temporary directory.</p>
+    <div class="mod-score" data-mod="12-modules-packages-projects"></div>
+  </div>
+  <details class="toc" open><summary>In this module</summary><ol><li><a href="#12-1-modules">12.1 Modules</a></li><li><a href="#12-2-files-and-include">12.2 Files and include</a></li><li><a href="#12-3-packages-and-environments">12.3 Packages and environments</a></li><li><a href="#12-4-testing">12.4 Testing</a></li><li><a href="#12-5-documentation">12.5 Documentation</a></li><li><a href="#12-6-the-development-workflow">12.6 The development workflow</a></li><li><a href="#exercises">Exercises</a></li><li><a href="#challenge-questions">Challenge questions</a></li><li><a href="#module-project-building-and-testing-a-package">Module project: building and testing a package</a></li></ol></details>
+  <p>So far every program has been a single script. Real projects are split into <strong>modules</strong> (namespaces that group related code), <strong>files</strong>, and <strong>packages</strong> (modules with metadata, dependencies and tests, that others can install). Julia's package manager is one of its strongest features: every project can carry an exact record of its dependencies, so a computation can be reproduced years later on another machine. This module covers the language side (modules), the tooling side (environments and Pkg), and the discipline that makes code trustworthy (tests and documentation).</p>
+<h2 id="12-1-modules"><a class="anchor" href="#12-1-modules">#</a>12.1 Modules</h2>
+<p>A <strong>module</strong> is a separate global namespace. Names defined inside it don't clash with names elsewhere, and the module decides which names it offers to users:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">module</span><span class="w"> </span><span class="n">Geometry</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">export</span><span class="w"> </span><span class="n">area</span><span class="p">,</span><span class="w"> </span><span class="n">perimeter</span><span class="w">          </span><span class="c"># names brought into scope by `using Geometry`</span>
+</span><span class="ln"><span class="n">public</span><span class="w"> </span><span class="n">Shape</span><span class="w">                    </span><span class="c"># part of the public API, but not exported (Julia 1.11)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">abstract</span><span class="w"> </span><span class="k">type</span> <span class="kt">Shape</span><span class="w"> </span><span class="k">end</span>
+</span><span class="ln"><span class="k">struct</span> <span class="kt">Circle</span><span class="w"> </span><span class="o">&lt;:</span><span class="w"> </span><span class="kt">Shape</span><span class="p">;</span><span class="w"> </span><span class="n">r</span><span class="o">::</span><span class="kt">Float64</span><span class="p">;</span><span class="w"> </span><span class="k">end</span>
+</span><span class="ln"><span class="k">struct</span> <span class="kt">Rect</span><span class="w"> </span><span class="o">&lt;:</span><span class="w"> </span><span class="kt">Shape</span><span class="p">;</span><span class="w"> </span><span class="n">w</span><span class="o">::</span><span class="kt">Float64</span><span class="p">;</span><span class="w"> </span><span class="n">h</span><span class="o">::</span><span class="kt">Float64</span><span class="p">;</span><span class="w"> </span><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">area</span><span class="p">(</span><span class="n">c</span><span class="o">::</span><span class="kt">Circle</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">π</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">c</span><span class="o">.</span><span class="n">r</span><span class="o">^</span><span class="mi">2</span>
+</span><span class="ln"><span class="n">area</span><span class="p">(</span><span class="n">r</span><span class="o">::</span><span class="kt">Rect</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">r</span><span class="o">.</span><span class="n">w</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">r</span><span class="o">.</span><span class="n">h</span>
+</span><span class="ln"><span class="n">perimeter</span><span class="p">(</span><span class="n">c</span><span class="o">::</span><span class="kt">Circle</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="nb">π</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">c</span><span class="o">.</span><span class="n">r</span>
+</span><span class="ln"><span class="n">perimeter</span><span class="p">(</span><span class="n">r</span><span class="o">::</span><span class="kt">Rect</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">w</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">r</span><span class="o">.</span><span class="n">h</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">const</span><span class="w"> </span><span class="n">DEFAULT_PRECISION</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">6</span><span class="w">     </span><span class="c"># internal: neither exported nor public</span>
+</span><span class="ln"><span class="n">roundto</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">round</span><span class="p">(</span><span class="n">x</span><span class="p">;</span><span class="w"> </span><span class="n">digits</span><span class="o">=</span><span class="n">DEFAULT_PRECISION</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">end</span><span class="w"> </span><span class="c"># module</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">using</span><span class="w"> </span><span class="o">.</span><span class="n">Geometry</span><span class="w">                 </span><span class="c"># the dot: Geometry is defined in the current module (Main)</span>
+</span><span class="ln"><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Geometry</span><span class="o">.</span><span class="n">Circle</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span><span class="w">        </span><span class="c"># non-exported names are reached with a qualified name</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">area</span><span class="p">(</span><span class="n">c</span><span class="p">),</span><span class="w"> </span><span class="s">"  "</span><span class="p">,</span><span class="w"> </span><span class="n">perimeter</span><span class="p">(</span><span class="n">Geometry</span><span class="o">.</span><span class="n">Rect</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">Geometry</span><span class="o">.</span><span class="n">roundto</span><span class="p">(</span><span class="n">area</span><span class="p">(</span><span class="n">c</span><span class="p">)))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">names</span><span class="p">(</span><span class="n">Geometry</span><span class="p">))</span><span class="w">        </span><span class="c"># the exported (and public) names</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">isdefined</span><span class="p">(</span><span class="n">Main</span><span class="p">,</span><span class="w"> </span><span class="ss">:area</span><span class="p">),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">isdefined</span><span class="p">(</span><span class="n">Main</span><span class="p">,</span><span class="w"> </span><span class="ss">:roundto</span><span class="p">))</span>
+</span></code></pre><textarea class="raw" hidden>module Geometry
+
+export area, perimeter          # names brought into scope by `using Geometry`
+public Shape                    # part of the public API, but not exported (Julia 1.11)
+
+abstract type Shape end
+struct Circle &lt;: Shape; r::Float64; end
+struct Rect &lt;: Shape; w::Float64; h::Float64; end
+
+area(c::Circle) = π * c.r^2
+area(r::Rect) = r.w * r.h
+perimeter(c::Circle) = 2π * c.r
+perimeter(r::Rect) = 2 * (r.w + r.h)
+
+const DEFAULT_PRECISION = 6     # internal: neither exported nor public
+roundto(x) = round(x; digits=DEFAULT_PRECISION)
+
+end # module
+
+using .Geometry                 # the dot: Geometry is defined in the current module (Main)
+c = Geometry.Circle(1.0)        # non-exported names are reached with a qualified name
+println(area(c), &quot;  &quot;, perimeter(Geometry.Rect(2, 3)))
+println(Geometry.roundto(area(c)))
+println(names(Geometry))        # the exported (and public) names
+println(isdefined(Main, :area), &quot; &quot;, isdefined(Main, :roundto))</textarea></div>
+<ul>
+<li><code>module Name … end</code> creates the namespace; by convention its body is not indented.</li>
+<li><code>export</code> lists the names that <code>using</code> will make available unqualified. <code>public</code> (new in 1.11) marks names that are part of the supported API without exporting them. Everything else is reachable as <code>Geometry.name</code> but considered internal.</li>
+<li><code>using .Geometry</code> loads a module defined in the current scope; <code>using Geometry</code> without the dot looks for an installed <strong>package</strong>.</li>
+</ul>
+<h3 id="using-versus-import"><a class="anchor" href="#using-versus-import">#</a>using versus import</h3>
+<table>
+<thead>
+<tr>
+<th>Statement</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>using LinearAlgebra</code></td>
+<td>the module name <em>and</em> all its exported names become available</td>
+</tr>
+<tr>
+<td><code>using LinearAlgebra: norm, dot</code></td>
+<td>only <code>norm</code> and <code>dot</code> (plus nothing else, not even the module name)</td>
+</tr>
+<tr>
+<td><code>import LinearAlgebra</code></td>
+<td>only the module name: write <code>LinearAlgebra.norm</code></td>
+</tr>
+<tr>
+<td><code>import LinearAlgebra: norm</code></td>
+<td><code>norm</code> is available <strong>and can be extended</strong> with new methods by plain <code>norm(x::MyType) = …</code></td>
+</tr>
+<tr>
+<td><code>import LinearAlgebra as LA</code></td>
+<td>the module under a short alias: <code>LA.norm</code></td>
+</tr>
+</tbody>
+</table>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">LinearAlgebra</span><span class="o">:</span><span class="w"> </span><span class="n">norm</span>
+</span><span class="ln"><span class="k">import</span><span class="w"> </span><span class="n">Statistics</span><span class="w"> </span><span class="n">as</span><span class="w"> </span><span class="n">St</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">norm</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">]),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">St</span><span class="o">.</span><span class="n">mean</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">]),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">St</span><span class="o">.</span><span class="n">median</span><span class="p">([</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">]))</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span> <span class="kt">Vec2</span><span class="p">;</span><span class="w"> </span><span class="n">x</span><span class="o">::</span><span class="kt">Float64</span><span class="p">;</span><span class="w"> </span><span class="n">y</span><span class="o">::</span><span class="kt">Float64</span><span class="p">;</span><span class="w"> </span><span class="k">end</span>
+</span><span class="ln"><span class="k">import</span><span class="w"> </span><span class="n">LinearAlgebra</span><span class="o">:</span><span class="w"> </span><span class="n">dot</span>
+</span><span class="ln"><span class="n">dot</span><span class="p">(</span><span class="n">a</span><span class="o">::</span><span class="kt">Vec2</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="o">::</span><span class="kt">Vec2</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">b</span><span class="o">.</span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">y</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">b</span><span class="o">.</span><span class="n">y</span><span class="w">     </span><span class="c"># extends LinearAlgebra.dot, thanks to import</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">dot</span><span class="p">(</span><span class="n">Vec2</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="n">Vec2</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">)),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">dot</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">]))</span>
+</span></code></pre><textarea class="raw" hidden>using LinearAlgebra: norm
+import Statistics as St
+println(norm([3, 4]), &quot; &quot;, St.mean([1, 2, 3]), &quot; &quot;, St.median([5, 1, 3]))
+
+struct Vec2; x::Float64; y::Float64; end
+import LinearAlgebra: dot
+dot(a::Vec2, b::Vec2) = a.x * b.x + a.y * b.y     # extends LinearAlgebra.dot, thanks to import
+println(dot(Vec2(1, 2), Vec2(3, 4)), &quot; &quot;, dot([1, 2], [3, 4]))</textarea></div>
+<p>To add methods to a function from another module, either <code>import</code> it by name (as with <code>dot</code> above) or qualify it at the definition (<code>LinearAlgebra.dot(a::Vec2, b::Vec2) = …</code>), as Module 9 did with <code>Base.show</code>. The qualified form is usually clearer.</p>
+<h2 id="12-2-files-and-include"><a class="anchor" href="#12-2-files-and-include">#</a>12.2 Files and include</h2>
+<p><code>include("file.jl")</code> evaluates a file's contents in the current module, as if pasted at that point. A module is typically one main file that includes the others:</p>
+<div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="c"># src/Spectra.jl — the package's main file</span>
+</span><span class="ln"><span class="k">module</span><span class="w"> </span><span class="n">Spectra</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">LinearAlgebra</span><span class="p">,</span><span class="w"> </span><span class="n">Statistics</span><span class="w">      </span><span class="c"># dependencies</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">export</span><span class="w"> </span><span class="n">Spectrum</span><span class="p">,</span><span class="w"> </span><span class="n">smooth</span><span class="p">,</span><span class="w"> </span><span class="n">find_peaks</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">include</span><span class="p">(</span><span class="s">"types.jl"</span><span class="p">)</span><span class="w">                  </span><span class="c"># struct Spectrum, constructors, show</span>
+</span><span class="ln"><span class="n">include</span><span class="p">(</span><span class="s">"smoothing.jl"</span><span class="p">)</span><span class="w">              </span><span class="c"># smooth(…)</span>
+</span><span class="ln"><span class="n">include</span><span class="p">(</span><span class="s">"peaks.jl"</span><span class="p">)</span><span class="w">                  </span><span class="c"># find_peaks(…)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre><textarea class="raw" hidden># src/Spectra.jl — the package&#x27;s main file
+module Spectra
+
+using LinearAlgebra, Statistics      # dependencies
+
+export Spectrum, smooth, find_peaks
+
+include(&quot;types.jl&quot;)                  # struct Spectrum, constructors, show
+include(&quot;smoothing.jl&quot;)              # smooth(…)
+include(&quot;peaks.jl&quot;)                  # find_peaks(…)
+
+end</textarea></div>
+<p>Each name belongs to the module the file is included into, so <code>types.jl</code> and <code>peaks.jl</code> share one namespace. <code>include</code> is meant for building a module out of files, once; don't <code>include</code> the same file from several places (that defines everything twice), and don't use it as a substitute for <code>using</code> a package.</p>
+<h2 id="12-3-packages-and-environments"><a class="anchor" href="#12-3-packages-and-environments">#</a>12.3 Packages and environments</h2>
+<p>A <strong>package</strong> is a directory with a standard layout:</p>
+<div class="code" data-lang="text" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Output</span><span class="code-actions"></span></div><pre><code><span class="ln">Spectra/
+</span><span class="ln">├── Project.toml          name, uuid, version, dependencies, [compat] bounds
+</span><span class="ln">├── src/
+</span><span class="ln">│   ├── Spectra.jl        module Spectra … end
+</span><span class="ln">│   ├── types.jl
+</span><span class="ln">│   └── peaks.jl
+</span><span class="ln">├── test/
+</span><span class="ln">│   └── runtests.jl       run by `] test Spectra`
+</span><span class="ln">├── docs/                 documentation built with Documenter.jl
+</span><span class="ln">└── README.md
+</span></code></pre><textarea class="raw" hidden>Spectra/
+├── Project.toml          name, uuid, version, dependencies, [compat] bounds
+├── src/
+│   ├── Spectra.jl        module Spectra … end
+│   ├── types.jl
+│   └── peaks.jl
+├── test/
+│   └── runtests.jl       run by `] test Spectra`
+├── docs/                 documentation built with Documenter.jl
+└── README.md</textarea></div>
+<div class="code" data-lang="toml" data-mode="" data-flags=""><div class="code-head"><span class="code-label">TOML</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Spectra"</span>
+</span><span class="ln"><span class="n">uuid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"3f6e4c1e-8a1b-4d0e-9f2a-6c3b5d7e9a10"</span>
+</span><span class="ln"><span class="n">authors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"Ada Lovelace &lt;ada@example.org&gt;"</span><span class="p">]</span>
+</span><span class="ln"><span class="n">version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"0.2.1"</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">[deps]</span>
+</span><span class="ln"><span class="n">LinearAlgebra</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"37e2e46d-f89d-539d-b4ee-838fcccc9c8e"</span>
+</span><span class="ln"><span class="n">FFTW</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"7a1cc6ca-52ef-59f5-83cd-3a7055c09341"</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">[compat]</span>
+</span><span class="ln"><span class="n">FFTW</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"1.5"</span><span class="w">            </span><span class="c1"># any 1.x version from 1.5 on: semantic versioning</span>
+</span><span class="ln"><span class="n">julia</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"1.10"</span>
+</span></code></pre><textarea class="raw" hidden>name = &quot;Spectra&quot;
+uuid = &quot;3f6e4c1e-8a1b-4d0e-9f2a-6c3b5d7e9a10&quot;
+authors = [&quot;Ada Lovelace &lt;ada@example.org&gt;&quot;]
+version = &quot;0.2.1&quot;
+
+[deps]
+LinearAlgebra = &quot;37e2e46d-f89d-539d-b4ee-838fcccc9c8e&quot;
+FFTW = &quot;7a1cc6ca-52ef-59f5-83cd-3a7055c09341&quot;
+
+[compat]
+FFTW = &quot;1.5&quot;            # any 1.x version from 1.5 on: semantic versioning
+julia = &quot;1.10&quot;</textarea></div>
+<p>An <strong>environment</strong> is a <code>Project.toml</code> (what you depend on) plus a <code>Manifest.toml</code> (the exact version of every package in the dependency tree, generated automatically). Every project should have its own environment, so that upgrading a package for one project can't break another, and so that committing both files to version control makes the computation <strong>reproducible</strong>: anyone can recreate the identical set of packages with <code>instantiate</code>.</p>
+<p>The package manager has a REPL mode (press <code>]</code>) and an equivalent function API:</p>
+<div class="code" data-lang="jlcon" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia REPL</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="go">(@v1.11) pkg&gt; activate .                 # use (or create) the environment in this folder</span>
+</span><span class="ln"><span class="go">  Activating new project at `~/research/spectra-paper`</span>
+</span><span class="ln">
+</span><span class="ln"><span class="go">(spectra-paper) pkg&gt; add FFTW Plots      # install and record dependencies</span>
+</span><span class="ln"><span class="go">(spectra-paper) pkg&gt; status              # what is installed</span>
+</span><span class="ln"><span class="go">(spectra-paper) pkg&gt; update              # newest versions allowed by [compat]</span>
+</span><span class="ln"><span class="go">(spectra-paper) pkg&gt; rm Plots</span>
+</span><span class="ln"><span class="go">(spectra-paper) pkg&gt; instantiate         # install exactly what Manifest.toml lists (on a new machine)</span>
+</span><span class="ln"><span class="go">(spectra-paper) pkg&gt; develop ~/code/Spectra   # use a local working copy of a package</span>
+</span><span class="ln"><span class="go">(spectra-paper) pkg&gt; test Spectra        # run a package's test suite</span>
+</span></code></pre><textarea class="raw" hidden>(@v1.11) pkg&gt; activate .                 # use (or create) the environment in this folder
+  Activating new project at `~/research/spectra-paper`
+
+(spectra-paper) pkg&gt; add FFTW Plots      # install and record dependencies
+(spectra-paper) pkg&gt; status              # what is installed
+(spectra-paper) pkg&gt; update              # newest versions allowed by [compat]
+(spectra-paper) pkg&gt; rm Plots
+(spectra-paper) pkg&gt; instantiate         # install exactly what Manifest.toml lists (on a new machine)
+(spectra-paper) pkg&gt; develop ~/code/Spectra   # use a local working copy of a package
+(spectra-paper) pkg&gt; test Spectra        # run a package&#x27;s test suite</textarea></div>
+<div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">Pkg</span>
+</span><span class="ln"><span class="n">Pkg</span><span class="o">.</span><span class="n">activate</span><span class="p">(</span><span class="s">"."</span><span class="p">)</span>
+</span><span class="ln"><span class="n">Pkg</span><span class="o">.</span><span class="n">add</span><span class="p">([</span><span class="s">"FFTW"</span><span class="p">,</span><span class="w"> </span><span class="s">"Plots"</span><span class="p">])</span>
+</span><span class="ln"><span class="n">Pkg</span><span class="o">.</span><span class="n">instantiate</span><span class="p">()</span>
+</span><span class="ln"><span class="c"># or from the shell:  julia --project=. script.jl   runs a script in this folder's environment</span>
+</span></code></pre><textarea class="raw" hidden>using Pkg
+Pkg.activate(&quot;.&quot;)
+Pkg.add([&quot;FFTW&quot;, &quot;Plots&quot;])
+Pkg.instantiate()
+# or from the shell:  julia --project=. script.jl   runs a script in this folder&#x27;s environment</textarea></div>
+<p><strong>Semantic versioning</strong> is how <code>[compat]</code> bounds work: versions are <code>MAJOR.MINOR.PATCH</code>, and a compat entry <code>"1.5"</code> allows <code>[1.5.0, 2.0.0)</code>: any later 1.x, because a new major version is the only one allowed to break the API. For 0.x packages, the minor version plays the role of the major one (<code>"0.3"</code> means <code>[0.3.0, 0.4.0)</code>). Registered packages must declare compat bounds for all dependencies, which is what lets the resolver pick a consistent set of versions.</p>
+<p>To start a new package, <code>Pkg.generate("Spectra")</code> creates the minimal layout, and the package <strong>PkgTemplates.jl</strong> creates a complete one with tests, documentation and continuous integration (GitHub Actions) configured. Packages are made available to everyone by registering them in the <strong>General</strong> registry, via a GitHub app (Registrator) that opens a pull request.</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">Pkg</span>
+</span><span class="ln"><span class="n">mktempdir</span><span class="p">()</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="n">dir</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cd</span><span class="p">(</span><span class="n">dir</span><span class="p">)</span><span class="w"> </span><span class="k">do</span>
+</span><span class="ln"><span class="w">        </span><span class="n">redirect_stdout</span><span class="p">(</span><span class="nb">devnull</span><span class="p">)</span><span class="w"> </span><span class="k">do</span>
+</span><span class="ln"><span class="w">            </span><span class="n">Pkg</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="s">"Spectra"</span><span class="p">)</span><span class="w">            </span><span class="c"># create a minimal package skeleton</span>
+</span><span class="ln"><span class="w">        </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">root</span><span class="p">,</span><span class="w"> </span><span class="n">dirs</span><span class="p">,</span><span class="w"> </span><span class="n">files</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">walkdir</span><span class="p">(</span><span class="n">joinpath</span><span class="p">(</span><span class="n">dir</span><span class="p">,</span><span class="w"> </span><span class="s">"Spectra"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">files</span>
+</span><span class="ln"><span class="w">            </span><span class="n">println</span><span class="p">(</span><span class="n">relpath</span><span class="p">(</span><span class="n">joinpath</span><span class="p">(</span><span class="n">root</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">),</span><span class="w"> </span><span class="n">dir</span><span class="p">))</span>
+</span><span class="ln"><span class="w">        </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="n">print</span><span class="p">(</span><span class="n">read</span><span class="p">(</span><span class="n">joinpath</span><span class="p">(</span><span class="n">dir</span><span class="p">,</span><span class="w"> </span><span class="s">"Spectra"</span><span class="p">,</span><span class="w"> </span><span class="s">"src"</span><span class="p">,</span><span class="w"> </span><span class="s">"Spectra.jl"</span><span class="p">),</span><span class="w"> </span><span class="kt">String</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="n">toml</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">read</span><span class="p">(</span><span class="n">joinpath</span><span class="p">(</span><span class="n">dir</span><span class="p">,</span><span class="w"> </span><span class="s">"Spectra"</span><span class="p">,</span><span class="w"> </span><span class="s">"Project.toml"</span><span class="p">),</span><span class="w"> </span><span class="kt">String</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">println</span><span class="p">(</span><span class="n">join</span><span class="p">(</span><span class="n">filter</span><span class="p">(</span><span class="n">l</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="o">!</span><span class="n">startswith</span><span class="p">(</span><span class="n">l</span><span class="p">,</span><span class="w"> </span><span class="s">"authors"</span><span class="p">),</span><span class="w"> </span><span class="n">split</span><span class="p">(</span><span class="n">toml</span><span class="p">,</span><span class="w"> </span><span class="sc">'\n'</span><span class="p">)),</span><span class="w"> </span><span class="sc">'\n'</span><span class="p">))</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre><textarea class="raw" hidden>using Pkg
+mktempdir() do dir
+    cd(dir) do
+        redirect_stdout(devnull) do
+            Pkg.generate(&quot;Spectra&quot;)            # create a minimal package skeleton
+        end
+    end
+    for (root, dirs, files) in walkdir(joinpath(dir, &quot;Spectra&quot;))
+        for f in files
+            println(relpath(joinpath(root, f), dir))
+        end
+    end
+    print(read(joinpath(dir, &quot;Spectra&quot;, &quot;src&quot;, &quot;Spectra.jl&quot;), String))
+    toml = read(joinpath(dir, &quot;Spectra&quot;, &quot;Project.toml&quot;), String)
+    println(join(filter(l -&gt; !startswith(l, &quot;authors&quot;), split(toml, &#x27;\n&#x27;)), &#x27;\n&#x27;))
+end</textarea></div>
+<div class="quiz" data-qid="12-modules-packages-projects-q1" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements about environments are true? (Select all that apply.)</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="12-modules-packages-projects-q1"><span class="opt-text"><code>Project.toml</code> lists direct dependencies; <code>Manifest.toml</code> records the exact versions of the whole dependency tree</span></label><label class="opt" data-correct="1"><input type="checkbox" name="12-modules-packages-projects-q1"><span class="opt-text">committing both files lets a collaborator reproduce the environment with <code>instantiate</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="12-modules-packages-projects-q1"><span class="opt-text">packages installed in one environment are automatically visible in every other environment</span></label><label class="opt" data-correct="1"><input type="checkbox" name="12-modules-packages-projects-q1"><span class="opt-text">a <code>[compat]</code> entry <code>"2.3"</code> allows version 2.7.1 but not 3.0.0</span></label><label class="opt" data-correct="0"><input type="checkbox" name="12-modules-packages-projects-q1"><span class="opt-text"><code>Manifest.toml</code> should be edited by hand to choose versions</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Each environment is isolated (apart from the default <code>@v1.x</code> environment, which stays on the load path for tools); that is the point. Semantic versioning makes <code>"2.3"</code> mean <code>[2.3.0, 3.0.0)</code>. The manifest is generated by the package manager; choose versions through <code>[compat]</code> bounds, <code>add Pkg@1.2.3</code> or <code>pin</code>.</p></div></div>
+<h2 id="12-4-testing"><a class="anchor" href="#12-4-testing">#</a>12.4 Testing</h2>
+<p>The <code>Test</code> standard library provides the macros used by every Julia package's test suite:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">Test</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">trapezoid</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">n</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">throw</span><span class="p">(</span><span class="kt">ArgumentError</span><span class="p">(</span><span class="s">"need at least one interval"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="n">h</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">b</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">a</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">n</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">f</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">f</span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">h</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="n">n</span><span class="o">-</span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">init</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="nd">@testset</span><span class="w"> </span><span class="s">"trapezoid rule"</span><span class="w"> </span><span class="k">begin</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@test</span><span class="w"> </span><span class="n">trapezoid</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="mi">2</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mf">1.0</span><span class="w">                 </span><span class="c"># exact for linear functions</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@test</span><span class="w"> </span><span class="n">trapezoid</span><span class="p">(</span><span class="n">sin</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nb">π</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span><span class="p">)</span><span class="w"> </span><span class="o">≈</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="n">atol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1e-5</span><span class="w">          </span><span class="c"># approximate comparison</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@test</span><span class="w"> </span><span class="n">trapezoid</span><span class="p">(</span><span class="n">exp</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="o">≈</span><span class="w"> </span><span class="nb">ℯ</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">rtol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1e-4</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@test_throws</span><span class="w"> </span><span class="kt">ArgumentError</span><span class="w"> </span><span class="n">trapezoid</span><span class="p">(</span><span class="n">sin</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@testset</span><span class="w"> </span><span class="s">"convergence order"</span><span class="w"> </span><span class="k">begin</span>
+</span><span class="ln"><span class="w">        </span><span class="n">err</span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">abs</span><span class="p">(</span><span class="n">trapezoid</span><span class="p">(</span><span class="n">cos</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">sin</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+</span><span class="ln"><span class="w">        </span><span class="nd">@test</span><span class="w"> </span><span class="mf">3.9</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">err</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">err</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">4.1</span><span class="w">                  </span><span class="c"># second order: halving h quarters the error</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@test_broken</span><span class="w"> </span><span class="n">trapezoid</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span><span class="w"> </span><span class="k">isa</span><span class="w"> </span><span class="kt">Float64</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">false</span><span class="w">   </span><span class="c"># a known limitation, recorded</span>
+</span><span class="ln"><span class="k">end</span><span class="p">;</span>
+</span></code></pre><textarea class="raw" hidden>using Test
+
+function trapezoid(f, a, b, n)
+    n &gt;= 1 || throw(ArgumentError(&quot;need at least one interval&quot;))
+    h = (b - a) / n
+    return h * (f(a) / 2 + sum(f(a + k * h) for k in 1:n-1; init=0.0) + f(b) / 2)
+end
+
+@testset &quot;trapezoid rule&quot; begin
+    @test trapezoid(x -&gt; 2x, 0, 1, 1) == 1.0                 # exact for linear functions
+    @test trapezoid(sin, 0, π, 1000) ≈ 2 atol = 1e-5          # approximate comparison
+    @test trapezoid(exp, 0, 1, 100) ≈ ℯ - 1 rtol = 1e-4
+    @test_throws ArgumentError trapezoid(sin, 0, 1, 0)
+    @testset &quot;convergence order&quot; begin
+        err(n) = abs(trapezoid(cos, 0, 1, n) - sin(1))
+        @test 3.9 &lt; err(50) / err(100) &lt; 4.1                  # second order: halving h quarters the error
+    end
+    @test_broken trapezoid(x -&gt; 1 / x, 0, 1, 10) isa Float64 &amp;&amp; false   # a known limitation, recorded
+end;</textarea></div>
+<ul>
+<li><code>@test expr</code> passes if <code>expr</code> is <code>true</code>; on failure it prints the expression with the values of its parts. <code>@test a ≈ b atol=…</code> or <code>rtol=…</code> compares approximately.</li>
+<li><code>@testset "name" begin … end</code> groups tests, prints a summary, and keeps going after a failure, so you see all failures at once. Testsets nest.</li>
+<li><code>@test_throws ExceptionType expr</code> checks that an error is thrown; <code>@test_broken</code> records a test that is known to fail, so the suite still passes and you are notified when it starts working; <code>@test_logs</code> checks logged warnings; <code>@inferred f(x)</code> checks that the compiler can infer the return type (Module 15).</li>
+<li>A package's tests live in <code>test/runtests.jl</code> and run with <code>] test</code>, in a fresh process with the package's test dependencies.</li>
+</ul>
+<p>A failing test shows exactly what went wrong:</p>
+<div class="code runnable" data-lang="julia" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">Julia · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">Test</span>
+</span><span class="ln"><span class="nd">@testset</span><span class="w"> </span><span class="s">"a failing test"</span><span class="w"> </span><span class="k">begin</span>
+</span><span class="ln"><span class="w">    </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">0.2</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@test</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mf">0.3</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@test</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">≈</span><span class="w"> </span><span class="mf">0.3</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre><textarea class="raw" hidden>using Test
+@testset &quot;a failing test&quot; begin
+    x = 0.1 + 0.2
+    @test x == 0.3
+    @test x ≈ 0.3
+end</textarea></div>
+<p>Good tests check <strong>properties</strong> as well as values: exactness for simple cases (the trapezoid rule is exact for linear functions), the known convergence order, invariants (a sorted output is sorted and is a permutation of the input), and the error cases. Module 15 adds <code>@inferred</code> and allocation tests for performance-critical code.</p>
+<h2 id="12-5-documentation"><a class="anchor" href="#12-5-documentation">#</a>12.5 Documentation</h2>
+<p>A string placed immediately before a definition is its <strong>docstring</strong>. It is written in Markdown, shown by <code>?name</code> in the REPL, and collected by <strong>Documenter.jl</strong> to build a package's website:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="s">"""</span>
+</span><span class="ln"><span class="s">    gaussian(x; μ=0.0, σ=1.0)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="s">Evaluate the normal probability density with mean `μ` and standard deviation `σ` at `x`,</span>
+</span><span class="ln"><span class="s">``f(x) = </span><span class="se">\\</span><span class="s">exp(-(x-μ)^2 / 2σ^2) / (σ</span><span class="se">\\</span><span class="s">sqrt{2π})``.</span>
+</span><span class="ln">
+</span><span class="ln"><span class="s"># Examples</span>
+</span><span class="ln">
+</span><span class="ln"><span class="s">    julia&gt; gaussian(0.0)</span>
+</span><span class="ln"><span class="s">    0.3989422804014327</span>
+</span><span class="ln">
+</span><span class="ln"><span class="s">See also `erf` in SpecialFunctions.jl for the cumulative distribution.</span>
+</span><span class="ln"><span class="s">"""</span>
+</span><span class="ln"><span class="n">gaussian</span><span class="p">(</span><span class="n">x</span><span class="p">;</span><span class="w"> </span><span class="n">μ</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="n">σ</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">μ</span><span class="p">)</span><span class="o">^</span><span class="mi">2</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="mi">2</span><span class="n">σ</span><span class="o">^</span><span class="mi">2</span><span class="p">))</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="n">σ</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="nb">π</span><span class="p">))</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">gaussian</span><span class="p">(</span><span class="mf">0.0</span><span class="p">))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="nd">@doc</span><span class="w"> </span><span class="n">gaussian</span><span class="p">)</span><span class="w">                </span><span class="c"># what ?gaussian shows in the REPL</span>
+</span></code></pre><textarea class="raw" hidden>&quot;&quot;&quot;
+    gaussian(x; μ=0.0, σ=1.0)
+
+Evaluate the normal probability density with mean `μ` and standard deviation `σ` at `x`,
+``f(x) = \\exp(-(x-μ)^2 / 2σ^2) / (σ\\sqrt{2π})``.
+
+# Examples
+
+    julia&gt; gaussian(0.0)
+    0.3989422804014327
+
+See also `erf` in SpecialFunctions.jl for the cumulative distribution.
+&quot;&quot;&quot;
+gaussian(x; μ=0.0, σ=1.0) = exp(-(x - μ)^2 / (2σ^2)) / (σ * sqrt(2π))
+
+println(gaussian(0.0))
+println(@doc gaussian)                # what ?gaussian shows in the REPL</textarea></div>
+<p>The conventions: the first line shows the <strong>signature</strong> indented by four spaces, then a one-sentence description, then details, an <code># Examples</code> section and cross-references. Math goes between double backticks (LaTeX). In packages, examples are usually written as fenced code blocks marked <code>jldoctest</code>, which Documenter <strong>executes</strong> when the documentation is built and compares with the shown output, so examples in the docs can't silently go out of date. Document every exported function; for internal helpers a one-line comment is enough.</p>
+<h2 id="12-6-the-development-workflow"><a class="anchor" href="#12-6-the-development-workflow">#</a>12.6 The development workflow</h2>
+<p>A productive Julia workflow avoids restarting Julia, because restarting means recompiling:</p>
+<ol>
+<li>Create the package (PkgTemplates) and <code>] develop</code> it into your working environment.</li>
+<li>Load <strong>Revise.jl</strong> first (<code>using Revise</code>, typically in <code>~/.julia/config/startup.jl</code>), then your package. Revise watches the source files and updates the running session when you save, including method redefinitions.</li>
+<li>Experiment in the REPL or a notebook, and move what works into the package and its tests.</li>
+<li>Run <code>] test</code> before committing; continuous integration runs it again on every push.</li>
+</ol>
+<p>Load time is addressed by <strong>precompilation</strong>: when a package is first loaded, Julia compiles it and caches the result on disk, and since Julia 1.9 this cache includes native code. Package authors can add a workload with <strong>PrecompileTools.jl</strong> (<code>@compile_workload begin … end</code>) so that the methods users actually call are compiled ahead of time, making "time to first result" short. Module 14 explains the compiler side of this.</p>
+<div class="quiz" data-qid="12-modules-packages-projects-q2" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>You edit a function in your package's source file while a REPL session with the package loaded is running. Without Revise, what is the simplest way to use the new definition?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="12-modules-packages-projects-q2"><span class="opt-text">it is used automatically on the next call</span></label><label class="opt" data-correct="0"><input type="radio" name="12-modules-packages-projects-q2"><span class="opt-text">call <code>using MyPackage</code> again</span></label><label class="opt" data-correct="1"><input type="radio" name="12-modules-packages-projects-q2"><span class="opt-text">restart Julia (or re-<code>include</code> the file into the module), because loaded package code isn't reloaded</span></label><label class="opt" data-correct="0"><input type="radio" name="12-modules-packages-projects-q2"><span class="opt-text">run <code>] update</code></span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>A second <code>using</code> does nothing for an already-loaded package, and <code>update</code> changes installed versions, not your working copy. Without Revise you must restart (or manually re-evaluate the changed code in the module), which costs recompilation time: that is exactly the problem Revise.jl solves by tracking file changes.</p></div></div>
+<h2 id="exercises"><a class="anchor" href="#exercises">#</a>Exercises</h2>
+<div class="exercise" data-eid="12-modules-packages-projects-ex1" data-flags=""><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">A small module with a clean API</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write a module <code>Temperature</code> that exports <code>Celsius</code>, <code>Kelvin</code> and <code>convert_to</code>, and keeps an internal constant and helper unexported:</p>
+<ul>
+<li><code>struct Celsius; value::Float64; end</code> and <code>struct Kelvin; value::Float64; end</code>, both exported;</li>
+<li>an internal constant <code>ABSOLUTE_ZERO_C = -273.15</code> and an internal function <code>check_physical(k::Float64)</code> that throws a <code>DomainError</code> for negative kelvin values;</li>
+<li><code>convert_to(::Type{Kelvin}, c::Celsius)</code> and <code>convert_to(::Type{Celsius}, k::Kelvin)</code>, which call <code>check_physical</code>;</li>
+<li>a <code>Base.show</code> method for each type printing e.g. <code>21.5 °C</code> and <code>294.65 K</code>.</li>
+</ul>
+<p>The tests run <code>using .Temperature</code> and check what is and isn't exported.</p></div><textarea class="ex-starter" hidden>module Temperature
+struct Celsius; value::Float64; end
+struct Kelvin; value::Float64; end
+convert_to(T, x) = x
+end</textarea><textarea class="ex-tests" hidden>using .Temperature
+@check_close convert_to(Kelvin, Celsius(21.5)).value 294.65 1e-9
+@check_close convert_to(Celsius, Kelvin(0.0)).value -273.15 1e-12
+@check_throws DomainError convert_to(Kelvin, Celsius(-300))
+@check_throws DomainError convert_to(Celsius, Kelvin(-1))
+@check_eq sprint(show, Celsius(21.5)) &quot;21.5 °C&quot;
+@check_eq string(Kelvin(3)) &quot;3.0 K&quot;
+exported = names(Temperature)
+@check :convert_to in exported &amp;&amp; :Celsius in exported &amp;&amp; :Kelvin in exported
+@check !(:check_physical in exported) &amp;&amp; !(:ABSOLUTE_ZERO_C in exported)
+@check isdefined(Temperature, :check_physical)
+@check_close Temperature.ABSOLUTE_ZERO_C -273.15
+check_done()</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · Julia 1.11 on Compiler Explorer · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 10 checks your code must pass</summary><div class="answer-body"><ul><li><code>@check_close convert_to(Kelvin, Celsius(21.5)).value 294.65 1e-9</code></li><li><code>@check_close convert_to(Celsius, Kelvin(0.0)).value -273.15 1e-12</code></li><li><code>@check_throws DomainError convert_to(Kelvin, Celsius(-300))</code></li><li><code>@check_throws DomainError convert_to(Celsius, Kelvin(-1))</code></li><li><code>@check_eq sprint(show, Celsius(21.5)) &quot;21.5 °C&quot;</code></li><li><code>@check_eq string(Kelvin(3)) &quot;3.0 K&quot;</code></li><li><code>@check :convert_to in exported &amp;&amp; :Celsius in exported &amp;&amp; :Kelvin in exported</code></li><li><code>@check !(:check_physical in exported) &amp;&amp; !(:ABSOLUTE_ZERO_C in exported)</code></li><li><code>@check isdefined(Temperature, :check_physical)</code></li><li><code>@check_close Temperature.ABSOLUTE_ZERO_C -273.15</code></li></ul><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="o">.</span><span class="n">Temperature</span>
+</span><span class="ln"><span class="nd">@check_close</span><span class="w"> </span><span class="n">convert_to</span><span class="p">(</span><span class="n">Kelvin</span><span class="p">,</span><span class="w"> </span><span class="n">Celsius</span><span class="p">(</span><span class="mf">21.5</span><span class="p">))</span><span class="o">.</span><span class="n">value</span><span class="w"> </span><span class="mf">294.65</span><span class="w"> </span><span class="mf">1e-9</span>
+</span><span class="ln"><span class="nd">@check_close</span><span class="w"> </span><span class="n">convert_to</span><span class="p">(</span><span class="n">Celsius</span><span class="p">,</span><span class="w"> </span><span class="n">Kelvin</span><span class="p">(</span><span class="mf">0.0</span><span class="p">))</span><span class="o">.</span><span class="n">value</span><span class="w"> </span><span class="o">-</span><span class="mf">273.15</span><span class="w"> </span><span class="mf">1e-12</span>
+</span><span class="ln"><span class="nd">@check_throws</span><span class="w"> </span><span class="kt">DomainError</span><span class="w"> </span><span class="n">convert_to</span><span class="p">(</span><span class="n">Kelvin</span><span class="p">,</span><span class="w"> </span><span class="n">Celsius</span><span class="p">(</span><span class="o">-</span><span class="mi">300</span><span class="p">))</span>
+</span><span class="ln"><span class="nd">@check_throws</span><span class="w"> </span><span class="kt">DomainError</span><span class="w"> </span><span class="n">convert_to</span><span class="p">(</span><span class="n">Celsius</span><span class="p">,</span><span class="w"> </span><span class="n">Kelvin</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">))</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">sprint</span><span class="p">(</span><span class="n">show</span><span class="p">,</span><span class="w"> </span><span class="n">Celsius</span><span class="p">(</span><span class="mf">21.5</span><span class="p">))</span><span class="w"> </span><span class="s">"21.5 °C"</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">string</span><span class="p">(</span><span class="n">Kelvin</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span><span class="w"> </span><span class="s">"3.0 K"</span>
+</span><span class="ln"><span class="n">exported</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">names</span><span class="p">(</span><span class="n">Temperature</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="ss">:convert_to</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">exported</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="ss">:Celsius</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">exported</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="ss">:Kelvin</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">exported</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="o">!</span><span class="p">(</span><span class="ss">:check_physical</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">exported</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="p">(</span><span class="ss">:ABSOLUTE_ZERO_C</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">exported</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="n">isdefined</span><span class="p">(</span><span class="n">Temperature</span><span class="p">,</span><span class="w"> </span><span class="ss">:check_physical</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check_close</span><span class="w"> </span><span class="n">Temperature</span><span class="o">.</span><span class="n">ABSOLUTE_ZERO_C</span><span class="w"> </span><span class="o">-</span><span class="mf">273.15</span>
+</span><span class="ln"><span class="n">check_done</span><span class="p">()</span>
+</span></code></pre><textarea class="raw" hidden>using .Temperature
+@check_close convert_to(Kelvin, Celsius(21.5)).value 294.65 1e-9
+@check_close convert_to(Celsius, Kelvin(0.0)).value -273.15 1e-12
+@check_throws DomainError convert_to(Kelvin, Celsius(-300))
+@check_throws DomainError convert_to(Celsius, Kelvin(-1))
+@check_eq sprint(show, Celsius(21.5)) &quot;21.5 °C&quot;
+@check_eq string(Kelvin(3)) &quot;3.0 K&quot;
+exported = names(Temperature)
+@check :convert_to in exported &amp;&amp; :Celsius in exported &amp;&amp; :Kelvin in exported
+@check !(:check_physical in exported) &amp;&amp; !(:ABSOLUTE_ZERO_C in exported)
+@check isdefined(Temperature, :check_physical)
+@check_close Temperature.ABSOLUTE_ZERO_C -273.15
+check_done()</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">module</span><span class="w"> </span><span class="n">Temperature</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">export</span><span class="w"> </span><span class="n">Celsius</span><span class="p">,</span><span class="w"> </span><span class="n">Kelvin</span><span class="p">,</span><span class="w"> </span><span class="n">convert_to</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">const</span><span class="w"> </span><span class="n">ABSOLUTE_ZERO_C</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">-</span><span class="mf">273.15</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span> <span class="kt">Celsius</span>
+</span><span class="ln"><span class="w">    </span><span class="n">value</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">struct</span> <span class="kt">Kelvin</span>
+</span><span class="ln"><span class="w">    </span><span class="n">value</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">check_physical</span><span class="p">(</span><span class="n">k</span><span class="o">::</span><span class="kt">Float64</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">k</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">throw</span><span class="p">(</span><span class="kt">DomainError</span><span class="p">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="s">"temperature below absolute zero"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">k</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">convert_to</span><span class="p">(</span><span class="o">::</span><span class="kt">Type</span><span class="p">{</span><span class="kt">Kelvin</span><span class="p">},</span><span class="w"> </span><span class="n">c</span><span class="o">::</span><span class="kt">Celsius</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Kelvin</span><span class="p">(</span><span class="n">check_physical</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">value</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">ABSOLUTE_ZERO_C</span><span class="p">))</span>
+</span><span class="ln"><span class="n">convert_to</span><span class="p">(</span><span class="o">::</span><span class="kt">Type</span><span class="p">{</span><span class="kt">Celsius</span><span class="p">},</span><span class="w"> </span><span class="n">k</span><span class="o">::</span><span class="kt">Kelvin</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Celsius</span><span class="p">(</span><span class="n">check_physical</span><span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">value</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">ABSOLUTE_ZERO_C</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">io</span><span class="o">::</span><span class="kt">IO</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="o">::</span><span class="kt">Celsius</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">print</span><span class="p">(</span><span class="n">io</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="o">.</span><span class="n">value</span><span class="p">,</span><span class="w"> </span><span class="s">" °C"</span><span class="p">)</span>
+</span><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">io</span><span class="o">::</span><span class="kt">IO</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="o">::</span><span class="kt">Kelvin</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">print</span><span class="p">(</span><span class="n">io</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="o">.</span><span class="n">value</span><span class="p">,</span><span class="w"> </span><span class="s">" K"</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">end</span><span class="w"> </span><span class="c"># module</span>
+</span></code></pre><textarea class="raw" hidden>module Temperature
+
+export Celsius, Kelvin, convert_to
+
+const ABSOLUTE_ZERO_C = -273.15
+
+struct Celsius
+    value::Float64
+end
+struct Kelvin
+    value::Float64
+end
+
+function check_physical(k::Float64)
+    k &gt;= 0 || throw(DomainError(k, &quot;temperature below absolute zero&quot;))
+    return k
+end
+
+convert_to(::Type{Kelvin}, c::Celsius) = Kelvin(check_physical(c.value - ABSOLUTE_ZERO_C))
+convert_to(::Type{Celsius}, k::Kelvin) = Celsius(check_physical(k.value) + ABSOLUTE_ZERO_C)
+
+Base.show(io::IO, c::Celsius) = print(io, c.value, &quot; °C&quot;)
+Base.show(io::IO, k::Kelvin) = print(io, k.value, &quot; K&quot;)
+
+end # module</textarea></div><p><strong>Line by line.</strong> <code>export</code> lists exactly the three names users need; <code>check_physical</code> and <code>ABSOLUTE_ZERO_C</code> still exist (<code>Temperature.check_physical</code> works), but they are not part of the API, so the module is free to change them. <code>convert_to(::Type{Kelvin}, c::Celsius)</code> dispatches on the <em>target type passed as a value</em> (Module 8's <code>::Type{T}</code> pattern), mirroring Base's <code>convert(T, x)</code>. Both conversions validate through the single helper, so the physical check lives in one place. <code>show</code> methods are added to <code>Base.show</code>, a function the module doesn't own, for types it does own: correct extension, not piracy. <code>names(Temperature)</code> lists the exported (and public) names plus the module's own name, which is what the tests inspect.</p></div></details></div>
+<div class="exercise" data-eid="12-modules-packages-projects-ex2" data-flags=""><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Documented and tested statistics helpers</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write a module <code>Describe</code> that exports <code>summarize</code> with a <strong>docstring</strong> containing the words <code>summary statistics</code>, and <code>zscores</code>:</p>
+<ul>
+<li><code>summarize(v)</code> returns a named tuple <code>(n=…, mean=…, std=…, min=…, max=…)</code> for a non-empty vector of reals (use the <strong>sample</strong> standard deviation, dividing by n − 1; for n = 1 return <code>std = 0.0</code>); throw an <code>ArgumentError</code> for an empty vector;</li>
+<li><code>zscores(v)</code> returns <code>(v .- mean) ./ std</code> using <code>summarize</code>; throw an <code>ArgumentError</code> if the standard deviation is zero.</li>
+</ul>
+<p>Don't use the <code>Statistics</code> package: compute the values yourself.</p></div><textarea class="ex-starter" hidden>module Describe
+export summarize, zscores
+summarize(v) = (n = 0, mean = 0.0, std = 0.0, min = 0.0, max = 0.0)
+zscores(v) = v
+end</textarea><textarea class="ex-tests" hidden>using .Describe
+s = summarize([2.0, 4, 4, 4, 5, 5, 7, 9])
+@check_eq s.n 8
+@check_close s.mean 5.0
+@check_close s.std 2.138089935299395 1e-12
+@check_eq (s.min, s.max) (2.0, 9.0)
+@check_eq summarize([3]).std 0.0
+@check_throws ArgumentError summarize(Float64[])
+z = zscores([1.0, 2.0, 3.0])
+@check_close z [-1.0, 0.0, 1.0]
+@check_close sum(zscores(randn(100))) 0.0 1e-10
+@check_throws ArgumentError zscores([5, 5, 5])
+@check occursin(&quot;summary statistics&quot;, string(@doc summarize))
+check_done()</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · Julia 1.11 on Compiler Explorer · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 10 checks your code must pass</summary><div class="answer-body"><ul><li><code>@check_eq s.n 8</code></li><li><code>@check_close s.mean 5.0</code></li><li><code>@check_close s.std 2.138089935299395 1e-12</code></li><li><code>@check_eq (s.min, s.max) (2.0, 9.0)</code></li><li><code>@check_eq summarize([3]).std 0.0</code></li><li><code>@check_throws ArgumentError summarize(Float64[])</code></li><li><code>@check_close z [-1.0, 0.0, 1.0]</code></li><li><code>@check_close sum(zscores(randn(100))) 0.0 1e-10</code></li><li><code>@check_throws ArgumentError zscores([5, 5, 5])</code></li><li><code>@check occursin(&quot;summary statistics&quot;, string(@doc summarize))</code></li></ul><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="o">.</span><span class="n">Describe</span>
+</span><span class="ln"><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">summarize</span><span class="p">([</span><span class="mf">2.0</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">])</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">s</span><span class="o">.</span><span class="n">n</span><span class="w"> </span><span class="mi">8</span>
+</span><span class="ln"><span class="nd">@check_close</span><span class="w"> </span><span class="n">s</span><span class="o">.</span><span class="n">mean</span><span class="w"> </span><span class="mf">5.0</span>
+</span><span class="ln"><span class="nd">@check_close</span><span class="w"> </span><span class="n">s</span><span class="o">.</span><span class="n">std</span><span class="w"> </span><span class="mf">2.138089935299395</span><span class="w"> </span><span class="mf">1e-12</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">min</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="o">.</span><span class="n">max</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="mf">2.0</span><span class="p">,</span><span class="w"> </span><span class="mf">9.0</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">summarize</span><span class="p">([</span><span class="mi">3</span><span class="p">])</span><span class="o">.</span><span class="n">std</span><span class="w"> </span><span class="mf">0.0</span>
+</span><span class="ln"><span class="nd">@check_throws</span><span class="w"> </span><span class="kt">ArgumentError</span><span class="w"> </span><span class="n">summarize</span><span class="p">(</span><span class="kt">Float64</span><span class="p">[])</span>
+</span><span class="ln"><span class="n">z</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">zscores</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">2.0</span><span class="p">,</span><span class="w"> </span><span class="mf">3.0</span><span class="p">])</span>
+</span><span class="ln"><span class="nd">@check_close</span><span class="w"> </span><span class="n">z</span><span class="w"> </span><span class="p">[</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">]</span>
+</span><span class="ln"><span class="nd">@check_close</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">zscores</span><span class="p">(</span><span class="n">randn</span><span class="p">(</span><span class="mi">100</span><span class="p">)))</span><span class="w"> </span><span class="mf">0.0</span><span class="w"> </span><span class="mf">1e-10</span>
+</span><span class="ln"><span class="nd">@check_throws</span><span class="w"> </span><span class="kt">ArgumentError</span><span class="w"> </span><span class="n">zscores</span><span class="p">([</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">])</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="n">occursin</span><span class="p">(</span><span class="s">"summary statistics"</span><span class="p">,</span><span class="w"> </span><span class="n">string</span><span class="p">(</span><span class="nd">@doc</span><span class="w"> </span><span class="n">summarize</span><span class="p">))</span>
+</span><span class="ln"><span class="n">check_done</span><span class="p">()</span>
+</span></code></pre><textarea class="raw" hidden>using .Describe
+s = summarize([2.0, 4, 4, 4, 5, 5, 7, 9])
+@check_eq s.n 8
+@check_close s.mean 5.0
+@check_close s.std 2.138089935299395 1e-12
+@check_eq (s.min, s.max) (2.0, 9.0)
+@check_eq summarize([3]).std 0.0
+@check_throws ArgumentError summarize(Float64[])
+z = zscores([1.0, 2.0, 3.0])
+@check_close z [-1.0, 0.0, 1.0]
+@check_close sum(zscores(randn(100))) 0.0 1e-10
+@check_throws ArgumentError zscores([5, 5, 5])
+@check occursin(&quot;summary statistics&quot;, string(@doc summarize))
+check_done()</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">module</span><span class="w"> </span><span class="n">Describe</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">export</span><span class="w"> </span><span class="n">summarize</span><span class="p">,</span><span class="w"> </span><span class="n">zscores</span>
+</span><span class="ln">
+</span><span class="ln"><span class="s">"""</span>
+</span><span class="ln"><span class="s">    summarize(v::AbstractVector{&lt;:Real})</span>
+</span><span class="ln">
+</span><span class="ln"><span class="s">Return the summary statistics of `v` as a named tuple `(n, mean, std, min, max)`,</span>
+</span><span class="ln"><span class="s">where `std` is the sample standard deviation (divisor n − 1).</span>
+</span><span class="ln"><span class="s">"""</span>
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">summarize</span><span class="p">(</span><span class="n">v</span><span class="o">::</span><span class="kt">AbstractVector</span><span class="p">{</span><span class="o">&lt;:</span><span class="kt">Real</span><span class="p">})</span>
+</span><span class="ln"><span class="w">    </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">n</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">throw</span><span class="p">(</span><span class="kt">ArgumentError</span><span class="p">(</span><span class="s">"summarize needs at least one value"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="n">m</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">n</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mf">0.0</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">sqrt</span><span class="p">(</span><span class="n">sum</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">m</span><span class="p">)</span><span class="o">^</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">mean</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">min</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">minimum</span><span class="p">(</span><span class="n">v</span><span class="p">),</span><span class="w"> </span><span class="n">max</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">maximum</span><span class="p">(</span><span class="n">v</span><span class="p">))</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="s">"""</span>
+</span><span class="ln"><span class="s">    zscores(v)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="s">Standardise `v`: subtract the mean and divide by the sample standard deviation.</span>
+</span><span class="ln"><span class="s">"""</span>
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">zscores</span><span class="p">(</span><span class="n">v</span><span class="o">::</span><span class="kt">AbstractVector</span><span class="p">{</span><span class="o">&lt;:</span><span class="kt">Real</span><span class="p">})</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">summarize</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="o">.</span><span class="n">std</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">throw</span><span class="p">(</span><span class="kt">ArgumentError</span><span class="p">(</span><span class="s">"zero standard deviation: z-scores are undefined"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="n">v</span><span class="w"> </span><span class="o">.-</span><span class="w"> </span><span class="n">s</span><span class="o">.</span><span class="n">mean</span><span class="p">)</span><span class="w"> </span><span class="o">./</span><span class="w"> </span><span class="n">s</span><span class="o">.</span><span class="n">std</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">end</span><span class="w"> </span><span class="c"># module</span>
+</span></code></pre><textarea class="raw" hidden>module Describe
+
+export summarize, zscores
+
+&quot;&quot;&quot;
+    summarize(v::AbstractVector{&lt;:Real})
+
+Return the summary statistics of `v` as a named tuple `(n, mean, std, min, max)`,
+where `std` is the sample standard deviation (divisor n − 1).
+&quot;&quot;&quot;
+function summarize(v::AbstractVector{&lt;:Real})
+    n = length(v)
+    n &gt; 0 || throw(ArgumentError(&quot;summarize needs at least one value&quot;))
+    m = sum(v) / n
+    s = n == 1 ? 0.0 : sqrt(sum(x -&gt; (x - m)^2, v) / (n - 1))
+    return (n = n, mean = m, std = s, min = minimum(v), max = maximum(v))
+end
+
+&quot;&quot;&quot;
+    zscores(v)
+
+Standardise `v`: subtract the mean and divide by the sample standard deviation.
+&quot;&quot;&quot;
+function zscores(v::AbstractVector{&lt;:Real})
+    s = summarize(v)
+    s.std &gt; 0 || throw(ArgumentError(&quot;zero standard deviation: z-scores are undefined&quot;))
+    return (v .- s.mean) ./ s.std
+end
+
+end # module</textarea></div><p><strong>Line by line.</strong> The docstring goes immediately before the function and starts with the indented signature, following the convention of section 12.5; the test retrieves it with <code>@doc</code>. The mean and the sample variance are computed directly; <code>sum(x -&gt; (x - m)^2, v)</code> applies the function inside the reduction without allocating a temporary array. The <code>n == 1</code> case avoids dividing by zero. Argument types are <code>AbstractVector{&lt;:Real}</code>, so integer vectors, ranges and views work too. <code>zscores</code> reuses <code>summarize</code> instead of recomputing, and refuses constant data, for which z-scores are undefined (dividing by zero would silently produce NaN). A property test checks that z-scores of random data sum to zero.</p></div></details></div>
+<h2 id="challenge-questions"><a class="anchor" href="#challenge-questions">#</a>Challenge questions</h2>
+<p><strong>1.</strong> Why does Julia record exact versions in <code>Manifest.toml</code> when <code>Project.toml</code> already lists the dependencies?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p><code>Project.toml</code> lists <em>direct</em> dependencies and the <em>ranges</em> of versions they are compatible with; many different concrete sets of package versions satisfy those ranges, and new versions are released all the time. The manifest pins the exact version (and git tree hash) of every package in the full dependency graph, including indirect ones, so <code>instantiate</code> recreates byte-for-byte the same code. For applications and research projects you commit the manifest to make results reproducible; for packages (libraries), the manifest is usually not committed, so that users resolve versions compatible with their own environments.</p></div></details>
+<p><strong>2.</strong> What is wrong with putting <code>using Statistics</code> inside a function body, or with calling <code>include("utils.jl")</code> inside a loop?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p><code>using</code> is a top-level statement: it can't appear inside a function (it is a syntax error), because which names are visible must be known when the function is compiled. Load packages at the top of the module. <code>include</code> evaluates the whole file each time: in a loop it redefines every function and type on every iteration (types can't even be redefined in Julia ≤ 1.11, so it would error), costs compilation each time, and invalidates compiled code. Code should be loaded once, at module definition time; runtime behaviour belongs in functions.</p></div></details>
+<p><strong>3.</strong> Why does a test suite check properties such as "halving h divides the error by 4" rather than only comparing outputs with fixed numbers?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>Fixed expected numbers only show that the code reproduces one previous result, which may itself be wrong, and they break on harmless changes (a different but equally valid summation order changes the last digits). Property tests encode what must be true mathematically: exactness for simple inputs, symmetries, conservation laws, invariants, and convergence rates. A convergence-order test in particular catches subtle bugs (an off-by-one boundary term in a quadrature rule reduces second-order convergence to first order while still giving plausible numbers) and keeps passing under legitimate refactoring.</p></div></details>
+<h2 id="module-project-building-and-testing-a-package"><a class="anchor" href="#module-project-building-and-testing-a-package">#</a>Module project: building and testing a package</h2>
+<p><strong>Goal.</strong> Create a complete small package, <strong>Spectra</strong>, for analysing 1-D spectra (intensity versus energy), file by file, inside a temporary directory, then load it and run its test suite exactly as <code>] test</code> would:</p>
+<ol>
+<li><code>Project.toml</code> with a name, a UUID and a version;</li>
+<li><code>src/Spectra.jl</code>, a module that <code>include</code>s <code>src/types.jl</code> (a <code>Spectrum</code> struct with validation and <code>show</code>) and <code>src/analysis.jl</code> (moving-average <code>smooth</code>, local-maximum <code>find_peaks</code> with a prominence threshold, and trapezoidal <code>integrate</code>);</li>
+<li>docstrings for every exported function;</li>
+<li><code>test/runtests.jl</code> with nested <code>@testset</code>s covering normal behaviour, properties and errors;</li>
+<li>a driver that writes the files, loads the module with <code>include</code>, runs the tests, and analyses a synthetic spectrum with two peaks on a noisy background.</li>
+</ol>
+<details class="answer"><summary>Full solution with line-by-line explanation</summary><div class="answer-body"><div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">Random</span><span class="p">,</span><span class="w"> </span><span class="n">Test</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">const</span><span class="w"> </span><span class="n">FILES</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">Dict</span><span class="p">(</span>
+</span><span class="ln"><span class="s">"Project.toml"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">"""</span>
+</span><span class="ln"><span class="s">name = "Spectra"</span>
+</span><span class="ln"><span class="s">uuid = "3f6e4c1e-8a1b-4d0e-9f2a-6c3b5d7e9a10"</span>
+</span><span class="ln"><span class="s">version = "0.1.0"</span>
+</span><span class="ln"><span class="s">"""</span><span class="p">,</span>
+</span><span class="ln">
+</span><span class="ln"><span class="s">"src/Spectra.jl"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">"""</span>
+</span><span class="ln"><span class="s">module Spectra</span>
+</span><span class="ln">
+</span><span class="ln"><span class="s">export Spectrum, smooth, find_peaks, integrate</span>
+</span><span class="ln">
+</span><span class="ln"><span class="s">include("types.jl")</span>
+</span><span class="ln"><span class="s">include("analysis.jl")</span>
+</span><span class="ln">
+</span><span class="ln"><span class="s">end</span>
+</span><span class="ln"><span class="s">"""</span><span class="p">,</span>
+</span><span class="ln">
+</span><span class="ln"><span class="s">"src/types.jl"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">"""</span>
+</span><span class="ln"><span class="se">\"\"\"</span>
+</span><span class="ln"><span class="s">    Spectrum(energy, intensity)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="s">A sampled spectrum: strictly increasing `energy` values and the measured `intensity` at each.</span>
+</span><span class="ln"><span class="se">\"\"\"</span>
+</span><span class="ln"><span class="s">struct Spectrum</span>
+</span><span class="ln"><span class="s">    energy::Vector{Float64}</span>
+</span><span class="ln"><span class="s">    intensity::Vector{Float64}</span>
+</span><span class="ln"><span class="s">    function Spectrum(e, i)</span>
+</span><span class="ln"><span class="s">        length(e) == length(i) || throw(DimensionMismatch("energy and intensity lengths differ"))</span>
+</span><span class="ln"><span class="s">        length(e) &gt;= 3 || throw(ArgumentError("a spectrum needs at least 3 points"))</span>
+</span><span class="ln"><span class="s">        all(diff(e) .&gt; 0) || throw(ArgumentError("energies must be strictly increasing"))</span>
+</span><span class="ln"><span class="s">        return new(collect(float.(e)), collect(float.(i)))</span>
+</span><span class="ln"><span class="s">    end</span>
+</span><span class="ln"><span class="s">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="s">Base.length(s::Spectrum) = length(s.energy)</span>
+</span><span class="ln"><span class="s">Base.show(io::IO, s::Spectrum) =</span>
+</span><span class="ln"><span class="s">    print(io, "Spectrum(", length(s), " points, ", first(s.energy), "–", last(s.energy), ")")</span>
+</span><span class="ln"><span class="s">"""</span><span class="p">,</span>
+</span><span class="ln">
+</span><span class="ln"><span class="s">"src/analysis.jl"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">"""</span>
+</span><span class="ln"><span class="se">\"\"\"</span>
+</span><span class="ln"><span class="s">    smooth(s::Spectrum, w::Integer)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="s">Moving average over a window of `2w + 1` points (shrinking at the edges).</span>
+</span><span class="ln"><span class="se">\"\"\"</span>
+</span><span class="ln"><span class="s">function smooth(s::Spectrum, w::Integer)</span>
+</span><span class="ln"><span class="s">    w &gt;= 0 || throw(ArgumentError("window half-width must be ≥ 0"))</span>
+</span><span class="ln"><span class="s">    n = length(s)</span>
+</span><span class="ln"><span class="s">    out = similar(s.intensity)</span>
+</span><span class="ln"><span class="s">    for k in 1:n</span>
+</span><span class="ln"><span class="s">        lo, hi = max(1, k - w), min(n, k + w)</span>
+</span><span class="ln"><span class="s">        out[k] = sum(@view s.intensity[lo:hi]) / (hi - lo + 1)</span>
+</span><span class="ln"><span class="s">    end</span>
+</span><span class="ln"><span class="s">    return Spectrum(s.energy, out)</span>
+</span><span class="ln"><span class="s">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="se">\"\"\"</span>
+</span><span class="ln"><span class="s">    find_peaks(s::Spectrum; prominence)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="s">Energies of the local maxima that rise at least `prominence` above the lower of the</span>
+</span><span class="ln"><span class="s">lowest points between them and the neighbouring higher peaks (or the ends of the spectrum).</span>
+</span><span class="ln"><span class="se">\"\"\"</span>
+</span><span class="ln"><span class="s">function find_peaks(s::Spectrum; prominence::Real)</span>
+</span><span class="ln"><span class="s">    y = s.intensity</span>
+</span><span class="ln"><span class="s">    n = length(y)</span>
+</span><span class="ln"><span class="s">    peaks = Float64[]</span>
+</span><span class="ln"><span class="s">    for k in 2:n-1</span>
+</span><span class="ln"><span class="s">        (y[k] &gt; y[k-1] &amp;&amp; y[k] &gt;= y[k+1]) || continue</span>
+</span><span class="ln"><span class="s">        left = k</span>
+</span><span class="ln"><span class="s">        lmin = y[k]</span>
+</span><span class="ln"><span class="s">        while left &gt; 1 &amp;&amp; y[left-1] &lt;= y[k]</span>
+</span><span class="ln"><span class="s">            left -= 1</span>
+</span><span class="ln"><span class="s">            lmin = min(lmin, y[left])</span>
+</span><span class="ln"><span class="s">        end</span>
+</span><span class="ln"><span class="s">        right = k</span>
+</span><span class="ln"><span class="s">        rmin = y[k]</span>
+</span><span class="ln"><span class="s">        while right &lt; n &amp;&amp; y[right+1] &lt;= y[k]</span>
+</span><span class="ln"><span class="s">            right += 1</span>
+</span><span class="ln"><span class="s">            rmin = min(rmin, y[right])</span>
+</span><span class="ln"><span class="s">        end</span>
+</span><span class="ln"><span class="s">        y[k] - max(lmin, rmin) &gt;= prominence &amp;&amp; push!(peaks, s.energy[k])</span>
+</span><span class="ln"><span class="s">    end</span>
+</span><span class="ln"><span class="s">    return peaks</span>
+</span><span class="ln"><span class="s">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="se">\"\"\"</span>
+</span><span class="ln"><span class="s">    integrate(s::Spectrum)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="s">Area under the spectrum by the trapezoidal rule.</span>
+</span><span class="ln"><span class="se">\"\"\"</span>
+</span><span class="ln"><span class="s">integrate(s::Spectrum) =</span>
+</span><span class="ln"><span class="s">    sum((s.energy[k+1] - s.energy[k]) * (s.intensity[k] + s.intensity[k+1]) / 2 for k in 1:length(s)-1)</span>
+</span><span class="ln"><span class="s">"""</span><span class="p">,</span>
+</span><span class="ln">
+</span><span class="ln"><span class="s">"test/runtests.jl"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">"""</span>
+</span><span class="ln"><span class="s">using Test</span>
+</span><span class="ln"><span class="s"># in a real package: using Spectra</span>
+</span><span class="ln">
+</span><span class="ln"><span class="s">@testset "Spectra" begin</span>
+</span><span class="ln"><span class="s">    @testset "construction" begin</span>
+</span><span class="ln"><span class="s">        s = Spectrum(1:5, [0, 1, 0, 1, 0])</span>
+</span><span class="ln"><span class="s">        @test length(s) == 5</span>
+</span><span class="ln"><span class="s">        @test s.energy isa Vector{Float64}</span>
+</span><span class="ln"><span class="s">        @test_throws DimensionMismatch Spectrum(1:3, [1, 2])</span>
+</span><span class="ln"><span class="s">        @test_throws ArgumentError Spectrum([1, 3, 2], [0, 0, 0])</span>
+</span><span class="ln"><span class="s">        @test occursin("5 points", string(s))</span>
+</span><span class="ln"><span class="s">    end</span>
+</span><span class="ln"><span class="s">    @testset "integrate" begin</span>
+</span><span class="ln"><span class="s">        @test integrate(Spectrum(0:2, [1, 1, 1])) == 2.0              # constant</span>
+</span><span class="ln"><span class="s">        @test integrate(Spectrum(0:0.5:2, 2 .* (0:0.5:2))) ≈ 4.0      # linear: exact</span>
+</span><span class="ln"><span class="s">        g = Spectrum(range(-8, 8; length=2001), exp.(-range(-8, 8; length=2001) .^ 2))</span>
+</span><span class="ln"><span class="s">        @test integrate(g) ≈ sqrt(π) rtol = 1e-6                     # Gaussian</span>
+</span><span class="ln"><span class="s">    end</span>
+</span><span class="ln"><span class="s">    @testset "smooth" begin</span>
+</span><span class="ln"><span class="s">        s = Spectrum(1:7, [0, 0, 0, 7, 0, 0, 0])</span>
+</span><span class="ln"><span class="s">        @test smooth(s, 0).intensity == s.intensity                  # w = 0 changes nothing</span>
+</span><span class="ln"><span class="s">        @test smooth(s, 1).intensity[3:5] ≈ [7 / 3, 7 / 3, 7 / 3]</span>
+</span><span class="ln"><span class="s">        @test sum(smooth(Spectrum(1:9, ones(9)), 2).intensity) ≈ 9   # constants are preserved</span>
+</span><span class="ln"><span class="s">        @test_throws ArgumentError smooth(s, -1)</span>
+</span><span class="ln"><span class="s">    end</span>
+</span><span class="ln"><span class="s">    @testset "find_peaks" begin</span>
+</span><span class="ln"><span class="s">        x = 0:0.1:10</span>
+</span><span class="ln"><span class="s">        y = 3 .* exp.(-(x .- 3) .^ 2 ./ 0.1) .+ exp.(-(x .- 7) .^ 2 ./ 0.1)</span>
+</span><span class="ln"><span class="s">        @test find_peaks(Spectrum(x, y); prominence=0.5) ≈ [3.0, 7.0]</span>
+</span><span class="ln"><span class="s">        @test find_peaks(Spectrum(x, y); prominence=2.0) ≈ [3.0]</span>
+</span><span class="ln"><span class="s">        @test isempty(find_peaks(Spectrum(1:5, [1, 2, 3, 4, 5]); prominence=0.1))</span>
+</span><span class="ln"><span class="s">    end</span>
+</span><span class="ln"><span class="s">end</span>
+</span><span class="ln"><span class="s">"""</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">mktempdir</span><span class="p">()</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="n">root</span>
+</span><span class="ln"><span class="w">    </span><span class="n">pkg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">joinpath</span><span class="p">(</span><span class="n">root</span><span class="p">,</span><span class="w"> </span><span class="s">"Spectra"</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">rel</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">FILES</span>
+</span><span class="ln"><span class="w">        </span><span class="n">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">joinpath</span><span class="p">(</span><span class="n">pkg</span><span class="p">,</span><span class="w"> </span><span class="n">rel</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">mkpath</span><span class="p">(</span><span class="n">dirname</span><span class="p">(</span><span class="n">path</span><span class="p">))</span>
+</span><span class="ln"><span class="w">        </span><span class="n">write</span><span class="p">(</span><span class="n">path</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="n">println</span><span class="p">(</span><span class="s">"package files:"</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">dir</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">files</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">walkdir</span><span class="p">(</span><span class="n">pkg</span><span class="p">),</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">sort</span><span class="p">(</span><span class="n">files</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">println</span><span class="p">(</span><span class="s">"  "</span><span class="p">,</span><span class="w"> </span><span class="n">relpath</span><span class="p">(</span><span class="n">joinpath</span><span class="p">(</span><span class="n">dir</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">),</span><span class="w"> </span><span class="n">root</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="w">    </span><span class="n">include</span><span class="p">(</span><span class="n">joinpath</span><span class="p">(</span><span class="n">pkg</span><span class="p">,</span><span class="w"> </span><span class="s">"src"</span><span class="p">,</span><span class="w"> </span><span class="s">"Spectra.jl"</span><span class="p">))</span><span class="w">        </span><span class="c"># defines module Main.Spectra</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@eval</span><span class="w"> </span><span class="k">using</span><span class="w"> </span><span class="o">.</span><span class="n">Spectra</span>
+</span><span class="ln"><span class="w">    </span><span class="n">println</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">exported: "</span><span class="p">,</span><span class="w"> </span><span class="n">names</span><span class="p">(</span><span class="n">Spectra</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@eval</span><span class="w"> </span><span class="k">begin</span>
+</span><span class="ln"><span class="w">        </span><span class="n">println</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">running test/runtests.jl:"</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">include</span><span class="p">(</span><span class="o">$</span><span class="p">(</span><span class="n">joinpath</span><span class="p">(</span><span class="n">pkg</span><span class="p">,</span><span class="w"> </span><span class="s">"test"</span><span class="p">,</span><span class="w"> </span><span class="s">"runtests.jl"</span><span class="p">)))</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="n">println</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="nd">@doc</span><span class="w"> </span><span class="n">find_peaks</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="c"># ---- use the package on a synthetic measurement ----</span>
+</span><span class="ln"><span class="n">rng</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MersenneTwister</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
+</span><span class="ln"><span class="n">E</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">collect</span><span class="p">(</span><span class="n">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">;</span><span class="w"> </span><span class="n">length</span><span class="o">=</span><span class="mi">801</span><span class="p">))</span>
+</span><span class="ln"><span class="n">signal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nd">@.</span><span class="w"> </span><span class="mi">50</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="p">(</span><span class="n">E</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">6.2</span><span class="p">)</span><span class="o">^</span><span class="mi">2</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">0.08</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">30</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="p">(</span><span class="n">E</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">13.5</span><span class="p">)</span><span class="o">^</span><span class="mi">2</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">0.3</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">0.3</span><span class="n">E</span>
+</span><span class="ln"><span class="n">raw</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Spectrum</span><span class="p">(</span><span class="n">E</span><span class="p">,</span><span class="w"> </span><span class="n">signal</span><span class="w"> </span><span class="o">.+</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">.*</span><span class="w"> </span><span class="n">randn</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">E</span><span class="p">)))</span>
+</span><span class="ln"><span class="n">sm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">smooth</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span><span class="w"> </span><span class="s">" → peaks in raw data: "</span><span class="p">,</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">find_peaks</span><span class="p">(</span><span class="n">raw</span><span class="p">;</span><span class="w"> </span><span class="n">prominence</span><span class="o">=</span><span class="mi">5</span><span class="p">)),</span>
+</span><span class="ln"><span class="w">        </span><span class="s">", after smoothing: "</span><span class="p">,</span><span class="w"> </span><span class="n">round</span><span class="o">.</span><span class="p">(</span><span class="n">find_peaks</span><span class="p">(</span><span class="n">sm</span><span class="p">;</span><span class="w"> </span><span class="n">prominence</span><span class="o">=</span><span class="mi">5</span><span class="p">);</span><span class="w"> </span><span class="n">digits</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"integrated intensity: raw "</span><span class="p">,</span><span class="w"> </span><span class="n">round</span><span class="p">(</span><span class="n">integrate</span><span class="p">(</span><span class="n">raw</span><span class="p">);</span><span class="w"> </span><span class="n">digits</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="s">", smoothed "</span><span class="p">,</span><span class="w"> </span><span class="n">round</span><span class="p">(</span><span class="n">integrate</span><span class="p">(</span><span class="n">sm</span><span class="p">);</span><span class="w"> </span><span class="n">digits</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+</span></code></pre><textarea class="raw" hidden>using Random, Test
+
+const FILES = Dict(
+&quot;Project.toml&quot; =&gt; &quot;&quot;&quot;
+name = &quot;Spectra&quot;
+uuid = &quot;3f6e4c1e-8a1b-4d0e-9f2a-6c3b5d7e9a10&quot;
+version = &quot;0.1.0&quot;
+&quot;&quot;&quot;,
+
+&quot;src/Spectra.jl&quot; =&gt; &quot;&quot;&quot;
+module Spectra
+
+export Spectrum, smooth, find_peaks, integrate
+
+include(&quot;types.jl&quot;)
+include(&quot;analysis.jl&quot;)
+
+end
+&quot;&quot;&quot;,
+
+&quot;src/types.jl&quot; =&gt; &quot;&quot;&quot;
+\&quot;\&quot;\&quot;
+    Spectrum(energy, intensity)
+
+A sampled spectrum: strictly increasing `energy` values and the measured `intensity` at each.
+\&quot;\&quot;\&quot;
+struct Spectrum
+    energy::Vector{Float64}
+    intensity::Vector{Float64}
+    function Spectrum(e, i)
+        length(e) == length(i) || throw(DimensionMismatch(&quot;energy and intensity lengths differ&quot;))
+        length(e) &gt;= 3 || throw(ArgumentError(&quot;a spectrum needs at least 3 points&quot;))
+        all(diff(e) .&gt; 0) || throw(ArgumentError(&quot;energies must be strictly increasing&quot;))
+        return new(collect(float.(e)), collect(float.(i)))
+    end
+end
+
+Base.length(s::Spectrum) = length(s.energy)
+Base.show(io::IO, s::Spectrum) =
+    print(io, &quot;Spectrum(&quot;, length(s), &quot; points, &quot;, first(s.energy), &quot;–&quot;, last(s.energy), &quot;)&quot;)
+&quot;&quot;&quot;,
+
+&quot;src/analysis.jl&quot; =&gt; &quot;&quot;&quot;
+\&quot;\&quot;\&quot;
+    smooth(s::Spectrum, w::Integer)
+
+Moving average over a window of `2w + 1` points (shrinking at the edges).
+\&quot;\&quot;\&quot;
+function smooth(s::Spectrum, w::Integer)
+    w &gt;= 0 || throw(ArgumentError(&quot;window half-width must be ≥ 0&quot;))
+    n = length(s)
+    out = similar(s.intensity)
+    for k in 1:n
+        lo, hi = max(1, k - w), min(n, k + w)
+        out[k] = sum(@view s.intensity[lo:hi]) / (hi - lo + 1)
+    end
+    return Spectrum(s.energy, out)
+end
+
+\&quot;\&quot;\&quot;
+    find_peaks(s::Spectrum; prominence)
+
+Energies of the local maxima that rise at least `prominence` above the lower of the
+lowest points between them and the neighbouring higher peaks (or the ends of the spectrum).
+\&quot;\&quot;\&quot;
+function find_peaks(s::Spectrum; prominence::Real)
+    y = s.intensity
+    n = length(y)
+    peaks = Float64[]
+    for k in 2:n-1
+        (y[k] &gt; y[k-1] &amp;&amp; y[k] &gt;= y[k+1]) || continue
+        left = k
+        lmin = y[k]
+        while left &gt; 1 &amp;&amp; y[left-1] &lt;= y[k]
+            left -= 1
+            lmin = min(lmin, y[left])
+        end
+        right = k
+        rmin = y[k]
+        while right &lt; n &amp;&amp; y[right+1] &lt;= y[k]
+            right += 1
+            rmin = min(rmin, y[right])
+        end
+        y[k] - max(lmin, rmin) &gt;= prominence &amp;&amp; push!(peaks, s.energy[k])
+    end
+    return peaks
+end
+
+\&quot;\&quot;\&quot;
+    integrate(s::Spectrum)
+
+Area under the spectrum by the trapezoidal rule.
+\&quot;\&quot;\&quot;
+integrate(s::Spectrum) =
+    sum((s.energy[k+1] - s.energy[k]) * (s.intensity[k] + s.intensity[k+1]) / 2 for k in 1:length(s)-1)
+&quot;&quot;&quot;,
+
+&quot;test/runtests.jl&quot; =&gt; &quot;&quot;&quot;
+using Test
+# in a real package: using Spectra
+
+@testset &quot;Spectra&quot; begin
+    @testset &quot;construction&quot; begin
+        s = Spectrum(1:5, [0, 1, 0, 1, 0])
+        @test length(s) == 5
+        @test s.energy isa Vector{Float64}
+        @test_throws DimensionMismatch Spectrum(1:3, [1, 2])
+        @test_throws ArgumentError Spectrum([1, 3, 2], [0, 0, 0])
+        @test occursin(&quot;5 points&quot;, string(s))
+    end
+    @testset &quot;integrate&quot; begin
+        @test integrate(Spectrum(0:2, [1, 1, 1])) == 2.0              # constant
+        @test integrate(Spectrum(0:0.5:2, 2 .* (0:0.5:2))) ≈ 4.0      # linear: exact
+        g = Spectrum(range(-8, 8; length=2001), exp.(-range(-8, 8; length=2001) .^ 2))
+        @test integrate(g) ≈ sqrt(π) rtol = 1e-6                     # Gaussian
+    end
+    @testset &quot;smooth&quot; begin
+        s = Spectrum(1:7, [0, 0, 0, 7, 0, 0, 0])
+        @test smooth(s, 0).intensity == s.intensity                  # w = 0 changes nothing
+        @test smooth(s, 1).intensity[3:5] ≈ [7 / 3, 7 / 3, 7 / 3]
+        @test sum(smooth(Spectrum(1:9, ones(9)), 2).intensity) ≈ 9   # constants are preserved
+        @test_throws ArgumentError smooth(s, -1)
+    end
+    @testset &quot;find_peaks&quot; begin
+        x = 0:0.1:10
+        y = 3 .* exp.(-(x .- 3) .^ 2 ./ 0.1) .+ exp.(-(x .- 7) .^ 2 ./ 0.1)
+        @test find_peaks(Spectrum(x, y); prominence=0.5) ≈ [3.0, 7.0]
+        @test find_peaks(Spectrum(x, y); prominence=2.0) ≈ [3.0]
+        @test isempty(find_peaks(Spectrum(1:5, [1, 2, 3, 4, 5]); prominence=0.1))
+    end
+end
+&quot;&quot;&quot;)
+
+mktempdir() do root
+    pkg = joinpath(root, &quot;Spectra&quot;)
+    for (rel, text) in FILES
+        path = joinpath(pkg, rel)
+        mkpath(dirname(path))
+        write(path, text)
+    end
+    println(&quot;package files:&quot;)
+    for (dir, _, files) in walkdir(pkg), f in sort(files)
+        println(&quot;  &quot;, relpath(joinpath(dir, f), root))
+    end
+
+    include(joinpath(pkg, &quot;src&quot;, &quot;Spectra.jl&quot;))        # defines module Main.Spectra
+    @eval using .Spectra
+    println(&quot;\nexported: &quot;, names(Spectra))
+    @eval begin
+        println(&quot;\nrunning test/runtests.jl:&quot;)
+        include($(joinpath(pkg, &quot;test&quot;, &quot;runtests.jl&quot;)))
+    end
+    println(&quot;\n&quot;, @doc find_peaks)
+end
+
+# ---- use the package on a synthetic measurement ----
+rng = MersenneTwister(7)
+E = collect(range(0, 20; length=801))
+signal = @. 50exp(-(E - 6.2)^2 / 0.08) + 30exp(-(E - 13.5)^2 / 0.3) + 5 + 0.3E
+raw = Spectrum(E, signal .+ 2 .* randn(rng, length(E)))
+sm = smooth(raw, 6)
+println(raw, &quot; → peaks in raw data: &quot;, length(find_peaks(raw; prominence=5)),
+        &quot;, after smoothing: &quot;, round.(find_peaks(sm; prominence=5); digits=2))
+println(&quot;integrated intensity: raw &quot;, round(integrate(raw); digits=1), &quot;, smoothed &quot;, round(integrate(sm); digits=1))</textarea></div>
+<p><strong>The package files.</strong> The driver keeps every file's contents in a <code>Dict</code> and writes them into a fresh directory created by <code>mktempdir</code> (deleted automatically at the end of the do-block). Inside the stored strings, <code>\"\"\"</code> produces the triple quotes of the docstrings. The main file <code>src/Spectra.jl</code> only declares the API (<code>export</code>) and <code>include</code>s the implementation files, the standard package structure of section 12.2.</p>
+<p><strong>Loading.</strong> A registered or <code>] develop</code>ed package would be loaded with <code>using Spectra</code> after Pkg makes it known to the environment. Here, to stay self-contained (and avoid precompiling into a read-only depot on the course's server), the driver <code>include</code>s the main file directly, which defines <code>Main.Spectra</code>, and then <code>using .Spectra</code>. Because these happen inside a function (the do-block), <code>@eval</code> evaluates the <code>using</code> and the test <code>include</code> at the top level, where such statements are allowed.</p>
+<p><strong>Validation and types.</strong> The inner constructor of <code>Spectrum</code> checks lengths, size and monotonic energies, and stores <code>Vector{Float64}</code> copies, so every function can assume a valid spectrum.</p>
+<p><strong>The algorithms.</strong> <code>smooth</code> is a moving average with a window that shrinks at the edges, using views to avoid copying. <code>find_peaks</code> uses <strong>topographic prominence</strong>: walk left and right from each local maximum while the signal stays below the peak, record the lowest point on each side, and accept the peak if it rises at least <code>prominence</code> above the higher of those two minima. Noise creates many tiny local maxima, and prominence is what filters them out (this is how <code>scipy.signal.find_peaks</code> and Peaks.jl work). <code>integrate</code> is the trapezoidal rule.</p>
+<p><strong>The tests</strong> follow section 12.4: exact cases (constants and linear functions for the trapezoid rule), a known integral (∫e^{−x²} = √π), invariants (smoothing preserves constants, w = 0 changes nothing), the error cases, and peak finding at two prominence thresholds.</p>
+<p><strong>The demonstration</strong> adds noise to two Gaussian peaks on a sloped background: the raw data contain hundreds of tiny local maxima, and the prominence threshold alone can't reliably separate noise from signal, but after smoothing, a prominence of 5 finds exactly the two physical peaks near 6.2 and 13.5. Smoothing preserves the integrated intensity, as the moving average's test promised.</p></div></details>
+  <div class="module-done"><button class="btn" id="mark-done" data-mod="12-modules-packages-projects">Mark module as completed ✓</button></div>
+  <nav class="prevnext"><a class="prev" href="11-error-handling.html">← 11. Error Handling</a><a class="next" href="../progress.html">See your progress →</a></nav>
+</article></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/memviz.js" defer></script>
+<script src="../assets/widgets.js" defer></script>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

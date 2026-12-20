@@ -407,7 +407,6 @@ display(A)
 println("sum = ", sum(A), ", trace = ", tr(A), ", symmetric: ", issymmetric(A))
 b = [1.0, 0.0, 0.0, 1.0]
 println("A \\ b = ", A \ b, ",  residual ", norm(A * (A \ b) - b))
-println("eigenvalues (generic, via dense): ", round.(eigvals(Matrix(A)); digits=4))
 
 # ---- 1-D Poisson: -u'' = f on (0, 1), u(0) = u(1) = 0 ----
 function poisson(n)
@@ -439,7 +438,7 @@ t_dense = @elapsed u2 = dense \ f
 @printf("storage: %d numbers instead of %d\n", length(A.d) + length(A.e), n^2)
 ```
 
-**The type.** `SymTridiag{T}` stores 2n − 1 numbers. Its inner constructor is parametric (`where {T}` and `new{T}`), and checks the lengths once, so every other method can trust them. `getindex` returns the right diagonal entry or `zero(T)`; with `size` that is the entire `AbstractArray` interface, and printing, `sum`, `tr`, `issymmetric`, `Matrix(A)` and `eigvals` (via the dense conversion) work immediately.
+**The type.** `SymTridiag{T}` stores 2n − 1 numbers. Its inner constructor is parametric (`where {T}` and `new{T}`), and checks the lengths once, so every other method can trust them. `getindex` returns the right diagonal entry or `zero(T)`; with `size` that is the entire `AbstractArray` interface, and printing, `sum`, `tr`, `issymmetric` and `Matrix(A)` work immediately.
 
 **Fast specialisations.** The generic `A * x` would make n² calls to `getindex`; the specialised method uses only the three nonzero diagonals, O(n). `similar(x, promote_type(…))` allocates the result with the right element type, so the method also works with `Float32`, complex or dual-number inputs. The `\` method implements the **Thomas algorithm**: forward elimination removes the sub-diagonal row by row, storing the modified super-diagonal `c′` and right-hand side, then back substitution produces the solution, all in O(n) time and memory. (The names `c′` and `\` illustrate that Unicode identifiers and operator methods are ordinary Julia.) Without pivoting it is safe for diagonally dominant or symmetric positive-definite systems such as this one.
 
