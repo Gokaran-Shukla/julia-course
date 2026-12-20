@@ -313,8 +313,8 @@ mutable struct M
     y::Float64
 end
 println(isbitstype(P), " ", isbitstype(M), " ", sizeof(P))
-ps = [P(i, i) for i in 1:10^6]
-ms = [M(i, i) for i in 1:10^6]
+ps = [P(i, i) for i in 1:200_000]
+ms = [M(i, i) for i in 1:200_000]
 println("Vector{P}: ", Base.summarysize(ps) ÷ 1024, " KiB;  Vector{M}: ", Base.summarysize(ms) ÷ 1024, " KiB")
 sumx(v) = sum(e -> e.x, v)
 sumx(ps); sumx(ms)
@@ -324,7 +324,7 @@ v = reinterpret(Float64, ps)          # view the same memory as plain Float64s: 
 println(v[1:4])
 ```
 
-A `Vector{P}` is a single block of 16 MB of numbers that the processor streams through; a `Vector{M}` is 8 MB of pointers plus a million separate 16-byte objects with headers, scattered across memory. `reinterpret` shows that the isbits array really is just consecutive numbers. This is why numerical code in Julia favours **small immutable structs** (points, vectors, complex numbers, dual numbers, colours): they behave like built-in numbers.
+A `Vector{P}` is a single block of numbers (16 bytes per element) that the processor streams through; a `Vector{M}` is an array of 8-byte pointers plus 200 000 separate small objects, each with a header, scattered across memory. `reinterpret` shows that the isbits array really is just consecutive numbers. This is why numerical code in Julia favours **small immutable structs** (points, vectors, complex numbers, dual numbers, colours): they behave like built-in numbers.
 
 ## Exercises
 
