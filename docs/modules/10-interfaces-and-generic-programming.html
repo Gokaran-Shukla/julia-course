@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interfaces and Generic Programming · Julia Mastery</title>
+<meta name="description" content="An interactive Julia course for science and engineering, from beginner to expert, with tutorials, diagrams and step-by-step memory visualizations, single- and multiple-answer quizzes and an auto-graded exercise for every concept, and an ambitious project after every module, all with line-by-line solutions. Readers run Julia in the browser. Similar to an online textbook or tutorial site.">
+<meta name="description" content="Julia for science and engineering, from first program to expert: multiple dispatch, types, performance, numerics and parallel computing">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232856b6'/><text x='50' y='72' font-size='44' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>jl</text></svg>">
+<script>try{var t=localStorage.getItem('cxx-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+
+</head>
+<body data-page="module" data-root="../">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">jl</span> <span>Julia Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="../playground.html">Playground</a>
+    <a href="../arena.html">Practice Arena</a>
+    <a href="../progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="../modules/01-how-julia-works.html" data-mod="01-how-julia-works"><span class="mnum">1</span><span class="mtitle">How Julia Works</span><span class="mprog" data-mod="01-how-julia-works"></span></a></li><li class=""><a href="../modules/02-numbers-types-variables.html" data-mod="02-numbers-types-variables"><span class="mnum">2</span><span class="mtitle">Numbers, Types and Variables</span><span class="mprog" data-mod="02-numbers-types-variables"></span></a></li><li class=""><a href="../modules/03-control-flow-and-functions.html" data-mod="03-control-flow-and-functions"><span class="mnum">3</span><span class="mtitle">Control Flow and Functions</span><span class="mprog" data-mod="03-control-flow-and-functions"></span></a></li><li class=""><a href="../modules/04-strings-and-text.html" data-mod="04-strings-and-text"><span class="mnum">4</span><span class="mtitle">Strings and Text</span><span class="mprog" data-mod="04-strings-and-text"></span></a></li><li class=""><a href="../modules/05-collections.html" data-mod="05-collections"><span class="mnum">5</span><span class="mtitle">Collections: Arrays, Tuples, Dictionaries and Sets</span><span class="mprog" data-mod="05-collections"></span></a></li><li class=""><a href="../modules/06-arrays-in-depth.html" data-mod="06-arrays-in-depth"><span class="mnum">6</span><span class="mtitle">Arrays in Depth</span><span class="mprog" data-mod="06-arrays-in-depth"></span></a></li><li class="side-part">Part II · The Julia Way</li><li class=""><a href="../modules/07-composite-types.html" data-mod="07-composite-types"><span class="mnum">7</span><span class="mtitle">Composite Types</span><span class="mprog" data-mod="07-composite-types"></span></a></li><li class=""><a href="../modules/08-the-type-system.html" data-mod="08-the-type-system"><span class="mnum">8</span><span class="mtitle">The Type System</span><span class="mprog" data-mod="08-the-type-system"></span></a></li><li class=""><a href="../modules/09-multiple-dispatch.html" data-mod="09-multiple-dispatch"><span class="mnum">9</span><span class="mtitle">Multiple Dispatch</span><span class="mprog" data-mod="09-multiple-dispatch"></span></a></li><li class="active"><a href="../modules/10-interfaces-and-generic-programming.html" data-mod="10-interfaces-and-generic-programming"><span class="mnum">10</span><span class="mtitle">Interfaces and Generic Programming</span><span class="mprog" data-mod="10-interfaces-and-generic-programming"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a></div></aside>
+  <main class="content" id="main">
+<article class="module" data-module="10-interfaces-and-generic-programming">
+  <div class="module-hero">
+    <div class="kicker">Module 10 <span class="pill focus">★★★ Core</span><span class="pill">⏱ 9 h</span><span class="pill">2 quizzes</span><span class="pill">2 exercises</span></div>
+    <h1>Interfaces and Generic Programming</h1>
+    <p class="lede">Informal interfaces and duck typing; the iteration interface (iterate, length, eltype, IteratorSize) and making your own types work with for-loops, collect, sum, zip and generators; the indexing interface (getindex, setindex!, firstindex, lastindex); the AbstractArray interface (size, getindex, IndexStyle) and everything a new array type gets for free (printing, broadcasting, reductions, linear algebra); other common interfaces (show, ==/hash, isless, copy, callable objects); traits and the Holy-traits pattern; when to subtype an abstract type and when to rely on duck typing. Project: a symmetric tridiagonal matrix type with an O(n) solver, used for the 1-D Poisson equation.</p>
+    <div class="mod-score" data-mod="10-interfaces-and-generic-programming"></div>
+  </div>
+  <details class="toc" open><summary>In this module</summary><ol><li><a href="#10-1-the-iteration-interface">10.1 The iteration interface</a></li><li><a href="#10-2-the-indexing-interface">10.2 The indexing interface</a></li><li><a href="#10-3-the-abstractarray-interface">10.3 The AbstractArray interface</a></li><li><a href="#10-4-other-common-interfaces">10.4 Other common interfaces</a></li><li><a href="#10-5-traits">10.5 Traits</a></li><li><a href="#10-6-subtyping-or-duck-typing">10.6 Subtyping or duck typing?</a></li><li><a href="#exercises">Exercises</a></li><li><a href="#challenge-questions">Challenge questions</a></li><li><a href="#module-project-a-tridiagonal-matrix-type">Module project: a tridiagonal matrix type</a></li></ol></details>
+  <p>Module 9 showed that a generic function such as <code>sum</code> works for any type that provides the methods it uses (<code>+</code>, <code>zero</code>, iteration). Julia formalises this idea as <strong>interfaces</strong>: documented sets of methods that, once implemented for your type, make it work with a large body of existing code. There are no <code>interface</code> declarations in the language; an interface is a convention, and <strong>duck typing</strong> ("if it iterates like a collection, it is one") does the rest. This module covers the interfaces you will implement most often, and the <strong>traits</strong> pattern used to make generic code choose fast paths.</p>
+<h2 id="10-1-the-iteration-interface"><a class="anchor" href="#10-1-the-iteration-interface">#</a>10.1 The iteration interface</h2>
+<p>Anything that can be used in a <code>for</code> loop implements one function, <code>iterate</code>:</p>
+<ul>
+<li><code>iterate(x)</code> returns <code>(first_element, state)</code> or <code>nothing</code> if <code>x</code> is empty;</li>
+<li><code>iterate(x, state)</code> returns <code>(next_element, next_state)</code> or <code>nothing</code> when done.</li>
+</ul>
+<p>A <code>for</code> loop is just syntax for calling it:</p>
+<div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">for</span><span class="w"> </span><span class="n">item</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">x</span><span class="w">            </span><span class="c"># is lowered to:</span>
+</span><span class="ln"><span class="w">    </span><span class="n">body</span><span class="w">                  </span><span class="c">#     next = iterate(x)</span>
+</span><span class="ln"><span class="k">end</span><span class="w">                       </span><span class="c">#     while next !== nothing</span>
+</span><span class="ln"><span class="w">                          </span><span class="c">#         (item, state) = next</span>
+</span><span class="ln"><span class="w">                          </span><span class="c">#         body</span>
+</span><span class="ln"><span class="w">                          </span><span class="c">#         next = iterate(x, state)</span>
+</span><span class="ln"><span class="w">                          </span><span class="c">#     end</span>
+</span></code></pre><textarea class="raw" hidden>for item in x            # is lowered to:
+    body                  #     next = iterate(x)
+end                       #     while next !== nothing
+                          #         (item, state) = next
+                          #         body
+                          #         next = iterate(x, state)
+                          #     end</textarea></div>
+<p>Here is an iterator over the Fibonacci numbers below a limit:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span> <span class="kt">Fibs</span>
+</span><span class="ln"><span class="w">    </span><span class="n">limit</span><span class="o">::</span><span class="kt">Int</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="n">iterate</span><span class="p">(</span><span class="n">f</span><span class="o">::</span><span class="kt">Fibs</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">f</span><span class="o">.</span><span class="n">limit</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="nb">nothing</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">))</span><span class="w">        </span><span class="c"># first element, state = (current, next)</span>
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">Base</span><span class="o">.</span><span class="n">iterate</span><span class="p">(</span><span class="n">f</span><span class="o">::</span><span class="kt">Fibs</span><span class="p">,</span><span class="w"> </span><span class="n">state</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">state</span>
+</span><span class="ln"><span class="w">    </span><span class="n">b</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">f</span><span class="o">.</span><span class="n">limit</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">nothing</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="p">))</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="n">IteratorSize</span><span class="p">(</span><span class="o">::</span><span class="kt">Type</span><span class="p">{</span><span class="kt">Fibs</span><span class="p">})</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Base</span><span class="o">.</span><span class="n">SizeUnknown</span><span class="p">()</span><span class="w">   </span><span class="c"># length not known in advance</span>
+</span><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="n">eltype</span><span class="p">(</span><span class="o">::</span><span class="kt">Type</span><span class="p">{</span><span class="kt">Fibs</span><span class="p">})</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">Int</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">for</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">Fibs</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">print</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="s">" "</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">println</span><span class="p">()</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">collect</span><span class="p">(</span><span class="n">Fibs</span><span class="p">(</span><span class="mi">100</span><span class="p">)))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">sum</span><span class="p">(</span><span class="n">Fibs</span><span class="p">(</span><span class="mi">4_000_000</span><span class="p">)),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">(</span><span class="n">iseven</span><span class="p">,</span><span class="w"> </span><span class="n">Fibs</span><span class="p">(</span><span class="mi">1000</span><span class="p">)),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">maximum</span><span class="p">(</span><span class="n">Fibs</span><span class="p">(</span><span class="mi">10</span><span class="o">^</span><span class="mi">6</span><span class="p">)))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">([</span><span class="n">x</span><span class="o">^</span><span class="mi">2</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">Fibs</span><span class="p">(</span><span class="mi">20</span><span class="p">)],</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">first</span><span class="p">(</span><span class="n">Fibs</span><span class="p">(</span><span class="mi">1000</span><span class="p">),</span><span class="w"> </span><span class="mi">5</span><span class="p">))</span>
+</span><span class="ln"><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">zip</span><span class="p">(</span><span class="mi">1</span><span class="o">:</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">Fibs</span><span class="p">(</span><span class="mi">10</span><span class="o">^</span><span class="mi">9</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="n">print</span><span class="p">(</span><span class="s">"F"</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="s">"="</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="s">" "</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">println</span><span class="p">()</span>
+</span></code></pre><textarea class="raw" hidden>struct Fibs
+    limit::Int
+end
+
+Base.iterate(f::Fibs) = f.limit &lt; 1 ? nothing : (1, (1, 1))        # first element, state = (current, next)
+function Base.iterate(f::Fibs, state)
+    a, b = state
+    b &gt; f.limit &amp;&amp; return nothing
+    return (b, (b, a + b))
+end
+Base.IteratorSize(::Type{Fibs}) = Base.SizeUnknown()   # length not known in advance
+Base.eltype(::Type{Fibs}) = Int
+
+for x in Fibs(50)
+    print(x, &quot; &quot;)
+end
+println()
+println(collect(Fibs(100)))
+println(sum(Fibs(4_000_000)), &quot; &quot;, count(iseven, Fibs(1000)), &quot; &quot;, maximum(Fibs(10^6)))
+println([x^2 for x in Fibs(20)], &quot; &quot;, first(Fibs(1000), 5))
+for (i, f) in zip(1:3, Fibs(10^9))
+    print(&quot;F&quot;, i, &quot;=&quot;, f, &quot; &quot;)
+end
+println()</textarea></div>
+<p>Two methods turned <code>Fibs</code> into a first-class collection: <code>collect</code>, <code>sum</code>, <code>count</code>, <code>maximum</code>, comprehensions, <code>zip</code>, <code>first(itr, n)</code> and everything else built on iteration now work with it. The optional traits <code>IteratorSize</code> and <code>eltype</code> tell generic code how to allocate results: <code>SizeUnknown()</code> makes <code>collect</code> grow its array as it goes, while <code>HasLength()</code> (the default) requires a <code>length</code> method and lets <code>collect</code> allocate the exact size up front.</p>
+<p>The state can be anything you like (here a tuple of the last two numbers); the iterator object itself is immutable and can be iterated any number of times, even simultaneously by nested loops, because all progress is kept in the state.</p>
+<h2 id="10-2-the-indexing-interface"><a class="anchor" href="#10-2-the-indexing-interface">#</a>10.2 The indexing interface</h2>
+<p>Square-bracket syntax is also just function calls: <code>x[i]</code> is <code>getindex(x, i)</code>, <code>x[i] = v</code> is <code>setindex!(x, v, i)</code>, and <code>end</code> inside brackets becomes <code>lastindex(x)</code>:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span> <span class="kt">Polyline</span>
+</span><span class="ln"><span class="w">    </span><span class="n">xs</span><span class="o">::</span><span class="kt">Vector</span><span class="p">{</span><span class="kt">Float64</span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">ys</span><span class="o">::</span><span class="kt">Vector</span><span class="p">{</span><span class="kt">Float64</span><span class="p">}</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="n">getindex</span><span class="p">(</span><span class="n">p</span><span class="o">::</span><span class="kt">Polyline</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="o">::</span><span class="kt">Int</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">xs</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="w"> </span><span class="n">p</span><span class="o">.</span><span class="n">ys</span><span class="p">[</span><span class="n">i</span><span class="p">])</span><span class="w">         </span><span class="c"># p[i] is the i-th vertex</span>
+</span><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="n">firstindex</span><span class="p">(</span><span class="n">p</span><span class="o">::</span><span class="kt">Polyline</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span>
+</span><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="n">lastindex</span><span class="p">(</span><span class="n">p</span><span class="o">::</span><span class="kt">Polyline</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">xs</span><span class="p">)</span>
+</span><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="n">length</span><span class="p">(</span><span class="n">p</span><span class="o">::</span><span class="kt">Polyline</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">xs</span><span class="p">)</span>
+</span><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="n">iterate</span><span class="p">(</span><span class="n">p</span><span class="o">::</span><span class="kt">Polyline</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="nb">nothing</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w">   </span><span class="c"># a default state</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Polyline</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">])</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">[</span><span class="k">end</span><span class="p">],</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">[</span><span class="k">begin</span><span class="p">])</span>
+</span><span class="ln"><span class="n">perimeter</span><span class="p">(</span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">hypot</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">p</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="n">p</span><span class="p">[</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">][</span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">p</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">2</span><span class="p">])</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="n">length</span><span class="p">(</span><span class="n">p</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">perimeter</span><span class="p">(</span><span class="n">p</span><span class="p">),</span><span class="w"> </span><span class="s">"  "</span><span class="p">,</span><span class="w"> </span><span class="n">collect</span><span class="p">(</span><span class="n">p</span><span class="p">))</span>
+</span></code></pre><textarea class="raw" hidden>struct Polyline
+    xs::Vector{Float64}
+    ys::Vector{Float64}
+end
+Base.getindex(p::Polyline, i::Int) = (p.xs[i], p.ys[i])         # p[i] is the i-th vertex
+Base.firstindex(p::Polyline) = 1
+Base.lastindex(p::Polyline) = length(p.xs)
+Base.length(p::Polyline) = length(p.xs)
+Base.iterate(p::Polyline, i=1) = i &gt; length(p) ? nothing : (p[i], i + 1)   # a default state
+
+p = Polyline([0, 3, 3, 0], [0, 0, 4, 4])
+println(p[2], &quot; &quot;, p[end], &quot; &quot;, p[begin])
+perimeter(p) = sum(hypot(p[i+1][1] - p[i][1], p[i+1][2] - p[i][2]) for i in 1:length(p)-1)
+println(perimeter(p), &quot;  &quot;, collect(p))</textarea></div>
+<p><code>Base.iterate(p::Polyline, i=1)</code> uses a <strong>default argument</strong> for the state, defining both <code>iterate(p)</code> and <code>iterate(p, i)</code> in one method: a common idiom for index-based iteration.</p>
+<div class="quiz" data-qid="10-interfaces-and-generic-programming-q1" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>A type defines only <code>Base.iterate(x::T)</code> and <code>Base.iterate(x::T, state)</code>. Which of these will fail?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="10-interfaces-and-generic-programming-q1"><span class="opt-text"><code>for v in x … end</code></span></label><label class="opt" data-correct="0"><input type="radio" name="10-interfaces-and-generic-programming-q1"><span class="opt-text"><code>sum(x)</code></span></label><label class="opt" data-correct="1"><input type="radio" name="10-interfaces-and-generic-programming-q1"><span class="opt-text"><code>collect(x)</code>, unless <code>length</code> is defined or <code>IteratorSize</code> says the size is unknown</span></label><label class="opt" data-correct="0"><input type="radio" name="10-interfaces-and-generic-programming-q1"><span class="opt-text"><code>[f(v) for v in x]</code> always works but <code>map(f, x)</code> never does</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>The default <code>IteratorSize</code> is <code>HasLength()</code>, which promises a <code>length</code> method; <code>collect</code> calls it to allocate the result and fails with a <code>MethodError</code> if it is missing. Either define <code>Base.length</code>, or declare <code>Base.IteratorSize(::Type{T}) = Base.SizeUnknown()</code>. <code>for</code> loops and reductions such as <code>sum</code> only need <code>iterate</code>.</p></div></div>
+<h2 id="10-3-the-abstractarray-interface"><a class="anchor" href="#10-3-the-abstractarray-interface">#</a>10.3 The AbstractArray interface</h2>
+<p>The most powerful interface in Julia is <code>AbstractArray</code>. A new array type needs to subtype <code>AbstractArray{T,N}</code> and implement only <strong><code>size</code></strong> and <strong><code>getindex</code></strong> (plus <code>setindex!</code> if it is mutable); everything else (printing, iteration, broadcasting, reductions, slicing, comparison, <code>*</code> with other arrays, many linear-algebra functions) then works automatically, through generic fallbacks written in terms of those methods.</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="s">"A matrix whose entries depend only on i - j (constant along diagonals)."</span>
+</span><span class="ln"><span class="k">struct</span> <span class="kt">Toeplitz</span><span class="p">{</span><span class="kt">T</span><span class="p">}</span><span class="w"> </span><span class="o">&lt;:</span><span class="w"> </span><span class="kt">AbstractMatrix</span><span class="p">{</span><span class="kt">T</span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">c</span><span class="o">::</span><span class="kt">Vector</span><span class="p">{</span><span class="kt">T</span><span class="p">}</span><span class="w">        </span><span class="c"># first column: entries for i - j = 0, 1, 2, …</span>
+</span><span class="ln"><span class="w">    </span><span class="n">r</span><span class="o">::</span><span class="kt">Vector</span><span class="p">{</span><span class="kt">T</span><span class="p">}</span><span class="w">        </span><span class="c"># first row:    entries for j - i = 0, 1, 2, … (r[1] == c[1])</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">A</span><span class="o">::</span><span class="kt">Toeplitz</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">length</span><span class="p">(</span><span class="n">A</span><span class="o">.</span><span class="n">c</span><span class="p">),</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">A</span><span class="o">.</span><span class="n">r</span><span class="p">))</span>
+</span><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="n">getindex</span><span class="p">(</span><span class="n">A</span><span class="o">::</span><span class="kt">Toeplitz</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="o">::</span><span class="kt">Int</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="o">::</span><span class="kt">Int</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">A</span><span class="o">.</span><span class="n">c</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="n">j</span><span class="o">+</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">A</span><span class="o">.</span><span class="n">r</span><span class="p">[</span><span class="n">j</span><span class="o">-</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">]</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">A</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Toeplitz</span><span class="p">([</span><span class="mf">4.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.5</span><span class="p">,</span><span class="w"> </span><span class="mf">0.25</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="mf">4.0</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">])</span>
+</span><span class="ln"><span class="n">display</span><span class="p">(</span><span class="n">A</span><span class="p">)</span><span class="w">                                       </span><span class="c"># printing comes for free</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">A</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">],</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">],</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">(</span><span class="n">A</span><span class="p">))</span>
+</span><span class="ln"><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">2.0</span><span class="p">,</span><span class="w"> </span><span class="mf">3.0</span><span class="p">,</span><span class="w"> </span><span class="mf">4.0</span><span class="p">]</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">A</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w">                                   </span><span class="c"># matrix-vector product: generic fallback</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">sum</span><span class="p">(</span><span class="n">A</span><span class="p">),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">maximum</span><span class="p">(</span><span class="n">A</span><span class="p">),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="o">:</span><span class="p">],</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">[</span><span class="o">:</span><span class="p">,</span><span class="w"> </span><span class="k">end</span><span class="p">])</span>
+</span><span class="ln"><span class="n">println</span><span class="p">((</span><span class="mi">2</span><span class="w"> </span><span class="o">.*</span><span class="w"> </span><span class="n">A</span><span class="p">)[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="o">:</span><span class="p">],</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">typeof</span><span class="p">(</span><span class="mi">2</span><span class="w"> </span><span class="o">.*</span><span class="w"> </span><span class="n">A</span><span class="p">))</span><span class="w">     </span><span class="c"># broadcasting returns an ordinary Matrix</span>
+</span><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">LinearAlgebra</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">round</span><span class="p">(</span><span class="n">det</span><span class="p">(</span><span class="n">A</span><span class="p">);</span><span class="w"> </span><span class="n">digits</span><span class="o">=</span><span class="mi">4</span><span class="p">),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">round</span><span class="o">.</span><span class="p">(</span><span class="n">A</span><span class="w"> </span><span class="o">\</span><span class="w"> </span><span class="n">x</span><span class="p">;</span><span class="w"> </span><span class="n">digits</span><span class="o">=</span><span class="mi">4</span><span class="p">),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">issymmetric</span><span class="p">(</span><span class="n">A</span><span class="p">))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="kt">Matrix</span><span class="p">(</span><span class="n">A</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">collect</span><span class="p">(</span><span class="n">A</span><span class="p">))</span>
+</span></code></pre><textarea class="raw" hidden>&quot;A matrix whose entries depend only on i - j (constant along diagonals).&quot;
+struct Toeplitz{T} &lt;: AbstractMatrix{T}
+    c::Vector{T}        # first column: entries for i - j = 0, 1, 2, …
+    r::Vector{T}        # first row:    entries for j - i = 0, 1, 2, … (r[1] == c[1])
+end
+Base.size(A::Toeplitz) = (length(A.c), length(A.r))
+Base.getindex(A::Toeplitz, i::Int, j::Int) = i &gt;= j ? A.c[i-j+1] : A.r[j-i+1]
+
+A = Toeplitz([4.0, 1.0, 0.5, 0.25], [4.0, -1.0, 0.0, 0.0])
+display(A)                                       # printing comes for free
+println(A[2, 1], &quot; &quot;, A[1, 2], &quot; &quot;, A[3, 3], &quot; &quot;, size(A))
+x = [1.0, 2.0, 3.0, 4.0]
+println(A * x)                                   # matrix-vector product: generic fallback
+println(sum(A), &quot; &quot;, maximum(A), &quot; &quot;, A[2, :], &quot; &quot;, A[:, end])
+println((2 .* A)[1, :], &quot; &quot;, typeof(2 .* A))     # broadcasting returns an ordinary Matrix
+using LinearAlgebra
+println(round(det(A); digits=4), &quot; &quot;, round.(A \ x; digits=4), &quot; &quot;, issymmetric(A))
+println(Matrix(A) == collect(A))</textarea></div>
+<p>With nine lines of code, <code>Toeplitz</code> stores n + m numbers instead of n·m, yet it prints, multiplies, broadcasts, slices, and even works with <code>det</code> and <code>\</code> (which convert it to a dense matrix internally). Where a generic fallback is too slow, you add a <strong>specialised method</strong>: for example a fast <code>*</code> using the FFT, or, as in this module's project, an O(n) solver for tridiagonal systems. Generic correctness first, specialised speed where it matters: this is the standard Julia workflow.</p>
+<p>For arrays whose elements are cheap to reach by a single linear index (like a <code>Vector</code> wrapper), also declare <code>Base.IndexStyle(::Type{&lt;:MyArray}) = IndexLinear()</code> and implement <code>getindex(A, i::Int)</code>; generic code then iterates with one integer instead of Cartesian indices.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Required?</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>size(A)</code></td>
+<td>yes</td>
+<td>dimensions</td>
+</tr>
+<tr>
+<td><code>getindex(A, i::Int...)</code></td>
+<td>yes</td>
+<td>read an element (<code>IndexCartesian</code>, N indices) or <code>getindex(A, i::Int)</code> with <code>IndexLinear</code></td>
+</tr>
+<tr>
+<td><code>setindex!(A, v, i::Int...)</code></td>
+<td>if mutable</td>
+<td>write an element</td>
+</tr>
+<tr>
+<td><code>IndexStyle(::Type)</code></td>
+<td>optional</td>
+<td><code>IndexLinear()</code> if one integer index is efficient</td>
+</tr>
+<tr>
+<td><code>similar(A, ::Type{S}, dims)</code></td>
+<td>optional</td>
+<td>what kind of array to allocate for results</td>
+</tr>
+<tr>
+<td><code>axes(A)</code></td>
+<td>optional</td>
+<td>for arrays not indexed from 1</td>
+</tr>
+</tbody>
+</table>
+<div class="quiz" data-qid="10-interfaces-and-generic-programming-q2" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>After defining a type <code>MyVec{T} &lt;: AbstractVector{T}</code> with only <code>size</code> and <code>getindex</code>, which operations work? (Select all that apply.)</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="10-interfaces-and-generic-programming-q2"><span class="opt-text"><code>for x in v … end</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="10-interfaces-and-generic-programming-q2"><span class="opt-text"><code>sum(v)</code> and <code>maximum(v)</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="10-interfaces-and-generic-programming-q2"><span class="opt-text"><code>v .+ 1</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="10-interfaces-and-generic-programming-q2"><span class="opt-text"><code>v[2] = 10</code></span></label><label class="opt" data-correct="1"><input type="checkbox" name="10-interfaces-and-generic-programming-q2"><span class="opt-text"><code>v' * v</code> (the dot product via the adjoint)</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Iteration, reductions, broadcasting and linear-algebra fallbacks are all written against the <code>AbstractArray</code> interface, so they only need <code>size</code> and <code>getindex</code>. Assignment calls <code>setindex!</code>, which isn't defined, so <code>v[2] = 10</code> throws an error (which is correct for a read-only array type).</p></div></div>
+<h2 id="10-4-other-common-interfaces"><a class="anchor" href="#10-4-other-common-interfaces">#</a>10.4 Other common interfaces</h2>
+<p>A few more method families make a type behave like a native one:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span> <span class="kt">Version</span>
+</span><span class="ln"><span class="w">    </span><span class="n">major</span><span class="o">::</span><span class="kt">Int</span>
+</span><span class="ln"><span class="w">    </span><span class="n">minor</span><span class="o">::</span><span class="kt">Int</span>
+</span><span class="ln"><span class="w">    </span><span class="n">patch</span><span class="o">::</span><span class="kt">Int</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">Version</span><span class="p">(</span><span class="n">s</span><span class="o">::</span><span class="kt">AbstractString</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Version</span><span class="p">(</span><span class="n">parse</span><span class="o">.</span><span class="p">(</span><span class="kt">Int</span><span class="p">,</span><span class="w"> </span><span class="n">split</span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="sc">'.'</span><span class="p">))</span><span class="o">...</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">io</span><span class="o">::</span><span class="kt">IO</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="o">::</span><span class="kt">Version</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">print</span><span class="p">(</span><span class="n">io</span><span class="p">,</span><span class="w"> </span><span class="s">"v"</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="o">.</span><span class="n">major</span><span class="p">,</span><span class="w"> </span><span class="s">"."</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="o">.</span><span class="n">minor</span><span class="p">,</span><span class="w"> </span><span class="s">"."</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="o">.</span><span class="n">patch</span><span class="p">)</span>
+</span><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="n">isless</span><span class="p">(</span><span class="n">a</span><span class="o">::</span><span class="kt">Version</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="o">::</span><span class="kt">Version</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">major</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">minor</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">patch</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">major</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="o">.</span><span class="n">minor</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="o">.</span><span class="n">patch</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">vs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Version</span><span class="o">.</span><span class="p">([</span><span class="s">"1.10.2"</span><span class="p">,</span><span class="w"> </span><span class="s">"1.9.4"</span><span class="p">,</span><span class="w"> </span><span class="s">"1.11.0"</span><span class="p">,</span><span class="w"> </span><span class="s">"0.7.0"</span><span class="p">,</span><span class="w"> </span><span class="s">"1.10.10"</span><span class="p">])</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">sort</span><span class="p">(</span><span class="n">vs</span><span class="p">))</span><span class="w">                                   </span><span class="c"># sort uses isless</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">maximum</span><span class="p">(</span><span class="n">vs</span><span class="p">),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">Version</span><span class="p">(</span><span class="s">"1.9.4"</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">Version</span><span class="p">(</span><span class="s">"1.10.0"</span><span class="p">))</span><span class="w">   </span><span class="c"># &lt; falls back to isless</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">Version</span><span class="p">(</span><span class="s">"2.0.0"</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">vs</span><span class="p">,</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">Version</span><span class="p">(</span><span class="s">"1.9.4"</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">vs</span><span class="p">)</span><span class="w">        </span><span class="c"># == is structural (immutable)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="kt">Dict</span><span class="p">(</span><span class="n">v</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">v</span><span class="o">.</span><span class="n">major</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">vs</span><span class="p">)[</span><span class="n">Version</span><span class="p">(</span><span class="s">"0.7.0"</span><span class="p">)])</span><span class="w">          </span><span class="c"># usable as a dictionary key</span>
+</span></code></pre><textarea class="raw" hidden>struct Version
+    major::Int
+    minor::Int
+    patch::Int
+end
+Version(s::AbstractString) = Version(parse.(Int, split(s, &#x27;.&#x27;))...)
+
+Base.show(io::IO, v::Version) = print(io, &quot;v&quot;, v.major, &quot;.&quot;, v.minor, &quot;.&quot;, v.patch)
+Base.isless(a::Version, b::Version) = (a.major, a.minor, a.patch) &lt; (b.major, b.minor, b.patch)
+
+vs = Version.([&quot;1.10.2&quot;, &quot;1.9.4&quot;, &quot;1.11.0&quot;, &quot;0.7.0&quot;, &quot;1.10.10&quot;])
+println(sort(vs))                                   # sort uses isless
+println(maximum(vs), &quot; &quot;, Version(&quot;1.9.4&quot;) &lt; Version(&quot;1.10.0&quot;))   # &lt; falls back to isless
+println(Version(&quot;2.0.0&quot;) in vs, &quot; &quot;, Version(&quot;1.9.4&quot;) in vs)        # == is structural (immutable)
+println(Dict(v =&gt; v.major for v in vs)[Version(&quot;0.7.0&quot;)])          # usable as a dictionary key</textarea></div>
+<table>
+<thead>
+<tr>
+<th>You want…</th>
+<th>Define</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nice printing</td>
+<td><code>Base.show(io::IO, x::T)</code> (and <code>show(io, ::MIME"text/plain", x)</code> for the REPL)</td>
+</tr>
+<tr>
+<td>sorting, <code>min</code>, <code>max</code>, <code>&lt;</code></td>
+<td><code>Base.isless(a::T, b::T)</code></td>
+</tr>
+<tr>
+<td>value equality for a mutable type</td>
+<td><code>Base.:(==)</code> <strong>and</strong> <code>Base.hash(x::T, h::UInt)</code></td>
+</tr>
+<tr>
+<td><code>copy(x)</code></td>
+<td><code>Base.copy(x::T)</code></td>
+</tr>
+<tr>
+<td><code>length</code>, <code>isempty</code>, <code>in</code></td>
+<td><code>Base.length</code>, <code>Base.isempty</code>, <code>Base.in(item, x::T)</code></td>
+</tr>
+<tr>
+<td>calling the object like a function</td>
+<td><code>(obj::T)(args...) = …</code> (a <strong>functor</strong>)</td>
+</tr>
+<tr>
+<td>conversion and mixing with numbers</td>
+<td><code>Base.convert</code>, <code>Base.promote_rule</code> (Module 9)</td>
+</tr>
+</tbody>
+</table>
+<p>Note how <code>Version</code> gets <code>==</code> and hashing for free because it is an immutable struct of integers (structural equality), so it works in <code>in</code> and as a <code>Dict</code> key without extra code; only the ordering had to be defined. String comparison would put "1.10" before "1.9", which is the bug this type avoids.</p>
+<h2 id="10-5-traits"><a class="anchor" href="#10-5-traits">#</a>10.5 Traits</h2>
+<p>Sometimes generic code needs to choose an algorithm based on a <strong>property</strong> of a type rather than on its place in the type hierarchy: "can this array be indexed efficiently by a single integer?", "does this iterator know its length?". Julia's answer is the <strong>trait</strong> pattern (also called <em>Holy traits</em>, after Tim Holy): a function maps a type to a trait value, and dispatch on that value selects the implementation.</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">abstract</span><span class="w"> </span><span class="k">type</span> <span class="kt">Shape</span><span class="w"> </span><span class="k">end</span>
+</span><span class="ln"><span class="k">struct</span> <span class="kt">Square</span><span class="w"> </span><span class="o">&lt;:</span><span class="w"> </span><span class="kt">Shape</span><span class="p">;</span><span class="w"> </span><span class="n">side</span><span class="o">::</span><span class="kt">Float64</span><span class="p">;</span><span class="w"> </span><span class="k">end</span>
+</span><span class="ln"><span class="k">struct</span> <span class="kt">Disk</span><span class="w"> </span><span class="o">&lt;:</span><span class="w"> </span><span class="kt">Shape</span><span class="p">;</span><span class="w"> </span><span class="n">r</span><span class="o">::</span><span class="kt">Float64</span><span class="p">;</span><span class="w"> </span><span class="k">end</span>
+</span><span class="ln"><span class="k">struct</span> <span class="kt">Polygon</span><span class="w"> </span><span class="o">&lt;:</span><span class="w"> </span><span class="kt">Shape</span><span class="p">;</span><span class="w"> </span><span class="n">xs</span><span class="o">::</span><span class="kt">Vector</span><span class="p">{</span><span class="kt">Float64</span><span class="p">};</span><span class="w"> </span><span class="n">ys</span><span class="o">::</span><span class="kt">Vector</span><span class="p">{</span><span class="kt">Float64</span><span class="p">};</span><span class="w"> </span><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="c"># the trait: does a shape have an exact closed-form area?</span>
+</span><span class="ln"><span class="k">abstract</span><span class="w"> </span><span class="k">type</span> <span class="kt">AreaStyle</span><span class="w"> </span><span class="k">end</span>
+</span><span class="ln"><span class="k">struct</span> <span class="kt">ClosedForm</span><span class="w"> </span><span class="o">&lt;:</span><span class="w"> </span><span class="kt">AreaStyle</span><span class="w"> </span><span class="k">end</span>
+</span><span class="ln"><span class="k">struct</span> <span class="kt">Numerical</span><span class="w"> </span><span class="o">&lt;:</span><span class="w"> </span><span class="kt">AreaStyle</span><span class="w"> </span><span class="k">end</span>
+</span><span class="ln"><span class="n">AreaStyle</span><span class="p">(</span><span class="o">::</span><span class="kt">Type</span><span class="p">{</span><span class="o">&lt;:</span><span class="kt">Shape</span><span class="p">})</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Numerical</span><span class="p">()</span><span class="w">           </span><span class="c"># the default</span>
+</span><span class="ln"><span class="n">AreaStyle</span><span class="p">(</span><span class="o">::</span><span class="kt">Type</span><span class="p">{</span><span class="kt">Square</span><span class="p">})</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ClosedForm</span><span class="p">()</span>
+</span><span class="ln"><span class="n">AreaStyle</span><span class="p">(</span><span class="o">::</span><span class="kt">Type</span><span class="p">{</span><span class="kt">Disk</span><span class="p">})</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ClosedForm</span><span class="p">()</span>
+</span><span class="ln">
+</span><span class="ln"><span class="c"># the generic entry point dispatches on the trait of the argument's type</span>
+</span><span class="ln"><span class="n">area</span><span class="p">(</span><span class="n">s</span><span class="o">::</span><span class="kt">Shape</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">area</span><span class="p">(</span><span class="n">AreaStyle</span><span class="p">(</span><span class="n">typeof</span><span class="p">(</span><span class="n">s</span><span class="p">)),</span><span class="w"> </span><span class="n">s</span><span class="p">)</span>
+</span><span class="ln"><span class="n">area</span><span class="p">(</span><span class="o">::</span><span class="kt">ClosedForm</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="o">::</span><span class="kt">Square</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="o">.</span><span class="n">side</span><span class="o">^</span><span class="mi">2</span>
+</span><span class="ln"><span class="n">area</span><span class="p">(</span><span class="o">::</span><span class="kt">ClosedForm</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="o">::</span><span class="kt">Disk</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">π</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">d</span><span class="o">.</span><span class="n">r</span><span class="o">^</span><span class="mi">2</span>
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">area</span><span class="p">(</span><span class="o">::</span><span class="kt">Numerical</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="o">::</span><span class="kt">Polygon</span><span class="p">)</span><span class="w">           </span><span class="c"># shoelace formula</span>
+</span><span class="ln"><span class="w">    </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">xs</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">abs</span><span class="p">(</span><span class="n">sum</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">xs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="o">.</span><span class="n">ys</span><span class="p">[</span><span class="n">mod1</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">p</span><span class="o">.</span><span class="n">xs</span><span class="p">[</span><span class="n">mod1</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="o">.</span><span class="n">ys</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="n">n</span><span class="p">))</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">for</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">(</span><span class="n">Square</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="n">Disk</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="n">Polygon</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">]))</span>
+</span><span class="ln"><span class="w">    </span><span class="n">println</span><span class="p">(</span><span class="n">rpad</span><span class="p">(</span><span class="n">string</span><span class="p">(</span><span class="n">nameof</span><span class="p">(</span><span class="n">typeof</span><span class="p">(</span><span class="n">s</span><span class="p">))),</span><span class="w"> </span><span class="mi">8</span><span class="p">),</span><span class="w"> </span><span class="n">rpad</span><span class="p">(</span><span class="n">string</span><span class="p">(</span><span class="n">nameof</span><span class="p">(</span><span class="n">typeof</span><span class="p">(</span><span class="n">AreaStyle</span><span class="p">(</span><span class="n">typeof</span><span class="p">(</span><span class="n">s</span><span class="p">))))),</span><span class="w"> </span><span class="mi">11</span><span class="p">),</span><span class="w"> </span><span class="n">area</span><span class="p">(</span><span class="n">s</span><span class="p">))</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">Base</span><span class="o">.</span><span class="kt">IndexStyle</span><span class="p">(</span><span class="kt">Vector</span><span class="p">{</span><span class="kt">Int</span><span class="p">}),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">Base</span><span class="o">.</span><span class="kt">IndexStyle</span><span class="p">(</span><span class="n">typeof</span><span class="p">(</span><span class="n">view</span><span class="p">(</span><span class="n">rand</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">),</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="mi">2</span><span class="p">))))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">Base</span><span class="o">.</span><span class="n">IteratorSize</span><span class="p">(</span><span class="mi">1</span><span class="o">:</span><span class="mi">10</span><span class="p">),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">Base</span><span class="o">.</span><span class="n">IteratorSize</span><span class="p">(</span><span class="n">Iterators</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">isodd</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="mi">10</span><span class="p">)))</span>
+</span></code></pre><textarea class="raw" hidden>abstract type Shape end
+struct Square &lt;: Shape; side::Float64; end
+struct Disk &lt;: Shape; r::Float64; end
+struct Polygon &lt;: Shape; xs::Vector{Float64}; ys::Vector{Float64}; end
+
+# the trait: does a shape have an exact closed-form area?
+abstract type AreaStyle end
+struct ClosedForm &lt;: AreaStyle end
+struct Numerical &lt;: AreaStyle end
+AreaStyle(::Type{&lt;:Shape}) = Numerical()           # the default
+AreaStyle(::Type{Square}) = ClosedForm()
+AreaStyle(::Type{Disk}) = ClosedForm()
+
+# the generic entry point dispatches on the trait of the argument&#x27;s type
+area(s::Shape) = area(AreaStyle(typeof(s)), s)
+area(::ClosedForm, s::Square) = s.side^2
+area(::ClosedForm, d::Disk) = π * d.r^2
+function area(::Numerical, p::Polygon)           # shoelace formula
+    n = length(p.xs)
+    return abs(sum(p.xs[i] * p.ys[mod1(i + 1, n)] - p.xs[mod1(i + 1, n)] * p.ys[i] for i in 1:n)) / 2
+end
+
+for s in (Square(2), Disk(1), Polygon([0, 4, 4, 0], [0, 0, 3, 3]))
+    println(rpad(string(nameof(typeof(s))), 8), rpad(string(nameof(typeof(AreaStyle(typeof(s))))), 11), area(s))
+end
+println(Base.IndexStyle(Vector{Int}), &quot; &quot;, Base.IndexStyle(typeof(view(rand(3, 3), 1:2, 1:2))))
+println(Base.IteratorSize(1:10), &quot; &quot;, Base.IteratorSize(Iterators.filter(isodd, 1:10)))</textarea></div>
+<p>Traits are orthogonal to the type hierarchy: a type can have many traits, and new types can declare a trait without changing their supertype. Because <code>AreaStyle(typeof(s))</code> is computed from the type alone, the compiler evaluates it during compilation and the extra dispatch costs nothing. Base uses traits for <code>IndexStyle</code>, <code>IteratorSize</code>, <code>IteratorEltype</code>, broadcasting styles and more.</p>
+<h2 id="10-6-subtyping-or-duck-typing"><a class="anchor" href="#10-6-subtyping-or-duck-typing">#</a>10.6 Subtyping or duck typing?</h2>
+<p>When should a new type subtype an abstract type such as <code>AbstractVector</code>, <code>Number</code> or your own <code>Shape</code>, and when should it just implement the methods?</p>
+<ul>
+<li><strong>Subtype</strong> when the abstract type comes with an interface and useful fallbacks that you want (<code>AbstractArray</code>, <code>AbstractDict</code>, <code>AbstractString</code>, <code>Number</code>, <code>IO</code>), or when your own functions dispatch on the abstract type to provide shared behaviour.</li>
+<li><strong>Rely on duck typing</strong> when you only need a few generic functions to work (iteration for <code>sum</code>, <code>+</code> and <code>*</code> for a generic algorithm). A type can only have one supertype, so don't spend it on a weak relationship.</li>
+<li><strong>Use traits</strong> for properties that cut across the hierarchy.</li>
+</ul>
+<p>In all cases, write your own functions <strong>generically</strong>: annotate arguments with the abstract interface they need (<code>::AbstractVector</code>, <code>::Real</code>), or not at all, and use <code>eltype</code>, <code>similar</code>, <code>zero(T)</code>, <code>axes</code> and <code>eachindex</code> instead of assuming <code>Vector{Float64}</code> and <code>1:n</code>. Generic code is what lets a function written for <code>Vector{Float64}</code> run on <code>Float32</code> GPU arrays, dual numbers for automatic differentiation, or arrays with units, without modification.</p>
+<h2 id="exercises"><a class="anchor" href="#exercises">#</a>Exercises</h2>
+<div class="exercise" data-eid="10-interfaces-and-generic-programming-ex1" data-flags=""><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">A Collatz iterator</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write a type <code>Collatz</code> with one field <code>start::Int</code> that iterates over the Collatz sequence starting at <code>start</code> and ending with 1 (inclusive): <code>collect(Collatz(6)) == [6, 3, 10, 5, 16, 8, 4, 2, 1]</code>. Implement <code>Base.iterate</code> (both methods), declare the length unknown with <code>Base.IteratorSize</code>, set <code>Base.eltype</code> to <code>Int</code>, and throw an <code>ArgumentError</code> from the iteration if <code>start &lt; 1</code>.</p></div><textarea class="ex-starter" hidden>struct Collatz
+    start::Int
+end
+Base.iterate(c::Collatz) = nothing</textarea><textarea class="ex-tests" hidden>@check_eq collect(Collatz(6)) [6, 3, 10, 5, 16, 8, 4, 2, 1]
+@check_eq collect(Collatz(1)) [1]
+@check_eq maximum(Collatz(27)) 9232
+@check_eq count(_ -&gt; true, Collatz(27)) 112
+@check collect(Collatz(7)) isa Vector{Int}
+@check_eq sum(Collatz(3)) 3 + 10 + 5 + 16 + 8 + 4 + 2 + 1
+@check_eq [x for x in Collatz(4)] [4, 2, 1]
+@check_throws ArgumentError collect(Collatz(0))
+@check_eq first(Collatz(97), 3) [97, 292, 146]
+check_done()</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · Julia 1.11 on Compiler Explorer · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 9 checks your code must pass</summary><div class="answer-body"><ul><li><code>@check_eq collect(Collatz(6)) [6, 3, 10, 5, 16, 8, 4, 2, 1]</code></li><li><code>@check_eq collect(Collatz(1)) [1]</code></li><li><code>@check_eq maximum(Collatz(27)) 9232</code></li><li><code>@check_eq count(_ -&gt; true, Collatz(27)) 112</code></li><li><code>@check collect(Collatz(7)) isa Vector{Int}</code></li><li><code>@check_eq sum(Collatz(3)) 3 + 10 + 5 + 16 + 8 + 4 + 2 + 1</code></li><li><code>@check_eq [x for x in Collatz(4)] [4, 2, 1]</code></li><li><code>@check_throws ArgumentError collect(Collatz(0))</code></li><li><code>@check_eq first(Collatz(97), 3) [97, 292, 146]</code></li></ul><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">collect</span><span class="p">(</span><span class="n">Collatz</span><span class="p">(</span><span class="mi">6</span><span class="p">))</span><span class="w"> </span><span class="p">[</span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">16</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">]</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">collect</span><span class="p">(</span><span class="n">Collatz</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span><span class="w"> </span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">maximum</span><span class="p">(</span><span class="n">Collatz</span><span class="p">(</span><span class="mi">27</span><span class="p">))</span><span class="w"> </span><span class="mi">9232</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">count</span><span class="p">(</span><span class="n">_</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="nb">true</span><span class="p">,</span><span class="w"> </span><span class="n">Collatz</span><span class="p">(</span><span class="mi">27</span><span class="p">))</span><span class="w"> </span><span class="mi">112</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="n">collect</span><span class="p">(</span><span class="n">Collatz</span><span class="p">(</span><span class="mi">7</span><span class="p">))</span><span class="w"> </span><span class="k">isa</span><span class="w"> </span><span class="kt">Vector</span><span class="p">{</span><span class="kt">Int</span><span class="p">}</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">Collatz</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">16</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">8</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="p">[</span><span class="n">x</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">Collatz</span><span class="p">(</span><span class="mi">4</span><span class="p">)]</span><span class="w"> </span><span class="p">[</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">]</span>
+</span><span class="ln"><span class="nd">@check_throws</span><span class="w"> </span><span class="kt">ArgumentError</span><span class="w"> </span><span class="n">collect</span><span class="p">(</span><span class="n">Collatz</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">first</span><span class="p">(</span><span class="n">Collatz</span><span class="p">(</span><span class="mi">97</span><span class="p">),</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="p">[</span><span class="mi">97</span><span class="p">,</span><span class="w"> </span><span class="mi">292</span><span class="p">,</span><span class="w"> </span><span class="mi">146</span><span class="p">]</span>
+</span><span class="ln"><span class="n">check_done</span><span class="p">()</span>
+</span></code></pre><textarea class="raw" hidden>@check_eq collect(Collatz(6)) [6, 3, 10, 5, 16, 8, 4, 2, 1]
+@check_eq collect(Collatz(1)) [1]
+@check_eq maximum(Collatz(27)) 9232
+@check_eq count(_ -&gt; true, Collatz(27)) 112
+@check collect(Collatz(7)) isa Vector{Int}
+@check_eq sum(Collatz(3)) 3 + 10 + 5 + 16 + 8 + 4 + 2 + 1
+@check_eq [x for x in Collatz(4)] [4, 2, 1]
+@check_throws ArgumentError collect(Collatz(0))
+@check_eq first(Collatz(97), 3) [97, 292, 146]
+check_done()</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span> <span class="kt">Collatz</span>
+</span><span class="ln"><span class="w">    </span><span class="n">start</span><span class="o">::</span><span class="kt">Int</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">Base</span><span class="o">.</span><span class="n">iterate</span><span class="p">(</span><span class="n">c</span><span class="o">::</span><span class="kt">Collatz</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">c</span><span class="o">.</span><span class="n">start</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">throw</span><span class="p">(</span><span class="kt">ArgumentError</span><span class="p">(</span><span class="s">"start must be ≥ 1, got </span><span class="si">$</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">start</span><span class="p">)</span><span class="s">"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">start</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="o">.</span><span class="n">start</span><span class="p">)</span><span class="w">          </span><span class="c"># the element, and the state (the current value)</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">Base</span><span class="o">.</span><span class="n">iterate</span><span class="p">(</span><span class="n">c</span><span class="o">::</span><span class="kt">Collatz</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">n</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">nothing</span>
+</span><span class="ln"><span class="w">    </span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">iseven</span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">÷</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">3</span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="n">next</span><span class="p">,</span><span class="w"> </span><span class="n">next</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="n">IteratorSize</span><span class="p">(</span><span class="o">::</span><span class="kt">Type</span><span class="p">{</span><span class="kt">Collatz</span><span class="p">})</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Base</span><span class="o">.</span><span class="n">SizeUnknown</span><span class="p">()</span>
+</span><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="n">eltype</span><span class="p">(</span><span class="o">::</span><span class="kt">Type</span><span class="p">{</span><span class="kt">Collatz</span><span class="p">})</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">Int</span>
+</span></code></pre><textarea class="raw" hidden>struct Collatz
+    start::Int
+end
+
+function Base.iterate(c::Collatz)
+    c.start &gt;= 1 || throw(ArgumentError(&quot;start must be ≥ 1, got $(c.start)&quot;))
+    return (c.start, c.start)          # the element, and the state (the current value)
+end
+
+function Base.iterate(c::Collatz, n)
+    n == 1 &amp;&amp; return nothing
+    next = iseven(n) ? n ÷ 2 : 3n + 1
+    return (next, next)
+end
+
+Base.IteratorSize(::Type{Collatz}) = Base.SizeUnknown()
+Base.eltype(::Type{Collatz}) = Int</textarea></div><p><strong>Line by line.</strong> The first <code>iterate</code> validates the start and returns the first element together with the state, which is simply the current value of the sequence. The second computes the next value from the state and stops after emitting 1. Because each call returns both the element and the new state, the <code>Collatz</code> object itself never changes and can be iterated repeatedly. Declaring <code>SizeUnknown()</code> lets <code>collect</code> work without a <code>length</code> method, and <code>eltype</code> makes it produce a <code>Vector{Int}</code> rather than a <code>Vector{Any}</code>. The sequence from 27 has 112 elements (111 steps plus the start) and climbs to 9232 before falling to 1.</p></div></details></div>
+<div class="exercise" data-eid="10-interfaces-and-generic-programming-ex2" data-flags=""><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">A one-hot vector</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>A <strong>one-hot vector</strong> of length <code>n</code> has a single <code>true</code> at position <code>k</code> and <code>false</code> everywhere else; it is used for categorical data and basis vectors. Define <code>struct OneHot &lt;: AbstractVector{Bool}</code> with fields <code>n::Int</code> and <code>k::Int</code> and an inner constructor that checks <code>1 &lt;= k &lt;= n</code> (throw <code>ArgumentError</code>). Implement only <code>Base.size</code> and <code>Base.getindex(v::OneHot, i::Int)</code> (with bounds checking: throw <code>BoundsError(v, i)</code> for an invalid <code>i</code>), then use the generic machinery. Finally write <code>decode(v::AbstractVector{Bool})</code> that returns the position of the single <code>true</code> using a generic function (<code>findfirst</code>).</p></div><textarea class="ex-starter" hidden>struct OneHot &lt;: AbstractVector{Bool}
+    n::Int
+    k::Int
+end
+Base.size(v::OneHot) = (0,)
+Base.getindex(v::OneHot, i::Int) = false
+decode(v) = 0</textarea><textarea class="ex-tests" hidden>v = OneHot(5, 3)
+@check_eq collect(v) [false, false, true, false, false]
+@check_eq length(v) 5
+@check_eq sum(v) 1
+@check_eq decode(v) 3
+@check_eq decode(OneHot(1, 1)) 1
+@check_eq [10, 20, 30, 40, 50]&#x27; * v 30
+@check_eq v .+ 1 [1, 1, 2, 1, 1]
+@check_eq findall(v) [3]
+@check_throws BoundsError v[6]
+@check_throws ArgumentError OneHot(3, 4)
+@check v == [false, false, true, false, false]
+check_done()</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · Julia 1.11 on Compiler Explorer · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 11 checks your code must pass</summary><div class="answer-body"><ul><li><code>@check_eq collect(v) [false, false, true, false, false]</code></li><li><code>@check_eq length(v) 5</code></li><li><code>@check_eq sum(v) 1</code></li><li><code>@check_eq decode(v) 3</code></li><li><code>@check_eq decode(OneHot(1, 1)) 1</code></li><li><code>@check_eq [10, 20, 30, 40, 50]&#x27; * v 30</code></li><li><code>@check_eq v .+ 1 [1, 1, 2, 1, 1]</code></li><li><code>@check_eq findall(v) [3]</code></li><li><code>@check_throws BoundsError v[6]</code></li><li><code>@check_throws ArgumentError OneHot(3, 4)</code></li><li><code>@check v == [false, false, true, false, false]</code></li></ul><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OneHot</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">collect</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="p">[</span><span class="nb">false</span><span class="p">,</span><span class="w"> </span><span class="nb">false</span><span class="p">,</span><span class="w"> </span><span class="nb">true</span><span class="p">,</span><span class="w"> </span><span class="nb">false</span><span class="p">,</span><span class="w"> </span><span class="nb">false</span><span class="p">]</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="mi">5</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="mi">1</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">decode</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="mi">3</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">decode</span><span class="p">(</span><span class="n">OneHot</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">))</span><span class="w"> </span><span class="mi">1</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="p">[</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="mi">40</span><span class="p">,</span><span class="w"> </span><span class="mi">50</span><span class="p">]</span><span class="o">'</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="mi">30</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">.+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">]</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">findall</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="p">[</span><span class="mi">3</span><span class="p">]</span>
+</span><span class="ln"><span class="nd">@check_throws</span><span class="w"> </span><span class="kt">BoundsError</span><span class="w"> </span><span class="n">v</span><span class="p">[</span><span class="mi">6</span><span class="p">]</span>
+</span><span class="ln"><span class="nd">@check_throws</span><span class="w"> </span><span class="kt">ArgumentError</span><span class="w"> </span><span class="n">OneHot</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="p">[</span><span class="nb">false</span><span class="p">,</span><span class="w"> </span><span class="nb">false</span><span class="p">,</span><span class="w"> </span><span class="nb">true</span><span class="p">,</span><span class="w"> </span><span class="nb">false</span><span class="p">,</span><span class="w"> </span><span class="nb">false</span><span class="p">]</span>
+</span><span class="ln"><span class="n">check_done</span><span class="p">()</span>
+</span></code></pre><textarea class="raw" hidden>v = OneHot(5, 3)
+@check_eq collect(v) [false, false, true, false, false]
+@check_eq length(v) 5
+@check_eq sum(v) 1
+@check_eq decode(v) 3
+@check_eq decode(OneHot(1, 1)) 1
+@check_eq [10, 20, 30, 40, 50]&#x27; * v 30
+@check_eq v .+ 1 [1, 1, 2, 1, 1]
+@check_eq findall(v) [3]
+@check_throws BoundsError v[6]
+@check_throws ArgumentError OneHot(3, 4)
+@check v == [false, false, true, false, false]
+check_done()</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span> <span class="kt">OneHot</span><span class="w"> </span><span class="o">&lt;:</span><span class="w"> </span><span class="kt">AbstractVector</span><span class="p">{</span><span class="kt">Bool</span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">n</span><span class="o">::</span><span class="kt">Int</span>
+</span><span class="ln"><span class="w">    </span><span class="n">k</span><span class="o">::</span><span class="kt">Int</span>
+</span><span class="ln"><span class="w">    </span><span class="k">function</span><span class="w"> </span><span class="n">OneHot</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="mi">1</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">throw</span><span class="p">(</span><span class="kt">ArgumentError</span><span class="p">(</span><span class="s">"hot index </span><span class="si">$k</span><span class="s"> is outside 1:</span><span class="si">$n</span><span class="s">"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">new</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">v</span><span class="o">::</span><span class="kt">OneHot</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">n</span><span class="p">,)</span>
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">Base</span><span class="o">.</span><span class="n">getindex</span><span class="p">(</span><span class="n">v</span><span class="o">::</span><span class="kt">OneHot</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="o">::</span><span class="kt">Int</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">checkbounds</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">)</span><span class="w">            </span><span class="c"># throws BoundsError(v, i) when i is outside 1:n</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">v</span><span class="o">.</span><span class="n">k</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">decode</span><span class="p">(</span><span class="n">v</span><span class="o">::</span><span class="kt">AbstractVector</span><span class="p">{</span><span class="kt">Bool</span><span class="p">})</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">findfirst</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>struct OneHot &lt;: AbstractVector{Bool}
+    n::Int
+    k::Int
+    function OneHot(n, k)
+        1 &lt;= k &lt;= n || throw(ArgumentError(&quot;hot index $k is outside 1:$n&quot;))
+        return new(n, k)
+    end
+end
+Base.size(v::OneHot) = (v.n,)
+function Base.getindex(v::OneHot, i::Int)
+    checkbounds(v, i)            # throws BoundsError(v, i) when i is outside 1:n
+    return i == v.k
+end
+decode(v::AbstractVector{Bool}) = findfirst(v)</textarea></div><p><strong>Line by line.</strong> <code>size</code> returns a one-element tuple for a vector. <code>getindex</code> calls <code>checkbounds(v, i)</code>, the standard helper that uses <code>size</code> (via <code>axes</code>) to throw the proper <code>BoundsError</code>, and then compares the index with the hot position; no array of booleans is ever stored, so a one-hot vector of length 10⁹ costs 16 bytes. Everything in the tests beyond <code>size</code> and <code>getindex</code> comes from generic <code>AbstractArray</code> code: <code>collect</code>, <code>length</code>, <code>sum</code>, <code>findfirst</code>, <code>findall</code>, the adjoint-times-vector product (a dot product that picks out the 3rd element), broadcasting (which returns an ordinary <code>Vector{Int}</code>) and <code>==</code> against a plain vector. <code>decode</code> is written for any <code>AbstractVector{Bool}</code>, so it works for <code>OneHot</code>, <code>BitVector</code> and <code>Vector{Bool}</code> alike.</p></div></details></div>
+<h2 id="challenge-questions"><a class="anchor" href="#challenge-questions">#</a>Challenge questions</h2>
+<p><strong>1.</strong> Why does Julia's <code>iterate</code> return the state explicitly instead of storing the position inside the iterator object (as Python's <code>__next__</code> does)?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>Keeping the state outside the object makes iterators <strong>immutable and re-entrant</strong>: the same iterator can be traversed several times, by nested loops (<code>for a in x, b in x</code>), or from several threads, without interference, and iterating doesn't mutate anything, which the compiler can optimise well (states are usually small isbits values kept in registers). Python's design requires a separate iterator object per traversal (<code>iter(x)</code> creates one), and exhausted iterators are a common source of bugs. Julia also gets the "rewindable" behaviour for free: start again by calling <code>iterate(x)</code>.</p></div></details>
+<p><strong>2.</strong> A <code>Toeplitz</code> matrix multiplies a vector correctly through the generic fallback, but slowly. Why, and how do you add a fast version without breaking anything else?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>The generic <code>*</code> for an <code>AbstractMatrix</code> computes each output element by calling <code>getindex</code> n times, which for <code>Toeplitz</code> is an O(n²) algorithm with a branch in every element access, and it can't use BLAS. Add a more specific method, <code>Base.:*(A::Toeplitz, x::AbstractVector)</code>, implementing a better algorithm (for example embedding the Toeplitz matrix in a circulant one and multiplying with FFTs in O(n log n)). Dispatch picks the specialised method automatically for <code>Toeplitz</code> arguments, and every other operation keeps using the generic fallbacks, so nothing else changes.</p></div></details>
+<p><strong>3.</strong> What is the difference between dispatching on a trait (<code>area(AreaStyle(typeof(s)), s)</code>) and adding an abstract type <code>ClosedFormShape</code> to the hierarchy?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>A type has exactly one supertype, so a hierarchy can express only one classification; a shape might also need classifying as convex or not, as 2-D or 3-D, as mutable or not. Traits are independent functions of the type, so any number of them can coexist, and a type can be given a trait after the fact (even by another package, for its own trait) without changing its definition. The cost is nothing at run time, since the trait function is evaluated at compile time from the type.</p></div></details>
+<h2 id="module-project-a-tridiagonal-matrix-type"><a class="anchor" href="#module-project-a-tridiagonal-matrix-type">#</a>Module project: a tridiagonal matrix type</h2>
+<p><strong>Goal.</strong> Symmetric tridiagonal matrices (nonzero only on the main diagonal and the first off-diagonals) appear everywhere in computational physics: finite-difference Laplacians, tight-binding chains, spline interpolation. Implement:</p>
+<ol>
+<li><code>SymTridiag{T} &lt;: AbstractMatrix{T}</code> storing only the diagonal <code>d</code> (length n) and off-diagonal <code>e</code> (length n − 1), with an inner constructor checking the lengths;</li>
+<li>the <code>AbstractArray</code> interface (<code>size</code>, <code>getindex</code>), so that it prints and works with generic code;</li>
+<li>a specialised O(n) matrix–vector product <code>*</code>;</li>
+<li>a specialised O(n) solver <code>\</code> using the <strong>Thomas algorithm</strong> (Gaussian elimination without pivoting for tridiagonal systems);</li>
+<li>a test: solve the 1-D Poisson problem −u″ = π² sin(πx) on [0, 1] with u(0) = u(1) = 0 on grids of increasing size, compare with the exact solution u = sin(πx), show second-order convergence, and compare the time with a dense solve.</li>
+</ol>
+<details class="answer"><summary>Full solution with line-by-line explanation</summary><div class="answer-body"><div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">LinearAlgebra</span><span class="p">,</span><span class="w"> </span><span class="n">Printf</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span> <span class="kt">SymTridiag</span><span class="p">{</span><span class="kt">T</span><span class="p">}</span><span class="w"> </span><span class="o">&lt;:</span><span class="w"> </span><span class="kt">AbstractMatrix</span><span class="p">{</span><span class="kt">T</span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">d</span><span class="o">::</span><span class="kt">Vector</span><span class="p">{</span><span class="kt">T</span><span class="p">}</span><span class="w">     </span><span class="c"># main diagonal, length n</span>
+</span><span class="ln"><span class="w">    </span><span class="n">e</span><span class="o">::</span><span class="kt">Vector</span><span class="p">{</span><span class="kt">T</span><span class="p">}</span><span class="w">     </span><span class="c"># off-diagonal, length n - 1</span>
+</span><span class="ln"><span class="w">    </span><span class="k">function</span><span class="w"> </span><span class="n">SymTridiag</span><span class="p">(</span><span class="n">d</span><span class="o">::</span><span class="kt">Vector</span><span class="p">{</span><span class="kt">T</span><span class="p">},</span><span class="w"> </span><span class="n">e</span><span class="o">::</span><span class="kt">Vector</span><span class="p">{</span><span class="kt">T</span><span class="p">})</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="p">{</span><span class="kt">T</span><span class="p">}</span>
+</span><span class="ln"><span class="w">        </span><span class="n">length</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">d</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">throw</span><span class="p">(</span><span class="kt">DimensionMismatch</span><span class="p">(</span><span class="s">"need length(e) == length(d) - 1"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="kt">new</span><span class="p">{</span><span class="kt">T</span><span class="p">}(</span><span class="n">d</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">A</span><span class="o">::</span><span class="kt">SymTridiag</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">length</span><span class="p">(</span><span class="n">A</span><span class="o">.</span><span class="n">d</span><span class="p">),</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">A</span><span class="o">.</span><span class="n">d</span><span class="p">))</span>
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">Base</span><span class="o">.</span><span class="n">getindex</span><span class="p">(</span><span class="n">A</span><span class="o">::</span><span class="kt">SymTridiag</span><span class="p">{</span><span class="kt">T</span><span class="p">},</span><span class="w"> </span><span class="n">i</span><span class="o">::</span><span class="kt">Int</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="o">::</span><span class="kt">Int</span><span class="p">)</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="p">{</span><span class="kt">T</span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">checkbounds</span><span class="p">(</span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">i</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">A</span><span class="o">.</span><span class="n">d</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+</span><span class="ln"><span class="w">    </span><span class="n">abs</span><span class="p">(</span><span class="n">i</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">j</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">A</span><span class="o">.</span><span class="n">e</span><span class="p">[</span><span class="n">min</span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">)]</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">zero</span><span class="p">(</span><span class="n">T</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">Base</span><span class="o">.:*</span><span class="p">(</span><span class="n">A</span><span class="o">::</span><span class="kt">SymTridiag</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="o">::</span><span class="kt">AbstractVector</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">size</span><span class="p">(</span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">length</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">throw</span><span class="p">(</span><span class="kt">DimensionMismatch</span><span class="p">(</span><span class="s">"matrix is </span><span class="si">$n×$n</span><span class="s">, vector has length </span><span class="si">$</span><span class="p">(</span><span class="n">length</span><span class="p">(</span><span class="n">x</span><span class="p">))</span><span class="s">"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">similar</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">promote_type</span><span class="p">(</span><span class="n">eltype</span><span class="p">(</span><span class="n">A</span><span class="p">),</span><span class="w"> </span><span class="n">eltype</span><span class="p">(</span><span class="n">x</span><span class="p">)))</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="n">n</span>
+</span><span class="ln"><span class="w">        </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">A</span><span class="o">.</span><span class="n">d</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+</span><span class="ln"><span class="w">        </span><span class="n">i</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">A</span><span class="o">.</span><span class="n">e</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+</span><span class="ln"><span class="w">        </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">A</span><span class="o">.</span><span class="n">e</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="p">[</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">])</span>
+</span><span class="ln"><span class="w">        </span><span class="n">y</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">y</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="c"># Thomas algorithm: forward elimination, then back substitution. O(n), no pivoting</span>
+</span><span class="ln"><span class="c"># (safe for diagonally dominant or symmetric positive-definite matrices).</span>
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">Base</span><span class="o">.:\</span><span class="p">(</span><span class="n">A</span><span class="o">::</span><span class="kt">SymTridiag</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="o">::</span><span class="kt">AbstractVector</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">size</span><span class="p">(</span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">T</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">promote_type</span><span class="p">(</span><span class="n">eltype</span><span class="p">(</span><span class="n">A</span><span class="p">),</span><span class="w"> </span><span class="n">eltype</span><span class="p">(</span><span class="n">b</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="n">c′</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">Vector</span><span class="p">{</span><span class="kt">T</span><span class="p">}(</span><span class="nb">undef</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w">     </span><span class="c"># modified super-diagonal</span>
+</span><span class="ln"><span class="w">    </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">Vector</span><span class="p">{</span><span class="kt">T</span><span class="p">}(</span><span class="nb">undef</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w">      </span><span class="c"># starts as the modified right-hand side</span>
+</span><span class="ln"><span class="w">    </span><span class="n">c′</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">A</span><span class="o">.</span><span class="n">e</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">A</span><span class="o">.</span><span class="n">d</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">zero</span><span class="p">(</span><span class="n">T</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">A</span><span class="o">.</span><span class="n">d</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">2</span><span class="o">:</span><span class="n">n</span>
+</span><span class="ln"><span class="w">        </span><span class="n">denom</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">A</span><span class="o">.</span><span class="n">d</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">A</span><span class="o">.</span><span class="n">e</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">c′</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+</span><span class="ln"><span class="w">        </span><span class="n">c′</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">A</span><span class="o">.</span><span class="n">e</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">denom</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">zero</span><span class="p">(</span><span class="n">T</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">x</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">b</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">A</span><span class="o">.</span><span class="n">e</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">denom</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">n</span><span class="o">-</span><span class="mi">1</span><span class="o">:-</span><span class="mi">1</span><span class="o">:</span><span class="mi">1</span>
+</span><span class="ln"><span class="w">        </span><span class="n">x</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="n">c′</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="p">[</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">]</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">x</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="c"># ---- the interface at work ----</span>
+</span><span class="ln"><span class="n">A</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SymTridiag</span><span class="p">([</span><span class="mf">2.0</span><span class="p">,</span><span class="w"> </span><span class="mf">2.0</span><span class="p">,</span><span class="w"> </span><span class="mf">2.0</span><span class="p">,</span><span class="w"> </span><span class="mf">2.0</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mf">1.0</span><span class="p">])</span>
+</span><span class="ln"><span class="n">display</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"sum = "</span><span class="p">,</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">A</span><span class="p">),</span><span class="w"> </span><span class="s">", trace = "</span><span class="p">,</span><span class="w"> </span><span class="n">tr</span><span class="p">(</span><span class="n">A</span><span class="p">),</span><span class="w"> </span><span class="s">", symmetric: "</span><span class="p">,</span><span class="w"> </span><span class="n">issymmetric</span><span class="p">(</span><span class="n">A</span><span class="p">))</span>
+</span><span class="ln"><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">]</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"A </span><span class="se">\\</span><span class="s"> b = "</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="o">\</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="s">",  residual "</span><span class="p">,</span><span class="w"> </span><span class="n">norm</span><span class="p">(</span><span class="n">A</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">A</span><span class="w"> </span><span class="o">\</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="p">))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"eigenvalues (generic, via dense): "</span><span class="p">,</span><span class="w"> </span><span class="n">round</span><span class="o">.</span><span class="p">(</span><span class="n">eigvals</span><span class="p">(</span><span class="kt">Matrix</span><span class="p">(</span><span class="n">A</span><span class="p">));</span><span class="w"> </span><span class="n">digits</span><span class="o">=</span><span class="mi">4</span><span class="p">))</span>
+</span><span class="ln">
+</span><span class="ln"><span class="c"># ---- 1-D Poisson: -u'' = f on (0, 1), u(0) = u(1) = 0 ----</span>
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">poisson</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">h</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">i</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="n">n</span><span class="p">]</span><span class="w">                       </span><span class="c"># interior points</span>
+</span><span class="ln"><span class="w">    </span><span class="n">A</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SymTridiag</span><span class="p">(</span><span class="n">fill</span><span class="p">(</span><span class="mi">2</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">h</span><span class="o">^</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">),</span><span class="w"> </span><span class="n">fill</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">h</span><span class="o">^</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="n">f</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">π</span><span class="o">^</span><span class="mi">2</span><span class="w"> </span><span class="o">.*</span><span class="w"> </span><span class="n">sin</span><span class="o">.</span><span class="p">(</span><span class="nb">π</span><span class="w"> </span><span class="o">.*</span><span class="w"> </span><span class="n">x</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">u</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="o">\</span><span class="w"> </span><span class="n">f</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="n">f</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">     n        h      max error   ratio"</span><span class="p">)</span>
+</span><span class="ln"><span class="n">prev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">NaN</span>
+</span><span class="ln"><span class="k">for</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">40</span><span class="p">,</span><span class="w"> </span><span class="mi">80</span><span class="p">,</span><span class="w"> </span><span class="mi">160</span><span class="p">,</span><span class="w"> </span><span class="mi">320</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">poisson</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">err</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">maximum</span><span class="p">(</span><span class="n">abs</span><span class="o">.</span><span class="p">(</span><span class="n">u</span><span class="w"> </span><span class="o">.-</span><span class="w"> </span><span class="n">sin</span><span class="o">.</span><span class="p">(</span><span class="nb">π</span><span class="w"> </span><span class="o">.*</span><span class="w"> </span><span class="n">x</span><span class="p">)))</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@printf</span><span class="p">(</span><span class="s">"</span><span class="si">%6d</span><span class="s">  </span><span class="si">%9.5f</span><span class="s">  </span><span class="si">%11.3e</span><span class="s">  </span><span class="si">%6.2f</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="n">err</span><span class="p">,</span><span class="w"> </span><span class="n">prev</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">err</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">global</span><span class="w"> </span><span class="n">prev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">err</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2000</span>
+</span><span class="ln"><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">poisson</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+</span><span class="ln"><span class="n">dense</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">Matrix</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>
+</span><span class="ln"><span class="n">A</span><span class="w"> </span><span class="o">\</span><span class="w"> </span><span class="n">f</span><span class="p">;</span><span class="w"> </span><span class="n">dense</span><span class="w"> </span><span class="o">\</span><span class="w"> </span><span class="n">f</span><span class="w">                                    </span><span class="c"># compile both</span>
+</span><span class="ln"><span class="n">t_tri</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nd">@elapsed</span><span class="w"> </span><span class="n">u1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="o">\</span><span class="w"> </span><span class="n">f</span>
+</span><span class="ln"><span class="n">t_dense</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nd">@elapsed</span><span class="w"> </span><span class="n">u2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dense</span><span class="w"> </span><span class="o">\</span><span class="w"> </span><span class="n">f</span>
+</span><span class="ln"><span class="nd">@printf</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">n = </span><span class="si">%d</span><span class="s">:  tridiagonal solve </span><span class="si">%.3f</span><span class="s"> ms,  dense LU solve </span><span class="si">%.1f</span><span class="s"> ms,  same answer: </span><span class="si">%s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span>
+</span><span class="ln"><span class="w">        </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span><span class="n">t_tri</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span><span class="n">t_dense</span><span class="p">,</span><span class="w"> </span><span class="n">u1</span><span class="w"> </span><span class="o">≈</span><span class="w"> </span><span class="n">u2</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@printf</span><span class="p">(</span><span class="s">"storage: </span><span class="si">%d</span><span class="s"> numbers instead of </span><span class="si">%d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">A</span><span class="o">.</span><span class="n">d</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">A</span><span class="o">.</span><span class="n">e</span><span class="p">),</span><span class="w"> </span><span class="n">n</span><span class="o">^</span><span class="mi">2</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>using LinearAlgebra, Printf
+
+struct SymTridiag{T} &lt;: AbstractMatrix{T}
+    d::Vector{T}     # main diagonal, length n
+    e::Vector{T}     # off-diagonal, length n - 1
+    function SymTridiag(d::Vector{T}, e::Vector{T}) where {T}
+        length(e) == length(d) - 1 || throw(DimensionMismatch(&quot;need length(e) == length(d) - 1&quot;))
+        return new{T}(d, e)
+    end
+end
+
+Base.size(A::SymTridiag) = (length(A.d), length(A.d))
+function Base.getindex(A::SymTridiag{T}, i::Int, j::Int) where {T}
+    checkbounds(A, i, j)
+    i == j &amp;&amp; return A.d[i]
+    abs(i - j) == 1 &amp;&amp; return A.e[min(i, j)]
+    return zero(T)
+end
+
+function Base.:*(A::SymTridiag, x::AbstractVector)
+    n = size(A, 1)
+    length(x) == n || throw(DimensionMismatch(&quot;matrix is $n×$n, vector has length $(length(x))&quot;))
+    y = similar(x, promote_type(eltype(A), eltype(x)))
+    for i in 1:n
+        s = A.d[i] * x[i]
+        i &gt; 1 &amp;&amp; (s += A.e[i-1] * x[i-1])
+        i &lt; n &amp;&amp; (s += A.e[i] * x[i+1])
+        y[i] = s
+    end
+    return y
+end
+
+# Thomas algorithm: forward elimination, then back substitution. O(n), no pivoting
+# (safe for diagonally dominant or symmetric positive-definite matrices).
+function Base.:\(A::SymTridiag, b::AbstractVector)
+    n = size(A, 1)
+    T = promote_type(eltype(A), eltype(b))
+    c′ = Vector{T}(undef, n)     # modified super-diagonal
+    x = Vector{T}(undef, n)      # starts as the modified right-hand side
+    c′[1] = n &gt; 1 ? A.e[1] / A.d[1] : zero(T)
+    x[1] = b[1] / A.d[1]
+    for i in 2:n
+        denom = A.d[i] - A.e[i-1] * c′[i-1]
+        c′[i] = i &lt; n ? A.e[i] / denom : zero(T)
+        x[i] = (b[i] - A.e[i-1] * x[i-1]) / denom
+    end
+    for i in n-1:-1:1
+        x[i] -= c′[i] * x[i+1]
+    end
+    return x
+end
+
+# ---- the interface at work ----
+A = SymTridiag([2.0, 2.0, 2.0, 2.0], [-1.0, -1.0, -1.0])
+display(A)
+println(&quot;sum = &quot;, sum(A), &quot;, trace = &quot;, tr(A), &quot;, symmetric: &quot;, issymmetric(A))
+b = [1.0, 0.0, 0.0, 1.0]
+println(&quot;A \\ b = &quot;, A \ b, &quot;,  residual &quot;, norm(A * (A \ b) - b))
+println(&quot;eigenvalues (generic, via dense): &quot;, round.(eigvals(Matrix(A)); digits=4))
+
+# ---- 1-D Poisson: -u&#x27;&#x27; = f on (0, 1), u(0) = u(1) = 0 ----
+function poisson(n)
+    h = 1 / (n + 1)
+    x = [i * h for i in 1:n]                       # interior points
+    A = SymTridiag(fill(2 / h^2, n), fill(-1 / h^2, n - 1))
+    f = π^2 .* sin.(π .* x)
+    u = A \ f
+    return x, u, A, f
+end
+
+println(&quot;\n     n        h      max error   ratio&quot;)
+prev = NaN
+for n in (10, 20, 40, 80, 160, 320)
+    x, u, _, _ = poisson(n)
+    err = maximum(abs.(u .- sin.(π .* x)))
+    @printf(&quot;%6d  %9.5f  %11.3e  %6.2f\n&quot;, n, 1 / (n + 1), err, prev / err)
+    global prev = err
+end
+
+n = 2000
+x, u, A, f = poisson(n)
+dense = Matrix(A)
+A \ f; dense \ f                                    # compile both
+t_tri = @elapsed u1 = A \ f
+t_dense = @elapsed u2 = dense \ f
+@printf(&quot;\nn = %d:  tridiagonal solve %.3f ms,  dense LU solve %.1f ms,  same answer: %s\n&quot;,
+        n, 1000t_tri, 1000t_dense, u1 ≈ u2)
+@printf(&quot;storage: %d numbers instead of %d\n&quot;, length(A.d) + length(A.e), n^2)</textarea></div>
+<p><strong>The type.</strong> <code>SymTridiag{T}</code> stores 2n − 1 numbers. Its inner constructor is parametric (<code>where {T}</code> and <code>new{T}</code>), and checks the lengths once, so every other method can trust them. <code>getindex</code> returns the right diagonal entry or <code>zero(T)</code>; with <code>size</code> that is the entire <code>AbstractArray</code> interface, and printing, <code>sum</code>, <code>tr</code>, <code>issymmetric</code>, <code>Matrix(A)</code> and <code>eigvals</code> (via the dense conversion) work immediately.</p>
+<p><strong>Fast specialisations.</strong> The generic <code>A * x</code> would make n² calls to <code>getindex</code>; the specialised method uses only the three nonzero diagonals, O(n). <code>similar(x, promote_type(…))</code> allocates the result with the right element type, so the method also works with <code>Float32</code>, complex or dual-number inputs. The <code>\</code> method implements the <strong>Thomas algorithm</strong>: forward elimination removes the sub-diagonal row by row, storing the modified super-diagonal <code>c′</code> and right-hand side, then back substitution produces the solution, all in O(n) time and memory. (The names <code>c′</code> and <code>\</code> illustrate that Unicode identifiers and operator methods are ordinary Julia.) Without pivoting it is safe for diagonally dominant or symmetric positive-definite systems such as this one.</p>
+<p><strong>Physics and numerical analysis.</strong> The second-difference operator (−u_{i−1} + 2u_i − u_{i+1})/h² approximates −u″ with error O(h²). With f = π² sin(πx) the exact solution is sin(πx), and the table shows the maximum error dropping by a factor of about 4 each time h is halved: second-order convergence, the signature of a correct implementation.</p>
+<p><strong>Speed.</strong> For n = 2000 the tridiagonal solve takes microseconds, while the dense LU factorisation of a 2000 × 2000 matrix does about 5 × 10⁹ floating-point operations, even with optimised LAPACK, and stores 4 million numbers instead of 3999. The standard library's <code>LinearAlgebra.SymTridiagonal</code> type is this same idea, used by the eigenvalue solvers in Module 19.</p></div></details>
+  <div class="module-done"><button class="btn" id="mark-done" data-mod="10-interfaces-and-generic-programming">Mark module as completed ✓</button></div>
+  <nav class="prevnext"><a class="prev" href="09-multiple-dispatch.html">← 09. Multiple Dispatch</a><a class="next" href="../progress.html">See your progress →</a></nav>
+</article></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/memviz.js" defer></script>
+<script src="../assets/widgets.js" defer></script>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

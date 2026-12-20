@@ -55,13 +55,30 @@ Each rule is one method, and adding a new kind of body or a new interaction mean
 
 When several methods match, Julia chooses the one whose signature is **more specific in every argument** (a type is more specific than its supertypes). If no single method is at least as specific as all the others, the call is **ambiguous** and Julia refuses to guess:
 
-```julia error
+```julia norun
 g(x::Int, y) = "Int first"
 g(x, y::Int) = "Int second"
 println(g(1, 2.0))
 println(g(1.0, 2))
 println(g(1, 2))          # both match, neither is more specific
 ```
+
+```text
+Int first
+Int second
+ERROR: MethodError: g(::Int64, ::Int64) is ambiguous.
+
+Candidates:
+  g(x, y::Int64)
+    @ Main main.jl:2
+  g(x::Int64, y)
+    @ Main main.jl:1
+
+Possible fix, define
+  g(::Int64, ::Int64)
+```
+
+(This example is shown rather than run: printing an ambiguity error takes Julia longer than the online runner allows. Paste it into your own REPL.)
 
 The fix is to add a method for the overlap, which is more specific than both:
 
@@ -236,7 +253,7 @@ L = Measured(1.20, 0.01); g = Measured(9.81, 0.02)
 println("pendulum period 2π√(L/g) = ", 2π * heron_sqrt(L / g))
 ```
 
-`heron_sqrt` was written for ordinary numbers, yet it propagates measurement uncertainty correctly through six Newton iterations, because every operation it performs dispatches to `Measured`'s methods (with `2` promoted to a `Measured` with zero error). The registered package Measurements.jl does exactly this, and works with DifferentialEquations.jl to propagate uncertainties through entire ODE solutions.
+`heron_sqrt` was written for ordinary numbers, yet it runs unchanged on values with uncertainties, because every operation it performs dispatches to `Measured`'s methods (with `2` promoted to a `Measured` with zero error). Our tiny type is too naive, though: it treats every operand as independent, while inside the iteration `x` and `a` are strongly correlated, so it reports ±0.05 for √(2 ± 0.1) where the correct linear propagation gives 0.1/(2√2) ≈ ±0.035, and it overestimates the pendulum's uncertainty in the same way. The registered package Measurements.jl tracks correlations and gets both right; it works with DifferentialEquations.jl to propagate uncertainties through entire ODE solutions. The point stands: the *algorithm* needed no changes at all.
 
 ## Exercises
 
