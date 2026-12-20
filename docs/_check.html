@@ -1,0 +1,52 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>check</title>
+<style>body{font:13px monospace;margin:12px} .bad{color:#b00} .ok{color:#070}</style></head>
+<body data-root="" data-page="check"><div id="toast" hidden></div><pre id="sum">loading…</pre><pre id="log"></pre>
+<script src="assets/app.js"></script>
+<script>
+(async () => {
+  const q = new URLSearchParams(location.search);
+  const pref = (q.get("m") || "").split(",").filter(Boolean), show = q.get("show"), only = q.get("n");
+  const data = await (await fetch("assets/check-data.json?" + Date.now())).json();
+  const H = await (await fetch("assets/harness.jl?" + Date.now())).text();
+  const log = document.getElementById("log"), sum = document.getElementById("sum");
+  let nb = 0, ne = 0, bad = 0, t0 = performance.now();
+  const say = (s, cls) => { const d = document.createElement("div"); if (cls) d.className = cls; d.textContent = s; log.appendChild(d); };
+  const verdict = (k, r) => {
+    const e = r.err || "", hasErr = /ERROR/.test(e), hasWarn = /Warning|WARNING/.test(e);
+    if (r.timedOut) return "timed out";
+    if (k === "") return r.code === 0 && !hasErr && !hasWarn ? "" : `expected clean run: code ${r.code}`;
+    if (k === "error") return r.code !== 0 && hasErr ? "" : `expected an ERROR: code ${r.code}`;
+    if (k === "warn") return r.code === 0 && hasWarn ? "" : `expected a warning: code ${r.code}`;
+    if (k === "exit") return r.code !== 0 && !hasErr ? "" : `expected non-zero exit without ERROR: code ${r.code}`;
+    return "";
+  };
+  const passes = (r) => { const m = (r.out || "").match(/@@CM:END@@(\d+)\/(\d+)/); return r.code === 0 && m && m[1] === m[2] && +m[2] > 0 ? m[2] : null; };
+  for (const [mid, items] of Object.entries(data)) {
+    if (pref.length && !pref.some((p) => mid.startsWith(p))) continue;
+    for (const it of items) {
+      if (only && it.t === "code" && String(it.n) !== only) continue;
+      try {
+        if (it.t === "code") {
+          nb++;
+          const r = await CMRun.run([["main.jl", it.code]], { stdin: it.stdin, words: it.flags });
+          const v = verdict(it.kind, r);
+          if (v) { bad++; say(`FAIL ${mid} block ${it.n} [${it.kind}]: ${v}\n${r.out}\n--stderr--\n${r.err}`, "bad"); }
+          else if (show) say(`ok ${mid} block ${it.n} [${it.kind}] ${Math.round(r.ms)}ms\n${r.out}${r.err ? "\n--stderr--\n" + r.err : ""}`, "ok");
+        } else {
+          ne++;
+          const go = (code) => CMRun.run([["harness.jl", H], ["your_code.jl", code], ["tests.jl", it.tests]], { words: it.flags });
+          const rs = await go(it.solution);
+          const okS = passes(rs);
+          if (!okS) { bad++; say(`FAIL ${it.eid} solution does not pass: code ${rs.code}\n${rs.out}\n--stderr--\n${rs.err}`, "bad"); }
+          const rt = await go(it.starter);
+          if (passes(rt)) { bad++; say(`FAIL ${it.eid} starter passes all checks`, "bad"); }
+          if (okS && show) say(`ok ${it.eid}: ${okS} checks`, "ok");
+        }
+      } catch (e) { bad++; say(`FAIL ${mid} ${it.t} ${it.n || it.eid}: ${e}`, "bad"); }
+      sum.textContent = `running… ${nb} blocks, ${ne} exercises, ${bad} failures, ${Math.round((performance.now() - t0) / 1000)} s`;
+    }
+  }
+  sum.textContent = `${bad ? "FAILURES" : "ALL OK"}: ${nb} blocks, ${ne} exercises, ${bad} failures, ${Math.round((performance.now() - t0) / 1000)} s`;
+  document.title = "DONE " + (bad ? "FAIL" : "OK");
+})();
+</script></body></html>

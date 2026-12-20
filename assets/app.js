@@ -1,4 +1,4 @@
-/* C++ Mastery – front-end application.
+/* Julia Mastery – front-end application.
  * Every feature is wrapped so that one failure never breaks the rest of the page. */
 (function () {
   "use strict";
@@ -55,27 +55,57 @@
     addEventListener("scroll", upd, { passive: true }); upd();
   });
 
-  /* ------------------------------------------------------------ C++ compiler service
-   * Programs are compiled with GCC 14 in C++23 mode and run on Compiler Explorer (godbolt.org). */
-  const BASE_FLAGS = ["-std=c++23", "-D_GLIBCXX_USE_TBB_PAR_BACKEND=0", "-Wall", "-Wextra", "-Wpedantic", "-g", "-O0", "-fdiagnostics-color=never"];
-  const SAN_FLAGS = ["-fsanitize=address,undefined", "-fno-sanitize-recover=all", "-fno-omit-frame-pointer"];
-  const TSAN_FLAGS = ["-fsanitize=thread"];
-  const LIBS = ["-pthread"];
-  const FLAG_WORDS = { fast: ["-O2"], tsan: [] };     // must match tools/check.py
-  const GODBOLT_ID = "g142";               // x86-64 GCC 14.2
-  const BACKEND = "GCC 14.2 (Compiler Explorer)";
+  /* ------------------------------------------------------------ Julia service
+   * Programs run with Julia 1.11 on Compiler Explorer (godbolt.org).  Each program is sent as a small
+   * wrapper that include_string()s the user's code (and, for exercises, the harness and the tests) under
+   * readable file names, and prints an uncaught exception as a short message plus the user's own stack
+   * frames: Julia's full backtrace printer takes longer to compile than the run-time limit allows. */
+  const GODBOLT_ID = "julia_1_11_9";
+  const BACKEND = "Julia 1.11 (Compiler Explorer)";
+  const FLAG_ARGS = { threads: "-t 4", bounds: "--check-bounds=yes" };   // fence words, see tools/build.py
   const lines = (arr) => (arr || []).map((x) => x.text).join("\n").replace(/\x1b\[[0-9;]*[mK]/g, "");
-  const flagsOf = (words) => (words || "").split(/\s+/).filter(Boolean).flatMap((w) => FLAG_WORDS[w] || []);
-  const RUNTIME_ERR = /ERROR: AddressSanitizer|ERROR: LeakSanitizer|runtime error:|WARNING: ThreadSanitizer|terminate called/;
+  const b64 = (s) => { const u = new TextEncoder().encode(s); let b = ""; for (let i = 0; i < u.length; i += 0x8000) b += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(b); };
+  const RUNTIME_ERR = /^ERROR: /m;
 
-  /* Rewrite "<source>:LINE" / "example.cpp:LINE" using [name, firstLine, nLines] segments. */
-  function remap(text, segs) {
-    if (!text) return text;
-    const where = (n) => {
-      for (const [name, first, count] of segs) if (n >= first && n < first + count) return [name, n - first + 1];
-      return ["main.cpp", n];
-    };
-    return text.replace(/(?:<source>|\S*example\.cpp|\S*output\.s):(\d+)/g, (_, n) => { const [f, l] = where(+n); return `${f}:${l}`; });
+  function wrapper(segs, words) {
+    const list = segs.map(([n, c]) => `("${n}", "${b64(c)}")`).join(",\n    ");
+    const body = `import Base64
+let segs = [
+    ${list}]
+    files = Set(first.(segs))
+    try
+        for (name, b) in segs
+            include_string(Main, String(Base64.base64decode(b)), name)
+        end
+    catch err
+        e = err isa LoadError ? err.error : err
+        flush(stdout)
+        print(stderr, "ERROR: ")
+        showerror(stderr, e)
+        println(stderr)
+        seen = 0
+        for fr in stacktrace(catch_backtrace())
+            f = string(fr.file)
+            if f in files && f != "harness.jl" && seen < 8
+                println(stderr, "  [", seen += 1, "] ", fr.func, " at ", f, ":", fr.line)
+            end
+        end
+        err isa LoadError && println(stderr, "in expression starting at ", err.file, ":", err.line)
+        flush(stderr)
+        exit(1)
+    end
+end
+`;
+    const args = (words || "").split(/\s+/).filter((w) => FLAG_ARGS[w]).map((w) => FLAG_ARGS[w]).join(" ");
+    if (!args) return body;
+    // Options such as -t or --check-bounds must be given on the command line: start a second Julia with them.
+    return `import Base64
+let f = tempname() * ".jl"
+    write(f, String(Base64.base64decode("${b64(body)}")))
+    p = run(pipeline(ignorestatus(\`\$(Base.julia_cmd()) --startup-file=no ${args} \$f\`), stdin=stdin, stdout=stdout, stderr=stderr))
+    exit(p.exitcode)
+end
+`;
   }
 
   async function fetchJSON(url, body, timeoutMs) {
@@ -89,33 +119,27 @@
     } finally { clearTimeout(t); }
   }
   const CRun = {
-    async run(src, { stdin = "", sanitize = false, words = "", segs = [["main.cpp", 1, 1e9]], timeoutMs = 60000 } = {}) {
-      const w = words || "";
-      const san = /\bfast\b/.test(w) ? [] : /\btsan\b/.test(w) ? (sanitize ? TSAN_FLAGS : []) : (sanitize ? SAN_FLAGS : []);
-      const flags = BASE_FLAGS.concat(flagsOf(w), san, LIBS);
+    /* segs: [[fileName, code], …] run in order in one Julia process */
+    async run(segs, { stdin = "", words = "", timeoutMs = 90000 } = {}) {
+      if (typeof segs === "string") segs = [["main.jl", segs]];
+      const t0 = performance.now();
       const j = await fetchJSON(`https://godbolt.org/api/compiler/${GODBOLT_ID}/compile`, {
-        source: src, lang: "c++", allowStoreCodeDebug: false,
-        options: { userArguments: flags.join(" "), executeParameters: { args: [], stdin },
+        source: wrapper(segs, words), lang: "julia", allowStoreCodeDebug: false,
+        options: { userArguments: "", executeParameters: { args: [], stdin },
           compilerOptions: { executorRequest: true, skipAsm: true, overrides: [] },
           filters: { execute: true, binary: false }, tools: [], libraries: [] },
       }, timeoutMs);
-      const b = j.buildResult || {};
-      const diag = remap([lines(b.stdout), lines(b.stderr)].filter(Boolean).join("\n"), segs);
       if (!j.didExecute) {
-        return { compiled: false, diag: diag || remap(lines(j.stderr), segs) || "Compilation failed.", backend: BACKEND };
+        const b = j.buildResult || {};
+        return { compiled: false, diag: [lines(b.stdout), lines(b.stderr), lines(j.stderr)].filter(Boolean).join("\n") || "Julia could not start.",
+                 backend: BACKEND, ms: performance.now() - t0 };
       }
-      const err = remap(lines(j.stderr), segs);
-      if (san === TSAN_FLAGS && /FATAL: ThreadSanitizer: unexpected memory mapping/.test(err)) {
-        // The Compiler Explorer servers use an address-space layout that ThreadSanitizer can't run under.
-        // Run the program without it, and say so.
-        const r = await this.run(src, { stdin, sanitize: false, words, segs, timeoutMs });
-        r.err = "[ThreadSanitizer can't run on the Compiler Explorer servers, so this run is without it. " +
-                "On your own machine, compile with: g++ -std=c++23 -g -fsanitize=thread main.cpp -o main && ./main " +
-                "to see the data-race report.]\n" + (r.err || "");
-        return r;
-      }
-      return { compiled: true, diag, out: lines(j.stdout), err, code: j.code,
-               timedOut: !!j.timedOut, backend: BACKEND };
+      let err = lines(j.stderr);
+      const timedOut = !!j.timedOut || /execution timed out/.test(err);
+      err = err.replace(/\n?Killed - execution timed out after (\d+)s:.*\n?/, "\n[stopped: the program ran longer than the $1 s limit]\n")
+               .replace(/\n?Program terminated with signal: SIGKILL\n?/, "\n").trim();
+      return { compiled: true, diag: "", out: lines(j.stdout), err, code: j.code, timedOut, backend: BACKEND,
+               ms: performance.now() - t0 };
     },
   };
   window.CMRun = CRun;
@@ -126,7 +150,7 @@
     const diag = (r.diag || "").trim();
     if (!r.compiled) {
       outEl.className = "output err";
-      h += `<div class="o-sec o-cerr"><div class="o-title">✗ Compilation failed</div><pre>${escapeHtml(diag)}</pre></div>`;
+      h += `<div class="o-sec o-cerr"><div class="o-title">✗ Julia could not run the program</div><pre>${escapeHtml(diag)}</pre></div>`;
     } else {
       const crashed = r.code !== 0 || RUNTIME_ERR.test(r.err || "");
       outEl.className = "output " + (crashed ? "warnout" : "ok");
@@ -135,10 +159,9 @@
       if ((r.err || "").trim()) h += `<div class="o-sec o-stderr"><div class="o-title">stderr</div><pre>${escapeHtml(r.err)}</pre></div>`;
       let code = r.code;
       let note = "";
-      if (r.timedOut) note = " (time limit exceeded: infinite loop?)";
+      if (r.timedOut) note = " (time limit exceeded: an infinite loop, or too much work for the online runner)";
+      else if (code === 1 && RUNTIME_ERR.test(r.err || "")) note = " (uncaught error)";
       else if (code === 139 || code === -11) note = " (segmentation fault)";
-      else if (code === 134 || code === -6) note = " (aborted)";
-      else if (code === 136 || code === -8) note = " (floating-point exception)";
       h += `<div class="o-foot"><span class="exit ${code === 0 ? "good" : "bad"}">exit code ${code}${note}</span>` +
            `<span class="timing">${escapeHtml(r.backend || "")} · ${ms} ms</span></div>`;
     }
@@ -171,15 +194,7 @@
     const editBtn = btn("✎ Edit", "", "Edit this code");
     const resetBtn = btn("↺ Reset", "", "Restore the original code"); resetBtn.hidden = true;
     const words = block.dataset.flags || "";
-    const sanLabel = document.createElement("label");
-    const tsan = /\btsan\b/.test(words);
-    sanLabel.className = "san-toggle";
-    sanLabel.title = tsan ? "Compile with ThreadSanitizer (finds data races)" : "Compile with AddressSanitizer + UndefinedBehaviorSanitizer";
-    sanLabel.innerHTML = `<input type="checkbox"${mode === "error" || tsan ? " checked" : ""}> 🛡 ${tsan ? "TSan" : "Sanitizers"}`;
-    if (/\bfast\b/.test(words)) sanLabel.hidden = true;
-    actions.appendChild(sanLabel);
-    const sanBox = $("input", sanLabel);
-    const runBtn = btn("▶ Run", "run", "Compile and run (Ctrl+Enter)");
+    const runBtn = btn("▶ Run", "run", "Run (Ctrl+Enter)");
 
     const stdinDefault = $("textarea.stdin-default", block);
     const stdinWrap = document.createElement("details");
@@ -224,15 +239,15 @@
       if (busy) return;
       busy = true; runBtn.disabled = true;
       outEl.hidden = false; outEl.className = "output running";
-      outEl.textContent = "Compiling with GCC and running…";
+      outEl.textContent = "Running with Julia 1.11 (each run starts a fresh Julia, so allow a few seconds)…";
       const t0 = performance.now();
       try {
-        const r = await CRun.run(editor ? editor.value : original, { stdin: stdinEl.value, sanitize: sanBox.checked, words });
+        const r = await CRun.run([["main.jl", editor ? editor.value : original]], { stdin: stdinEl.value, words });
         renderResult(outEl, r, Math.round(performance.now() - t0));
       } catch (e) {
         outEl.className = "output err";
         outEl.innerHTML = "Could not reach the online compiler (" + escapeHtml(e.message || String(e)) +
-          "). Check your connection, or copy the code and run it locally: <code>g++ -std=c++23 -Wall -Wextra -fsanitize=address,undefined main.cpp -o main && ./main</code>";
+          "). Check your connection, or copy the code into a file and run it locally: <code>julia main.jl</code>";
       } finally { busy = false; runBtn.disabled = false; }
     }
     runBtn.addEventListener("click", execute);
@@ -243,7 +258,7 @@
   let HARNESS = null;
   async function harness() {
     if (HARNESS) return HARNESS;
-    const r = await fetch(ROOT + "assets/harness.hpp");
+    const r = await fetch(ROOT + "assets/harness.jl");
     HARNESS = await r.text();
     return HARNESS;
   }
@@ -293,35 +308,30 @@
       if (busy) return;
       busy = true; runBtn.disabled = true;
       results.hidden = false; results.className = "ex-results running";
-      results.textContent = "Compiling your code with the tests (GCC, sanitizers on)…";
+      results.textContent = "Running your code with the tests (Julia 1.11; allow a few seconds)…";
       try {
         const h = await harness();
-        const nl = (t) => t.split("\n").length;
-        const src = `${ed.value}\n${h}\n${tests}\n`;
-        const segs = [["your_code.cpp", 1, nl(ed.value)], ["harness.hpp", nl(ed.value) + 1, nl(h)],
-                      ["tests.cpp", nl(ed.value) + nl(h) + 1, 1e9]];
-        const r = await CRun.run(src, { sanitize: true, words: el.dataset.flags || "", segs });
+        const r = await CRun.run([["harness.jl", h], ["your_code.jl", ed.value], ["tests.jl", tests]], { words: el.dataset.flags || "" });
         let html = "";
         if (!r.compiled) {
-          html = `<div class="ex-sum bad">Your code does not compile yet.</div><pre class="tb">${escapeHtml(r.diag)}</pre>`;
+          html = `<div class="ex-sum bad">Julia could not run the code.</div><pre class="tb">${escapeHtml(r.diag)}</pre>`;
         } else {
           const p = parseChecks(r.out || "");
           const passed = p.res.filter((x) => x.ok).length;
           const sanit = RUNTIME_ERR.test(r.err || "");
           const all = p.end && p.end.pass === p.end.total && p.end.total > 0 && r.code === 0 && !sanit;
           if (all) html += `<div class="ex-sum good">🎉 All ${p.end.total} checks passed!</div>`;
-          else if (!p.end) html += `<div class="ex-sum bad">The program stopped before finishing the tests (${passed} passed so far) — exit code ${r.code}${r.timedOut ? ", time limit exceeded" : ""}.</div>`;
-          else html += `<div class="ex-sum bad">${p.end.pass} / ${p.end.total} checks passed${sanit ? " — and a sanitizer or run-time error was reported (see stderr)" : ""}</div>`;
+          else if (!p.end) html += `<div class="ex-sum bad">${RUNTIME_ERR.test(r.err || "") ? "Your code raised an error" : "The program stopped"} before the tests finished (${passed} passed so far)${r.timedOut ? ": time limit exceeded" : ""}. See stderr below.</div>`;
+          else html += `<div class="ex-sum bad">${p.end.pass} / ${p.end.total} checks passed${sanit ? " — and an error was reported (see stderr)" : ""}</div>`;
           html += '<ul class="ex-list">' + p.res.map((x) => `<li class="${x.ok ? "pass" : "fail"}"><span class="ex-mark">${x.ok ? "✓" : "✗"}</span><code>${escapeHtml(x.expr.slice(0, 160))}</code>${x.ok ? "" : `<div class="ex-msg">${escapeHtml(x.msg || "")}</div>`}</li>`).join("") + "</ul>";
-          if ((r.diag || "").trim()) html += `<div class="ex-out"><div class="col-title">⚠ Compiler warnings (fix these too)</div><pre>${escapeHtml(r.diag)}</pre></div>`;
           if (p.out) html += `<div class="ex-out"><div class="col-title">Your program's own output</div><pre>${escapeHtml(p.out)}</pre></div>`;
-          if ((r.err || "").trim()) html += `<div class="ex-out"><div class="col-title">stderr (sanitizer reports appear here)</div><pre class="tb">${escapeHtml(r.err)}</pre></div>`;
+          if ((r.err || "").trim()) html += `<div class="ex-out"><div class="col-title">stderr (errors and warnings appear here)</div><pre class="tb">${escapeHtml(r.err)}</pre></div>`;
           if (all) { Store.update((d) => { d.ex[eid] = Date.now(); }); markSolved(); refreshScores(); toast("🎉 Exercise solved!"); }
         }
         results.className = "ex-results"; results.innerHTML = html;
       } catch (e) {
         results.className = "ex-results err";
-        results.textContent = "Could not reach the online compiler (" + (e.message || e) + "). Copy your code and the tests (shown below) and compile them locally.";
+        results.textContent = "Could not reach the online Julia runner (" + (e.message || e) + "). Copy assets/harness.jl, your code and the tests (shown below) into one file and run it locally with julia.";
       } finally { busy = false; runBtn.disabled = false; }
     }
     runBtn.addEventListener("click", grade);
@@ -478,12 +488,12 @@
   safe("playground", () => {
     if (PAGE !== "playground") return;
     const ex = {
-      "Hello, world": "#include <print>\n\nint main() {\n    std::println(\"Hello, world!\");\n}",
-      "Vectors and algorithms": "#include <algorithm>\n#include <print>\n#include <vector>\n\nint main() {\n    std::vector<int> v{5, 3, 9, 1, 7};\n    std::ranges::sort(v);\n    std::print(\"sorted:\");\n    for (int x : v) std::print(\" {}\", x);\n    std::println(\"\");\n    auto big = std::ranges::count_if(v, [](int x) { return x > 4; });\n    std::println(\"{} elements are greater than 4, max {}\", big, std::ranges::max(v));\n}",
-      "Classes and RAII": "#include <print>\n#include <string>\n\nclass Tracer {\npublic:\n    explicit Tracer(std::string name) : name_(std::move(name)) { std::println(\"acquire {}\", name_); }\n    ~Tracer() { std::println(\"release {}\", name_); }\nprivate:\n    std::string name_;\n};\n\nint main() {\n    Tracer a{\"a\"};\n    {\n        Tracer b{\"b\"};\n    }   // b released here\n    std::println(\"end of main\");\n}   // a released here",
-      "Use after free (tick Sanitizers)": "#include <print>\n#include <vector>\n\nint main() {\n    std::vector<int> v{1, 2, 3};\n    int& first = v[0];\n    v.push_back(4);          // may reallocate: first now dangles\n    std::println(\"{}\", first);\n}",
-      "Templates and concepts": "#include <concepts>\n#include <print>\n\ntemplate <std::integral T>\nT gcd(T a, T b) {\n    while (b != 0) {\n        T t = a % b;\n        a = b;\n        b = t;\n    }\n    return a;\n}\n\nint main() {\n    std::println(\"gcd(84, 36) = {}\", gcd(84, 36));\n    std::println(\"gcd(2^40, 6^20) = {}\", gcd(1LL << 40, 3656158440062976LL));\n}",
-      "Reading input": "#include <iostream>\n#include <print>\n\nint main() {\n    int n = 0;\n    long long total = 0;\n    std::cin >> n;\n    for (int i = 0, x; i < n && std::cin >> x; ++i) total += x;\n    std::println(\"sum = {}\", total);\n}"
+      "Hello, world": "println(\"Hello, world!\")\nname = \"Julia\"\nprintln(\"Hello from $name \", VERSION)",
+      "Multiple dispatch": "abstract type Shape end\nstruct Circle <: Shape\n    r::Float64\nend\nstruct Rect <: Shape\n    w::Float64\n    h::Float64\nend\n\narea(c::Circle) = π * c.r^2\narea(r::Rect) = r.w * r.h\n\nshapes = Shape[Circle(1.0), Rect(2.0, 3.0), Circle(0.5)]\nfor s in shapes\n    println(rpad(string(typeof(s)), 8), round(area(s), digits=3))\nend\nprintln(\"total area: \", sum(area, shapes))",
+      "Linear algebra": "using LinearAlgebra\n\nA = [4.0 1 0; 1 3 1; 0 1 2]\nb = [1.0, 2, 3]\nx = A \\ b                     # solve A x = b\nprintln(\"x = \", round.(x, digits=4))\nprintln(\"residual = \", norm(A * x - b))\nλ = eigvals(Symmetric(A))\nprintln(\"eigenvalues: \", round.(λ, digits=4))",
+      "Broadcasting": "x = range(0, 2π, length=9)\ny = @. sin(x)^2 + cos(x)^2     # fused, element-wise\nprintln(all(y .≈ 1))\nA = [1 2 3; 4 5 6]\nprintln(A .* [10, 100])        # each row scaled\nprintln(A .+ [1 2 3])          # each column shifted",
+      "Performance: type stability": "function sum_unstable(n)\n    s = 0                      # Int, then Float64: type-unstable\n    for i in 1:n\n        s += 1 / i\n    end\n    s\nend\nfunction sum_stable(n)\n    s = 0.0\n    for i in 1:n\n        s += 1 / i\n    end\n    s\nend\nsum_unstable(10); sum_stable(10)   # compile first\nprintln(\"unstable: \", @elapsed sum_unstable(10^7), \" s\")\nprintln(\"stable:   \", @elapsed sum_stable(10^7), \" s\")",
+      "Reading input": "n = parse(Int, readline())\nxs = [parse(Float64, readline()) for _ in 1:n]\nprintln(\"read \", n, \" numbers, sum = \", sum(xs))",
     };
     const box = $("#pg-examples");
     Object.entries(ex).forEach(([name, code]) => {

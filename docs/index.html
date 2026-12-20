@@ -1,1 +1,162 @@
-<!doctype html><meta charset="utf-8"><title>Julia Mastery</title><p>Julia Mastery is being built. Check back soon.</p>
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home · Julia Mastery</title>
+<meta name="description" content="An interactive Julia course for science and engineering, from beginner to expert, with tutorials, diagrams and step-by-step memory visualizations, single- and multiple-answer quizzes and an auto-graded exercise for every concept, and an ambitious project after every module, all with line-by-line solutions. Readers run Julia in the browser. Similar to an online textbook or tutorial site.">
+<meta name="description" content="Julia for science and engineering, from first program to expert: multiple dispatch, types, performance, numerics and parallel computing">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232856b6'/><text x='50' y='72' font-size='44' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>jl</text></svg>">
+<script>try{var t=localStorage.getItem('cxx-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/pygments.css">
+
+</head>
+<body data-page="home" data-root="">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="index.html"><span class="logo">jl</span> <span>Julia Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="playground.html">Playground</a>
+    <a href="arena.html">Practice Arena</a>
+    <a href="progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="modules/01-how-julia-works.html" data-mod="01-how-julia-works"><span class="mnum">1</span><span class="mtitle">How Julia Works</span><span class="mprog" data-mod="01-how-julia-works"></span></a></li></ol><div class="side-foot"><a href="index.html#plan">Study plan</a> · <a href="cheatsheet.html">Cheat sheet</a></div></aside>
+  <main class="content" id="main">
+<section class="hero">
+  <h1>Julia Mastery</h1>
+  <p class="lede">Julia for science and engineering, from first program to expert: multiple dispatch, types, performance, numerics and parallel computing. 1 modules, 3 quizzes, 2 auto-graded exercises,
+  0 step-by-step memory diagrams, and an ambitious project with a line-by-line solution after every module.
+  Run every example in your browser.</p>
+  <div class="hero-cta">
+    <a class="btn big" id="continue-btn" href="modules/01-how-julia-works.html">Start the course →</a>
+    <a class="btn ghost big" href="playground.html">Open the playground</a>
+  </div>
+  <div class="hero-stats" id="hero-stats"></div>
+</section>
+<section class="features">
+  <div><b>▶ Run Julia</b><span>Real Julia 1.11 with the standard library: edit any example and run it.</span></div>
+  <div><b>🧠 See memory</b><span>Bindings, arrays, mutation, aliasing and memory layout, step by step.</span></div>
+  <div><b>✅ Quiz + exercise per concept</b><span>Single- and multiple-answer quizzes, auto-graded coding exercises.</span></div>
+  <div><b>🛠 Ambitious projects</b><span>A real program at the end of every module, explained line by line.</span></div>
+</section>
+<h2 class="section-title">The modules</h2>
+<div class="cards"><h3 class="part-title">Part I · Foundations</h3><a class="card" href="modules/01-how-julia-works.html" data-mod="01-how-julia-works"><div class="card-top"><span class="cnum">01</span><span class="pill focus">★★★ Core</span></div><h3>How Julia Works</h3><p>What Julia is, who uses it and why it was created (the two-language problem); a short history from 2009 to Julia 1.11; your first programs with println, variables and string interpolation; the REPL and its modes; how Julia runs code (parsing, lowering, type inference, specialisation, LLVM and native code) and why the first call of a function is slow; looking at each stage with @code_lowered, @code_typed and @code_llvm; reading error messages; scripts, command-line arguments and standard input. Project: a reverse-Polish-notation calculator that reads commands from standard input.</p><div class="card-foot"><span>3 quizzes · 2 exercises · 8 h</span><span class="ring" data-mod="01-how-julia-works"></span></div></a></div>
+<section id="plan" class="plan"><h2>Study plan and how the course is weighted</h2>
+<p>The course runs to about <strong>250 hours</strong> and is deliberately <strong>unequal</strong>. Julia is easy to start and hard to master: what separates code that is merely correct from code that is fast, generic and composable is a handful of ideas used everywhere: <strong>the type system, multiple dispatch, type stability and allocation-free inner loops, and working with arrays without copying them</strong>. Parts II and III carry the most weight; Part IV puts them to work on real numerical methods, and the capstones combine everything.</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Modules</th>
+<th>Level</th>
+<th>Hours</th>
+<th>Share</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>I · Foundations</td>
+<td>01–06</td>
+<td>Beginner</td>
+<td>50 h</td>
+<td>20%</td>
+</tr>
+<tr>
+<td>II · The Julia Way ★</td>
+<td>07–13</td>
+<td>Intermediate</td>
+<td>63 h</td>
+<td>25%</td>
+</tr>
+<tr>
+<td>III · Performance ★</td>
+<td>14–18</td>
+<td>Advanced</td>
+<td>46 h</td>
+<td>18%</td>
+</tr>
+<tr>
+<td>IV · Scientific Computing ★</td>
+<td>19–24</td>
+<td>Advanced</td>
+<td>51 h</td>
+<td>20%</td>
+</tr>
+<tr>
+<td>V · Data and Interoperability</td>
+<td>25–26</td>
+<td>Advanced</td>
+<td>14 h</td>
+<td>6%</td>
+</tr>
+<tr>
+<td>VI · Capstones and Practice</td>
+<td>27–29</td>
+<td>Expert</td>
+<td>28 h</td>
+<td>11%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Choose a pace</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pace</th>
+<th>Daily time</th>
+<th>Finishes in</th>
+<th>Suggested rhythm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Steady</td>
+<td>1 h/day</td>
+<td>about 8 months</td>
+<td>one section a day, the module project at the weekend</td>
+</tr>
+<tr>
+<td>Focused</td>
+<td>2 h/day</td>
+<td>about 4 months</td>
+<td>one module per 4 days</td>
+</tr>
+<tr>
+<td>Intensive</td>
+<td>5 h/day</td>
+<td>about 7 weeks</td>
+<td>one module per 2 days, project included</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The method that works</strong></p>
+<ol>
+<li><strong>Predict, then run.</strong> Before pressing ▶ Run, write down what you expect the program to print. Wrong predictions are where learning happens.</li>
+<li><strong>Break things on purpose.</strong> Call a function with the wrong type, index past the end of an array, make a variable change type inside a loop, and read the error or the timing. Julia's error messages tell you exactly which method was missing and which ones exist.</li>
+<li><strong>Step through every 🧠 memory diagram</strong> until bindings, mutation, aliasing and array layout are second nature.</li>
+<li><strong>Solve every auto-graded exercise:</strong> press ▶ Run tests until all pass, then read the line-by-line walkthrough even if you passed.</li>
+<li><strong>Quizzes are not optional.</strong> Retry until you are correct <em>and</em> can explain why each wrong option is wrong.</li>
+<li><strong>Build each module project yourself first.</strong> Open the solution only to compare, then type it in and run it.</li>
+<li><strong>Install Julia too</strong> with <a href="https://github.com/JuliaLang/juliaup">juliaup</a> and work in the REPL and in VS Code alongside the course. The online runner starts a fresh Julia for every run, so it can't show how pleasant an interactive session is, and it has a 20-second limit; your own machine has neither restriction, plus the whole package ecosystem.</li>
+<li><strong>Spaced repetition:</strong> once a week, do 20 questions in the <a href="arena.html">Practice Arena</a>, drawn from your review deck.</li>
+</ol>
+<p><strong>Prerequisites:</strong> none for Part I, though some programming experience helps. Parts III–VI assume Parts I–II. Part IV assumes first-year university calculus and linear algebra.</p>
+<p><strong>About the code in this course.</strong> Every example is <strong>plain Julia 1.11 using only the standard library</strong>, so it runs in the browser exactly as on your machine. Where the real-world answer is a package (DifferentialEquations.jl, Plots.jl, DataFrames.jl, …), the module builds the idea from scratch first and then shows the package as display-only code. Each run is a fresh process: the first call of every function includes its compilation time (Module 1 explains why), so timings in examples always call a function once before measuring it.</p></section>
+</main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="assets/search-index.js" defer></script>
+<script src="assets/memviz.js" defer></script>
+<script src="assets/widgets.js" defer></script>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

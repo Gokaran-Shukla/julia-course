@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
-"""Static-site builder for the C++ Mastery course.
+"""Static-site builder for the Julia Mastery course.
 
 Reads content/NN-slug.md and produces a self-contained website in docs/ (GitHub Pages).
 
 Custom syntax on top of Markdown
 --------------------------------
 Code fences
-    ```cpp             runnable + editable; must compile warning-free and exit 0 under ASan/UBSan (tools/check.py)
-    ```cpp error       runnable; expected to fail (compile error, sanitizer report, uncaught exception, crash)
-    ```cpp warn        runnable; compiles WITH warnings on purpose (the warning is the lesson)
-    ```cpp exit        runnable; exits with a non-zero status on purpose
-    ```cpp norun       display only (fragments, programs needing libraries or several files)
-    extra words: fast (-O2, no sanitizers: for timings), tsan (ThreadSanitizer), e.g. ```cpp error tsan
+    ```julia           runnable + editable; must exit 0 with no ERROR or warning on stderr (docs/_check.html)
+    ```julia error     runnable; expected to fail (parse error, uncaught exception)
+    ```julia warn      runnable; prints a warning on purpose (the warning is the lesson)
+    ```julia exit      runnable; exits with a non-zero status on purpose
+    ```julia norun     display only (fragments, programs needing packages or several files)
+    extra words: threads (run with 4 threads), bounds (--check-bounds=yes), e.g. ```julia threads
     ```stdin           (directly after a runnable block) default standard input for that block
 
 Blocks
     :::quiz single|multi       - [ ] wrong / - [x] right / > explanation
     :::answer [summary]        collapsible full solution
     :::note|warn|deep|tip [title]
-    :::exercise Title          prompt, ```cpp starter, ```cpp solution, ```cpp tests, then
+    :::exercise Title          prompt, ```julia starter, ```julia solution, ```julia tests, then
                                solution walkthrough (markdown, shown with the solution)
     :::mem Title               step-by-step memory diagram (see parse_mem)
     :::flow [caption]          pipeline diagram: one chain per line, "a -> [tool] -> b"
@@ -47,12 +47,12 @@ CONTENT = ROOT / "content"
 ASSETS = ROOT / "assets"
 OUT = ROOT / "docs"
 
-SITE_TITLE = "C++ Mastery"
-SITE_TAGLINE = "Modern C++ from first principles to expert practice: value semantics, RAII, templates, the standard library, concurrency and performance"
+SITE_TITLE = "Julia Mastery"
+SITE_TAGLINE = "Julia for science and engineering, from first program to expert: multiple dispatch, types, performance, numerics and parallel computing"
 MD_EXT = ["tables", "sane_lists", "attr_list", "md_in_html"]
 KINDS = ("error", "warn", "exit", "norun")
-FLAG_WORDS = ("fast", "tsan")          # flag values live in assets/app.js and tools/check.py
-FLAG_LABELS = {"fast": " · optimised -O2", "tsan": " · ThreadSanitizer"}
+FLAG_WORDS = ("threads", "bounds")      # flag values live in assets/app.js
+FLAG_LABELS = {"threads": " · 4 threads", "bounds": " · --check-bounds=yes"}
 esc = html.escape
 
 
@@ -380,6 +380,7 @@ class Renderer:
         self.quizzes: list[dict] = []
         self.exercises: list[str] = []
         self.current_concept = ""
+        self.checks: list[dict] = []
 
     def ph(self, html_str: str) -> str:
         key = f"PHX{len(self.placeholders):05d}X"
@@ -420,7 +421,7 @@ class Renderer:
                 k = i
                 while k < len(lines) and not lines[k].strip():
                     k += 1
-                if lang == "cpp" and k < len(lines) and lines[k].strip() == "```stdin":
+                if lang == "julia" and k < len(lines) and lines[k].strip() == "```stdin":
                     j = k + 1
                     sl = []
                     while not lines[j].startswith("```"):
@@ -463,7 +464,7 @@ class Renderer:
         kind = next((w for w in words if w in KINDS), "")
         flags = [w for w in words if w in FLAG_WORDS]
         lex = {"c": "c", "text": "text", "bash": "bash", "make": "make", "asm": "gas", "stdin": "text", "toml": "toml",
-               "cmake": "cmake", "python": "python", "cpp": "cpp", "json": "json", "yaml": "yaml"}.get(lang, lang)
+               "cmake": "cmake", "python": "python", "cpp": "cpp", "julia": "julia", "jlcon": "jlcon", "json": "json", "yaml": "yaml"}.get(lang, lang)
         try:
             lexer = get_lexer_by_name(lex)
         except Exception:
@@ -471,10 +472,13 @@ class Renderer:
         hl = highlight(code, lexer, HtmlFormatter(nowrap=True))
         lines = hl.rstrip("\n").split("\n")
         body = "".join(f'<span class="ln">{l}\n</span>' for l in lines)
-        runnable = lang == "cpp" and kind in ("", "error", "warn", "exit")
+        runnable = lang == "julia" and kind in ("", "error", "warn", "exit")
+        if runnable:
+            self.checks.append({"t": "code", "n": self.code_count, "kind": kind, "flags": " ".join(flags),
+                                "code": code, "stdin": stdin or ""})
         cls = "code" + (" runnable" if runnable else "")
         label = {"c": "C", "text": "Output", "bash": "Shell", "make": "Makefile", "asm": "Assembly",
-                 "stdin": "Input", "cpp": "C++", "toml": "TOML", "cmake": "CMake", "python": "Python", "json": "JSON", "yaml": "YAML"}.get(lang, lang)
+                 "stdin": "Input", "cpp": "C++", "julia": "Julia", "jlcon": "Julia REPL", "toml": "TOML", "cmake": "CMake", "python": "Python", "json": "JSON", "yaml": "YAML"}.get(lang, lang)
         label += {"norun": " · display only", "error": " · fails on purpose",
                   "warn": " · triggers a warning on purpose", "exit": " · exits with an error status on purpose"}.get(kind, "")
         label += "".join(FLAG_LABELS[f] for f in flags)
@@ -532,7 +536,7 @@ class Renderer:
         ex_flags: list[str] = []
         i = 0
         while i < len(lines):
-            m = re.match(r"^```cpp\s+(starter|solution|tests)((?:\s+\w+)*)\s*$", lines[i])
+            m = re.match(r"^```julia\s+(starter|solution|tests)((?:\s+\w+)*)\s*$", lines[i])
             if m:
                 ex_flags += [w for w in m.group(2).split() if w in FLAG_WORDS and w not in ex_flags]
                 j = i + 1
@@ -546,10 +550,12 @@ class Renderer:
             i += 1
         for need in ("starter", "solution", "tests"):
             if need not in parts:
-                raise SyntaxError(f"{eid}: exercise missing ```cpp {need} block")
-        checks = [l.strip() for l in parts["tests"] if re.match(r"^\s*check(_eq|_close)?\s*\(", l)]
+                raise SyntaxError(f"{eid}: exercise missing ```julia {need} block")
+        self.checks.append({"t": "ex", "eid": eid, "flags": " ".join(ex_flags), "starter": "\n".join(parts["starter"]),
+                            "solution": "\n".join(parts["solution"]), "tests": "\n".join(parts["tests"])})
+        checks = [l.strip() for l in parts["tests"] if re.match(r"^\s*@check(_eq|_close|_throws)?\s", l)]
         test_list = "".join(f"<li><code>{esc(t[:160])}</code></li>" for t in checks)
-        sol = self.code_block("\n".join(parts["solution"]), "cpp", "norun")
+        sol = self.code_block("\n".join(parts["solution"]), "julia", "norun")
         walk_html = self.sub_render(walk) if any(l.strip() for l in walk) else ""
         return (f'<div class="exercise" data-eid="{eid}" data-flags="{" ".join(ex_flags)}">'
                 f'<div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span>'
@@ -560,11 +566,11 @@ class Renderer:
                 f'<div class="ex-editor-wrap"></div>'
                 f'<div class="ex-actions"><button class="btn ex-run">▶ Run tests</button>'
                 f'<button class="btn ghost ex-reset">↺ Reset</button>'
-                f'<span class="hint">Ctrl+Enter runs the tests · compiled with GCC 14 (C++23, AddressSanitizer + UBSan) on Compiler Explorer · your code is saved in this browser</span></div>'
+                f'<span class="hint">Ctrl+Enter runs the tests · Julia 1.11 on Compiler Explorer · your code is saved in this browser</span></div>'
                 f'<div class="ex-results" hidden></div>'
                 f'<details class="answer"><summary>The {len(checks)} checks your code must pass</summary>'
                 f'<div class="answer-body"><ul>{test_list}</ul>'
-                f'{self.code_block(chr(10).join(parts["tests"]), "cpp", "norun")}</div></details>'
+                f'{self.code_block(chr(10).join(parts["tests"]), "julia", "norun")}</div></details>'
                 f'<details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary>'
                 f'<div class="answer-body">{sol}{walk_html}</div></details></div>')
 
@@ -620,9 +626,9 @@ def page(title: str, body: str, nav: str, depth: str = "", extra_head: str = "",
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)} · {SITE_TITLE}</title>
-<meta name="description" content="An interactive modern C++ course from beginner to expert, with tutorials, diagrams and step-by-step memory visualizations, single- and multiple-answer quizzes and an auto-graded exercise for every concept, and an ambitious project after every module, all with line-by-line solutions. Readers compile and run C++23 in the browser. Similar to an online textbook or tutorial site.">
+<meta name="description" content="An interactive Julia course for science and engineering, from beginner to expert, with tutorials, diagrams and step-by-step memory visualizations, single- and multiple-answer quizzes and an auto-graded exercise for every concept, and an ambitious project after every module, all with line-by-line solutions. Readers run Julia in the browser. Similar to an online textbook or tutorial site.">
 <meta name="description" content="{SITE_TAGLINE}">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232856b6'/><text x='50' y='72' font-size='40' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>C++</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232856b6'/><text x='50' y='72' font-size='44' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>jl</text></svg>">
 <script>try{{var t=localStorage.getItem('cxx-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}}catch(e){{}}</script>
 <link rel="stylesheet" href="{depth}assets/style.css">
 <link rel="stylesheet" href="{depth}assets/pygments.css">
@@ -632,7 +638,7 @@ def page(title: str, body: str, nav: str, depth: str = "", extra_head: str = "",
 <div class="progress-bar" id="readbar"></div>
 <header class="topbar">
   <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
-  <a class="brand" href="{depth}index.html"><span class="logo">C++</span> <span>{SITE_TITLE}</span></a>
+  <a class="brand" href="{depth}index.html"><span class="logo">jl</span> <span>{SITE_TITLE}</span></a>
   <div class="search-wrap">
     <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
     <div id="search-results" class="search-results" hidden></div>
@@ -705,7 +711,7 @@ def build() -> None:
                         "summary": meta.get("summary", ""), "focus": meta.get("focus", ""),
                         "part": meta.get("part", ""), "time": meta.get("time", ""), "body": body})
 
-    search_docs, quizbank, manifest = [], [], []
+    search_docs, quizbank, manifest, checkdata = [], [], [], {}
     total_quiz = total_mem = 0
     for idx, m in enumerate(modules):
         r = Renderer(m["id"])
@@ -725,6 +731,7 @@ def build() -> None:
             sid, stitle = (hm.group(1), text_of(hm.group(2))) if hm else ("", m["title"])
             search_docs.append({"m": m["id"], "mt": f'{m["num"]:02d}. {m["title"]}', "s": sid, "t": stitle,
                                 "x": text_of(sec)[:2500]})
+        checkdata[m["id"]] = r.checks
         for q in r.quizzes:
             q["module"], q["moduleTitle"] = m["id"], m["title"]
         quizbank.extend(r.quizzes)
@@ -764,6 +771,8 @@ def build() -> None:
     (OUT / "assets" / "search-index.js").write_text(
         "window.CM_SEARCH=" + json.dumps(search_docs, ensure_ascii=False) + ";\n"
         "window.CM_MANIFEST=" + json.dumps(manifest, ensure_ascii=False) + ";\n")
+    (OUT / "assets" / "check-data.json").write_text(json.dumps(checkdata, ensure_ascii=False))
+    (OUT / "_check.html").write_text(CHECK_PAGE)
     (OUT / "assets" / "quizbank.js").write_text("window.CM_QUIZBANK=" + json.dumps(quizbank, ensure_ascii=False) + ";\n")
 
     nav = sidebar(modules, "", "")
@@ -778,10 +787,10 @@ def build() -> None:
     n_ex = sum(len(m["exercises"]) for m in manifest)
     index_body = f"""
 <section class="hero">
-  <h1>C++ Mastery</h1>
+  <h1>Julia Mastery</h1>
   <p class="lede">{SITE_TAGLINE}. {len(modules)} modules, {total_quiz} quizzes, {n_ex} auto-graded exercises,
   {total_mem} step-by-step memory diagrams, and an ambitious project with a line-by-line solution after every module.
-  Compile and run every example in your browser.</p>
+  Run every example in your browser.</p>
   <div class="hero-cta">
     <a class="btn big" id="continue-btn" href="modules/{modules[0]['id']}.html">Start the course →</a>
     <a class="btn ghost big" href="playground.html">Open the playground</a>
@@ -789,8 +798,8 @@ def build() -> None:
   <div class="hero-stats" id="hero-stats"></div>
 </section>
 <section class="features">
-  <div><b>▶ Compile & run</b><span>Real GCC 14 in C++23 mode, with AddressSanitizer and UBSan one click away: edit any example and run it.</span></div>
-  <div><b>🧠 See memory</b><span>Stack, heap, objects, ownership, moves and pointers, step by step.</span></div>
+  <div><b>▶ Run Julia</b><span>Real Julia 1.11 with the standard library: edit any example and run it.</span></div>
+  <div><b>🧠 See memory</b><span>Bindings, arrays, mutation, aliasing and memory layout, step by step.</span></div>
   <div><b>✅ Quiz + exercise per concept</b><span>Single- and multiple-answer quizzes, auto-graded coding exercises.</span></div>
   <div><b>🛠 Ambitious projects</b><span>A real program at the end of every module, explained line by line.</span></div>
 </section>
@@ -802,28 +811,23 @@ def build() -> None:
 
     pg = """
 <h1>Playground</h1>
-<p class="lede">Write any C++ program here and press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to compile and run it with GCC 14
-(<code>-std=c++23 -Wall -Wextra -Wpedantic</code>). Tick <b>Sanitizers</b> to add AddressSanitizer and UndefinedBehaviorSanitizer,
-which catch memory errors and undefined behaviour with a precise report. Your code is saved in this browser.</p>
-<div class="code runnable playground" data-lang="cpp" data-mode="" data-flags="" id="pg">
-<div class="code-head"><span class="code-label">C++ · playground</span><span class="code-actions"></span></div>
+<p class="lede">Write any Julia program here and press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to run it with Julia 1.11.
+The standard library (<code>LinearAlgebra</code>, <code>Statistics</code>, <code>Random</code>, <code>Printf</code>, <code>Dates</code>,
+<code>SparseArrays</code>, <code>Test</code>, …) is available; registered packages are not. Each run starts a fresh Julia process,
+so the first call of every function includes its compilation time. Your code is saved in this browser.</p>
+<div class="code runnable playground" data-lang="julia" data-mode="" data-flags="" id="pg">
+<div class="code-head"><span class="code-label">Julia · playground</span><span class="code-actions"></span></div>
 <pre><code></code></pre>
-<textarea class="raw" hidden>#include &lt;numeric&gt;
-#include &lt;print&gt;
-#include &lt;vector&gt;
+<textarea class="raw" hidden>using Statistics
 
-int main() {
-    std::vector&lt;double&gt; x{4, 8, 15, 16, 23, 42};
-    double sum = std::accumulate(x.begin(), x.end(), 0.0);
-    std::println("{} numbers, sum = {}, mean = {:.3f}", x.size(), sum, sum / x.size());
-}</textarea>
+x = [4, 8, 15, 16, 23, 42]
+println(length(x), " numbers, sum = ", sum(x), ", mean = ", round(mean(x), digits=3))</textarea>
 </div>
 <h3>Examples to load</h3><div class="examples" id="pg-examples"></div>
 <h3>Interactive tools</h3>
 <div class="widget" data-widget="intbits" data-args=""></div>
 <div class="widget" data-widget="floatbits" data-args=""></div>
-<div class="widget" data-widget="ptrarith" data-args=""></div>
-<div class="widget" data-widget="structpad" data-args=""></div>
+<div class="widget" data-widget="colmajor" data-args=""></div>
 <div class="widget" data-widget="sortviz" data-args="alg=quick n=48"></div>
 <div class="widget" data-widget="cachesim" data-args=""></div>
 """
@@ -855,6 +859,62 @@ Wrong answers go into your <b>review deck</b>.</p>
                                                   nav, "", page_id="cheatsheet"))
     print(f"built {len(modules)} modules, {total_quiz} quizzes, {n_ex} exercises, {total_mem} memory diagrams, "
           f"{sum(1 for q in quizbank if q['type'] == 'multi')} multi-answer → {OUT}")
+
+
+# In-browser self-test: runs every example and exercise of the selected modules on Compiler Explorer
+# and reports anything that does not behave as its fence says.  Open _check.html?m=03 (prefix match).
+CHECK_PAGE = r"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>check</title>
+<style>body{font:13px monospace;margin:12px} .bad{color:#b00} .ok{color:#070}</style></head>
+<body data-root="" data-page="check"><div id="toast" hidden></div><pre id="sum">loading…</pre><pre id="log"></pre>
+<script src="assets/app.js"></script>
+<script>
+(async () => {
+  const q = new URLSearchParams(location.search);
+  const pref = (q.get("m") || "").split(",").filter(Boolean), show = q.get("show"), only = q.get("n");
+  const data = await (await fetch("assets/check-data.json?" + Date.now())).json();
+  const H = await (await fetch("assets/harness.jl?" + Date.now())).text();
+  const log = document.getElementById("log"), sum = document.getElementById("sum");
+  let nb = 0, ne = 0, bad = 0, t0 = performance.now();
+  const say = (s, cls) => { const d = document.createElement("div"); if (cls) d.className = cls; d.textContent = s; log.appendChild(d); };
+  const verdict = (k, r) => {
+    const e = r.err || "", hasErr = /ERROR/.test(e), hasWarn = /Warning|WARNING/.test(e);
+    if (r.timedOut) return "timed out";
+    if (k === "") return r.code === 0 && !hasErr && !hasWarn ? "" : `expected clean run: code ${r.code}`;
+    if (k === "error") return r.code !== 0 && hasErr ? "" : `expected an ERROR: code ${r.code}`;
+    if (k === "warn") return r.code === 0 && hasWarn ? "" : `expected a warning: code ${r.code}`;
+    if (k === "exit") return r.code !== 0 && !hasErr ? "" : `expected non-zero exit without ERROR: code ${r.code}`;
+    return "";
+  };
+  const passes = (r) => { const m = (r.out || "").match(/@@CM:END@@(\d+)\/(\d+)/); return r.code === 0 && m && m[1] === m[2] && +m[2] > 0 ? m[2] : null; };
+  for (const [mid, items] of Object.entries(data)) {
+    if (pref.length && !pref.some((p) => mid.startsWith(p))) continue;
+    for (const it of items) {
+      if (only && it.t === "code" && String(it.n) !== only) continue;
+      try {
+        if (it.t === "code") {
+          nb++;
+          const r = await CMRun.run([["main.jl", it.code]], { stdin: it.stdin, words: it.flags });
+          const v = verdict(it.kind, r);
+          if (v) { bad++; say(`FAIL ${mid} block ${it.n} [${it.kind}]: ${v}\n${r.out}\n--stderr--\n${r.err}`, "bad"); }
+          else if (show) say(`ok ${mid} block ${it.n} [${it.kind}] ${Math.round(r.ms)}ms\n${r.out}${r.err ? "\n--stderr--\n" + r.err : ""}`, "ok");
+        } else {
+          ne++;
+          const go = (code) => CMRun.run([["harness.jl", H], ["your_code.jl", code], ["tests.jl", it.tests]], { words: it.flags });
+          const rs = await go(it.solution);
+          const okS = passes(rs);
+          if (!okS) { bad++; say(`FAIL ${it.eid} solution does not pass: code ${rs.code}\n${rs.out}\n--stderr--\n${rs.err}`, "bad"); }
+          const rt = await go(it.starter);
+          if (passes(rt)) { bad++; say(`FAIL ${it.eid} starter passes all checks`, "bad"); }
+          if (okS && show) say(`ok ${it.eid}: ${okS} checks`, "ok");
+        }
+      } catch (e) { bad++; say(`FAIL ${mid} ${it.t} ${it.n || it.eid}: ${e}`, "bad"); }
+      sum.textContent = `running… ${nb} blocks, ${ne} exercises, ${bad} failures, ${Math.round((performance.now() - t0) / 1000)} s`;
+    }
+  }
+  sum.textContent = `${bad ? "FAILURES" : "ALL OK"}: ${nb} blocks, ${ne} exercises, ${bad} failures, ${Math.round((performance.now() - t0) / 1000)} s`;
+  document.title = "DONE " + (bad ? "FAIL" : "OK");
+})();
+</script></body></html>"""
 
 
 if __name__ == "__main__":

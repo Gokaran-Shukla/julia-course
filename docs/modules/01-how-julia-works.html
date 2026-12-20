@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Julia Works · Julia Mastery</title>
+<meta name="description" content="An interactive Julia course for science and engineering, from beginner to expert, with tutorials, diagrams and step-by-step memory visualizations, single- and multiple-answer quizzes and an auto-graded exercise for every concept, and an ambitious project after every module, all with line-by-line solutions. Readers run Julia in the browser. Similar to an online textbook or tutorial site.">
+<meta name="description" content="Julia for science and engineering, from first program to expert: multiple dispatch, types, performance, numerics and parallel computing">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232856b6'/><text x='50' y='72' font-size='44' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>jl</text></svg>">
+<script>try{var t=localStorage.getItem('cxx-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+
+</head>
+<body data-page="module" data-root="../">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">jl</span> <span>Julia Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="../playground.html">Playground</a>
+    <a href="../arena.html">Practice Arena</a>
+    <a href="../progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class="active"><a href="../modules/01-how-julia-works.html" data-mod="01-how-julia-works"><span class="mnum">1</span><span class="mtitle">How Julia Works</span><span class="mprog" data-mod="01-how-julia-works"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a></div></aside>
+  <main class="content" id="main">
+<article class="module" data-module="01-how-julia-works">
+  <div class="module-hero">
+    <div class="kicker">Module 01 <span class="pill focus">★★★ Core</span><span class="pill">⏱ 8 h</span><span class="pill">3 quizzes</span><span class="pill">2 exercises</span></div>
+    <h1>How Julia Works</h1>
+    <p class="lede">What Julia is, who uses it and why it was created (the two-language problem); a short history from 2009 to Julia 1.11; your first programs with println, variables and string interpolation; the REPL and its modes; how Julia runs code (parsing, lowering, type inference, specialisation, LLVM and native code) and why the first call of a function is slow; looking at each stage with @code_lowered, @code_typed and @code_llvm; reading error messages; scripts, command-line arguments and standard input. Project: a reverse-Polish-notation calculator that reads commands from standard input.</p>
+    <div class="mod-score" data-mod="01-how-julia-works"></div>
+  </div>
+  <details class="toc" open><summary>In this module</summary><ol><li><a href="#1-1-a-short-history">1.1 A short history</a></li><li><a href="#1-2-your-first-program">1.2 Your first program</a></li><li><a href="#1-3-the-repl">1.3 The REPL</a></li><li><a href="#1-4-how-julia-runs-your-code">1.4 How Julia runs your code</a></li><li><a href="#1-5-values-and-types">1.5 Values and types</a></li><li><a href="#1-6-reading-error-messages">1.6 Reading error messages</a></li><li><a href="#1-7-scripts-arguments-and-input">1.7 Scripts, arguments and input</a></li><li><a href="#exercises">Exercises</a></li><li><a href="#challenge-questions">Challenge questions</a></li><li><a href="#module-project-an-rpn-calculator">Module project: an RPN calculator</a></li></ol></details>
+  <p><strong>Julia</strong> is a programming language for technical computing that is as pleasant to write as Python or MATLAB and runs as fast as C or Fortran. You can type <code>x = rand(1000)</code> into an interactive prompt and look at the result, and you can also write the inner loop of a climate model, a molecular-dynamics code or a differential-equation solver in the same language, with no rewrite in a "fast" language.</p>
+<p>That combination is the reason Julia exists. Its creators (Jeff Bezanson, Stefan Karpinski, Viral Shah and Alan Edelman) called the problem it solves the <strong>two-language problem</strong>: scientists prototype in a convenient, slow language (Python, R, MATLAB) and then rewrite the performance-critical parts in a fast, inconvenient one (C, C++, Fortran), so every project is maintained twice and the people who understand the science often can't read the fast code. Julia's answer is a <strong>dynamic language with a just-in-time compiler designed around a type system</strong>: code looks dynamic, but each function is compiled to native machine code specialised for the exact types it is called with.</p>
+<p>Julia is used for climate modelling (CliMA, the Climate Modelling Alliance at Caltech and MIT), pharmacometrics (Pumas, used in drug approvals), astronomy (the Celeste project catalogued 188 million astronomical objects on a supercomputer), economics (the Federal Reserve Bank of New York's DSGE model), aerospace, power-systems optimisation, quantum many-body physics (ITensors.jl), materials science (DFTK.jl, a density-functional-theory code) and machine learning (Flux.jl, Lux.jl). The package <strong>DifferentialEquations.jl</strong> is widely regarded as the most complete differential-equation suite in any language.</p>
+<h2 id="1-1-a-short-history"><a class="anchor" href="#1-1-a-short-history">#</a>1.1 A short history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Year</th>
+<th>What it brought</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td>2009</td>
+<td>work starts at MIT</td>
+</tr>
+<tr>
+<td>0.1</td>
+<td>2012</td>
+<td>first public release; the blog post <em>Why We Created Julia</em></td>
+</tr>
+<tr>
+<td><strong>1.0</strong></td>
+<td>2018</td>
+<td><strong>stability guarantee</strong>: code written for 1.0 keeps working in every 1.x</td>
+</tr>
+<tr>
+<td>1.5</td>
+<td>2020</td>
+<td>multithreading becomes stable and mainstream</td>
+</tr>
+<tr>
+<td>1.6</td>
+<td>2021</td>
+<td>parallel precompilation, much faster package loading; long-term support (LTS)</td>
+</tr>
+<tr>
+<td>1.9</td>
+<td>2023</td>
+<td><strong>native code caching</strong> for packages: the "time to first plot" problem largely solved</td>
+</tr>
+<tr>
+<td><strong>1.10</strong></td>
+<td>2023</td>
+<td>current <strong>long-term-support</strong> release; new parser with much better syntax-error messages</td>
+</tr>
+<tr>
+<td><strong>1.11</strong></td>
+<td>2024</td>
+<td>the <code>Memory</code> type underlying arrays, <code>public</code> keyword, faster startup; <em>used in this course</em></td>
+</tr>
+<tr>
+<td>1.12</td>
+<td>2025</td>
+<td>experimental <code>--trim</code> for small standalone executables, redefinable structs</td>
+</tr>
+</tbody>
+</table>
+<p>Julia 1.x is <strong>stable</strong>: code written for 1.0 still runs on 1.11. The language evolves by adding things, not by breaking them, which is one reason the package ecosystem (more than 10 000 registered packages) composes so well.</p>
+<h2 id="1-2-your-first-program"><a class="anchor" href="#1-2-your-first-program">#</a>1.2 Your first program</h2>
+<p>Press <strong>▶ Run</strong>. The code is sent to a real Julia 1.11 on Compiler Explorer and the output appears below it.</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"Hello, world!"</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"1 + 2 = "</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span>
+</span><span class="ln"><span class="n">print</span><span class="p">(</span><span class="s">"print does not add a newline, "</span><span class="p">)</span>
+</span><span class="ln"><span class="n">print</span><span class="p">(</span><span class="s">"so these two calls share a line</span><span class="se">\n</span><span class="s">"</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>println(&quot;Hello, world!&quot;)
+println(&quot;1 + 2 = &quot;, 1 + 2)
+print(&quot;print does not add a newline, &quot;)
+print(&quot;so these two calls share a line\n&quot;)</textarea></div>
+<p><code>println</code> prints its arguments one after the other and then a newline; <code>print</code> doesn't add the newline. Arguments can be any values: numbers are converted to text automatically.</p>
+<h3 id="variables"><a class="anchor" href="#variables">#</a>Variables</h3>
+<p>A <strong>variable</strong> is a name for a value. Assignment uses <code>=</code>, and there are no declarations: the name is created by the first assignment.</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">radius</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">2.5</span>
+</span><span class="ln"><span class="n">area</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">π</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">radius</span><span class="o">^</span><span class="mi">2</span><span class="w">          </span><span class="c"># π is a built-in constant; type it as \pi&lt;Tab&gt; in the REPL</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"area = "</span><span class="p">,</span><span class="w"> </span><span class="n">area</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Ada"</span>
+</span><span class="ln"><span class="n">age</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">36</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"</span><span class="si">$name</span><span class="s"> is </span><span class="si">$age</span><span class="s"> years old"</span><span class="p">)</span><span class="w">             </span><span class="c"># string interpolation with $</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"next year she will be </span><span class="si">$</span><span class="p">(</span><span class="n">age</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="s">"</span><span class="p">)</span><span class="w">   </span><span class="c"># $( … ) interpolates any expression</span>
+</span></code></pre><textarea class="raw" hidden>radius = 2.5
+area = π * radius^2          # π is a built-in constant; type it as \pi&lt;Tab&gt; in the REPL
+println(&quot;area = &quot;, area)
+
+name = &quot;Ada&quot;
+age = 36
+println(&quot;$name is $age years old&quot;)             # string interpolation with $
+println(&quot;next year she will be $(age + 1)&quot;)   # $( … ) interpolates any expression</textarea></div>
+<ul>
+<li><code>^</code> is exponentiation, so <code>radius^2</code> is radius squared.</li>
+<li>Inside a string, <code>$name</code> inserts the value of <code>name</code>, and <code>$( … )</code> inserts the value of any expression. This <strong>interpolation</strong> is how most Julia programs build text.</li>
+<li>Julia source code is <strong>Unicode</strong>: <code>π</code>, <code>θ</code>, <code>ω₀</code>, <code>Δx</code> and <code>∑</code> are valid names, typed in the REPL and in editors as <code>\pi</code>, <code>\theta</code>, <code>\omega\_0</code>, <code>\Delta</code> followed by Tab. Physics formulas can look like physics.</li>
+<li>A <code>#</code> starts a comment that runs to the end of the line; <code>#= … =#</code> is a multi-line comment.</li>
+</ul>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">θ</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">π</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">6</span>
+</span><span class="ln"><span class="n">ω₀</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="nb">π</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">50</span><span class="w">          </span><span class="c"># a number directly before a name means multiplication: 2π == 2 * π</span>
+</span><span class="ln"><span class="n">Δt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1e-3</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"sin(θ) = "</span><span class="p">,</span><span class="w"> </span><span class="n">sin</span><span class="p">(</span><span class="n">θ</span><span class="p">))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"ω₀ Δt = "</span><span class="p">,</span><span class="w"> </span><span class="n">ω₀</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">Δt</span><span class="p">)</span>
+</span><span class="ln"><span class="cm">#= A multi-line comment</span>
+</span><span class="ln"><span class="cm">   can span several lines. =#</span>
+</span></code></pre><textarea class="raw" hidden>θ = π / 6
+ω₀ = 2π * 50          # a number directly before a name means multiplication: 2π == 2 * π
+Δt = 1e-3
+println(&quot;sin(θ) = &quot;, sin(θ))
+println(&quot;ω₀ Δt = &quot;, ω₀ * Δt)
+#= A multi-line comment
+   can span several lines. =#</textarea></div>
+<p>Writing <code>2π</code> or <code>3x</code> means multiplication (<strong>numeric-literal coefficients</strong>), which makes formulas read naturally: <code>2x^2 + 3x + 1</code>.</p>
+<div class="quiz" data-qid="01-how-julia-works-q1" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>What does <code>x = 3; println("x² is $x^2")</code> print?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="01-how-julia-works-q1"><span class="opt-text"><code>x² is 9</code></span></label><label class="opt" data-correct="1"><input type="radio" name="01-how-julia-works-q1"><span class="opt-text"><code>x² is 3^2</code></span></label><label class="opt" data-correct="0"><input type="radio" name="01-how-julia-works-q1"><span class="opt-text"><code>x² is $x^2</code></span></label><label class="opt" data-correct="0"><input type="radio" name="01-how-julia-works-q1"><span class="opt-text">an error, because <code>²</code> is not allowed in a string</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p><code>$x</code> interpolates only the name <code>x</code>; the <code>^2</code> that follows is ordinary text. To interpolate the result of an expression, wrap it in parentheses: <code>"x² is $(x^2)"</code> prints <code>x² is 9</code>. Any Unicode character, including <code>²</code>, can appear in a string.</p></div></div>
+<h2 id="1-3-the-repl"><a class="anchor" href="#1-3-the-repl">#</a>1.3 The REPL</h2>
+<p>Most Julia work starts in the <strong>REPL</strong> (read–eval–print loop), the prompt you get by running <code>julia</code> in a terminal. You type an expression, and Julia evaluates it and prints its value:</p>
+<div class="code" data-lang="jlcon" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia REPL</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="gp">julia&gt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span>
+</span><span class="ln"><span class="go">3</span>
+</span><span class="ln">
+</span><span class="ln"><span class="gp">julia&gt;</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">];</span><span class="w">          </span><span class="c"># a trailing semicolon suppresses the printed value</span>
+</span><span class="ln">
+</span><span class="ln"><span class="gp">julia&gt;</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+</span><span class="ln"><span class="go">2.0</span>
+</span><span class="ln">
+</span><span class="ln"><span class="gp">julia&gt;</span><span class="w"> </span><span class="n">ans</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">10</span><span class="w">                </span><span class="c"># ans is the last value</span>
+</span><span class="ln"><span class="go">20.0</span>
+</span></code></pre><textarea class="raw" hidden>julia&gt; 1 + 2
+3
+
+julia&gt; x = [1, 2, 3];          # a trailing semicolon suppresses the printed value
+
+julia&gt; sum(x) / length(x)
+2.0
+
+julia&gt; ans * 10                # ans is the last value
+20.0</textarea></div>
+<p>The REPL has <strong>modes</strong>, entered by typing one character at the start of an empty line, and left with Backspace:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Mode</th>
+<th>Prompt</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>?</code></td>
+<td>help</td>
+<td><code>help?&gt;</code></td>
+<td>documentation of any function, e.g. <code>?sum</code></td>
+</tr>
+<tr>
+<td><code>]</code></td>
+<td>package</td>
+<td><code>pkg&gt;</code></td>
+<td>install and manage packages, e.g. <code>add Plots</code></td>
+</tr>
+<tr>
+<td><code>;</code></td>
+<td>shell</td>
+<td><code>shell&gt;</code></td>
+<td>run a shell command, e.g. <code>ls</code></td>
+</tr>
+</tbody>
+</table>
+<div class="code" data-lang="jlcon" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia REPL</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="gp">help?&gt;</span> println
+</span><span class="ln"><span class="go">search: println printstyled print sprint isprint</span>
+</span><span class="ln">
+</span><span class="ln"><span class="go">  println([io::IO], xs...)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="go">  Print (using print) xs to io followed by a newline. If io is not supplied, prints to the default</span>
+</span><span class="ln"><span class="go">  output stream stdout.</span>
+</span></code></pre><textarea class="raw" hidden>help?&gt; println
+search: println printstyled print sprint isprint
+
+  println([io::IO], xs...)
+
+  Print (using print) xs to io followed by a newline. If io is not supplied, prints to the default
+  output stream stdout.</textarea></div>
+<p>Other habits worth forming from day one:</p>
+<ul>
+<li><strong>Tab completion</strong> works for names, file paths, and LaTeX-like symbols (<code>\alpha&lt;Tab&gt;</code> → <code>α</code>).</li>
+<li><code>@doc sum</code> or <code>?sum</code> shows documentation; <code>methods(sum)</code> lists every method of a function; <code>apropos("eigen")</code> searches documentation text.</li>
+<li>The package <strong>Revise.jl</strong> reloads your code automatically when you edit a file, so a REPL session can last all day. Almost every Julia developer loads it at startup.</li>
+</ul>
+<p>In this course each run starts a fresh Julia process, so there is no REPL; the examples are <strong>scripts</strong>, exactly as if you saved them in a file <code>main.jl</code> and ran <code>julia main.jl</code>.</p>
+<h2 id="1-4-how-julia-runs-your-code"><a class="anchor" href="#1-4-how-julia-runs-your-code">#</a>1.4 How Julia runs your code</h2>
+<p>When you call a function, Julia doesn't interpret it line by line. It <strong>compiles</strong> it to machine code first, the first time it is called with a particular combination of argument types:</p>
+<figure class="diagram dg-flow"><div class="svgbox"><svg class="dg" viewBox="0 0 1008 114" width="1008" role="img"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahead"/></marker></defs><rect class="ffile" x="10" y="10" width="116" height="38" rx="6"/><text class="ffile-t" x="68" y="34" text-anchor="middle">source text</text><line class="farrow" x1="129" y1="29" x2="153" y2="29" marker-end="url(#ah)"/><rect class="fproc" x="158.2" y="10" width="75" height="38" rx="20"/><text class="fproc-t" x="196" y="34" text-anchor="middle">parser</text><line class="farrow" x1="236" y1="29" x2="260" y2="29" marker-end="url(#ah)"/><rect class="ffile" x="265.4" y="10" width="206" height="38" rx="6"/><text class="ffile-t" x="369" y="34" text-anchor="middle">expression tree (Expr)</text><line class="farrow" x1="475" y1="29" x2="499" y2="29" marker-end="url(#ah)"/><rect class="fproc" x="503.79999999999995" y="10" width="92" height="38" rx="20"/><text class="fproc-t" x="550" y="34" text-anchor="middle">lowering</text><line class="farrow" x1="598" y1="29" x2="622" y2="29" marker-end="url(#ah)"/><rect class="ffile" x="627.4" y="10" width="124" height="38" rx="6"/><text class="ffile-t" x="690" y="34" text-anchor="middle">lowered code</text><rect class="ffile" x="10" y="66" width="124" height="38" rx="6"/><text class="ffile-t" x="72" y="90" text-anchor="middle">lowered code</text><line class="farrow" x1="137" y1="85" x2="161" y2="85" marker-end="url(#ah)"/><rect class="fproc" x="166.39999999999998" y="66" width="354" height="38" rx="20"/><text class="fproc-t" x="343" y="90" text-anchor="middle">type inference, for these argument types</text><line class="farrow" x1="523" y1="85" x2="547" y2="85" marker-end="url(#ah)"/><rect class="ffile" x="552.4" y="66" width="108" height="38" rx="6"/><text class="ffile-t" x="606" y="90" text-anchor="middle">typed code</text><line class="farrow" x1="663" y1="85" x2="687" y2="85" marker-end="url(#ah)"/><rect class="fproc" x="692.4" y="66" width="70" height="38" rx="20"/><text class="fproc-t" x="727" y="90" text-anchor="middle">LLVM</text><line class="farrow" x1="765" y1="85" x2="789" y2="85" marker-end="url(#ah)"/><rect class="ffile" x="794.4" y="66" width="182" height="38" rx="6"/><text class="ffile-t" x="885" y="90" text-anchor="middle">native machine code</text></svg></div><figcaption>How a Julia function becomes machine code (on its first call with given argument types)</figcaption></figure>
+<ol>
+<li>The <strong>parser</strong> turns the text into an <strong>expression tree</strong> (Julia's own data structure <code>Expr</code>; Module 17 shows how macros manipulate it).</li>
+<li><strong>Lowering</strong> rewrites it into a simpler form: loops become <code>goto</code>s, <code>x += 1</code> becomes <code>x = x + 1</code>.</li>
+<li><strong>Type inference</strong> works out the type of every variable and every intermediate value, <em>given the types of the arguments</em>. This is the step that makes Julia fast.</li>
+<li>The typed code is handed to <strong>LLVM</strong> (the compiler infrastructure also behind Clang and Rust), which optimises it and produces <strong>native machine code</strong> for your processor.</li>
+<li>The result is cached. The next call with the same argument types jumps straight to the machine code.</li>
+</ol>
+<p>The key idea is <strong>specialisation</strong>: one function you write becomes many compiled versions, one per combination of argument types it is called with. <code>f(x) = 2x + 1</code> called with an <code>Int</code> produces integer machine instructions; called with a <code>Float64</code> it produces floating-point ones; each is as fast as the equivalent C.</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">f</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w">                </span><span class="c"># a one-line function definition</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">f</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span><span class="w">                </span><span class="c"># compiled for Int, then run</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">f</span><span class="p">(</span><span class="mf">3.0</span><span class="p">))</span><span class="w">              </span><span class="c"># compiled again, for Float64</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">f</span><span class="p">(</span><span class="mi">1</span><span class="o">//</span><span class="mi">3</span><span class="p">))</span><span class="w">             </span><span class="c"># and again, for a Rational{Int}</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">f</span><span class="p">(</span><span class="mi">2</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">3</span><span class="nb">im</span><span class="p">))</span><span class="w">          </span><span class="c"># and for a Complex{Int}</span>
+</span></code></pre><textarea class="raw" hidden>f(x) = 2x + 1                # a one-line function definition
+
+println(f(3))                # compiled for Int, then run
+println(f(3.0))              # compiled again, for Float64
+println(f(1//3))             # and again, for a Rational{Int}
+println(f(2 + 3im))          # and for a Complex{Int}</textarea></div>
+<h3 id="seeing-the-stages"><a class="anchor" href="#seeing-the-stages">#</a>Seeing the stages</h3>
+<p>Julia lets you look at every stage with macros (names starting with <code>@</code>, Module 17). For the tiny function <code>f</code>:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">InteractiveUtils</span><span class="w">       </span><span class="c"># @code_… macros; loaded automatically in the REPL</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">f</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
+</span><span class="ln"><span class="n">display</span><span class="p">(</span><span class="nd">@code_lowered</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"---- typed, for an Int argument ----"</span><span class="p">)</span>
+</span><span class="ln"><span class="n">display</span><span class="p">(</span><span class="nd">@code_typed</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"---- typed, for a Float64 argument ----"</span><span class="p">)</span>
+</span><span class="ln"><span class="n">display</span><span class="p">(</span><span class="nd">@code_typed</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="mf">3.0</span><span class="p">))</span>
+</span></code></pre><textarea class="raw" hidden>using InteractiveUtils       # @code_… macros; loaded automatically in the REPL
+
+f(x) = 2x + 1
+display(@code_lowered f(3))
+println(&quot;---- typed, for an Int argument ----&quot;)
+display(@code_typed f(3))
+println(&quot;---- typed, for a Float64 argument ----&quot;)
+display(@code_typed f(3.0))</textarea></div>
+<p>The typed code for <code>Int</code> uses <code>Base.mul_int</code> and <code>Base.add_int</code>, single machine instructions, and the return type is known to be <code>Int64</code>; for <code>Float64</code> it is <code>mul_float</code> and <code>add_float</code>. Going one level further:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">InteractiveUtils</span>
+</span><span class="ln"><span class="n">f</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
+</span><span class="ln"><span class="nd">@code_llvm</span><span class="w"> </span><span class="n">debuginfo</span><span class="o">=</span><span class="ss">:none</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>using InteractiveUtils
+f(x) = 2x + 1
+@code_llvm debuginfo=:none f(3)</textarea></div>
+<p>The LLVM code multiplies by 2 with a shift (<code>shl</code>) and then adds 1, or folds both into a single address-computation instruction: exactly what a C compiler would emit for <code>2*x + 1</code>. <code>@code_native f(3)</code> shows the final x86 assembly. You don't need to read these to write Julia, but when a function is slower than you expect, <code>@code_warntype</code> and <code>@code_llvm</code> are where experts look (Module 15).</p>
+<div class="quiz" data-qid="01-how-julia-works-q2" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements about how Julia runs a function are true? (Select all that apply.)</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="01-how-julia-works-q2"><span class="opt-text">A function is compiled the first time it is called with a given combination of argument types</span></label><label class="opt" data-correct="0"><input type="checkbox" name="01-how-julia-works-q2"><span class="opt-text">A function is compiled once, when it is defined, for all possible argument types</span></label><label class="opt" data-correct="1"><input type="checkbox" name="01-how-julia-works-q2"><span class="opt-text">Calling the same function with an <code>Int</code> and then with a <code>Float64</code> produces two compiled versions</span></label><label class="opt" data-correct="0"><input type="checkbox" name="01-how-julia-works-q2"><span class="opt-text">Julia interprets each line every time it runs, which is why loops are slow</span></label><label class="opt" data-correct="1"><input type="checkbox" name="01-how-julia-works-q2"><span class="opt-text">Type inference works out the types of the intermediate values from the types of the arguments</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Julia compiles <strong>lazily and per argument types</strong>: defining <code>f</code> compiles nothing; <code>f(3)</code> compiles a version for <code>Int</code>, and <code>f(3.0)</code> another one for <code>Float64</code>. Type inference uses the argument types to deduce all the other types in the body, which lets LLVM generate code as specific as hand-written C. Loops in Julia are compiled, not interpreted, and are fast (unlike in Python or MATLAB).</p></div></div>
+<h3 id="the-price-compilation-latency"><a class="anchor" href="#the-price-compilation-latency">#</a>The price: compilation latency</h3>
+<p>Compilation takes time, and it happens the first time each function is called. You can see it with <code>@time</code>, which prints how long an expression took, how much memory it allocated, and how much of the time was compilation:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">sum_of_squares</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="n">n</span>
+</span><span class="ln"><span class="w">        </span><span class="n">s</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">i</span><span class="o">^</span><span class="mi">2</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">s</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="nd">@time</span><span class="w"> </span><span class="n">sum_of_squares</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="w">          </span><span class="c"># first call: includes compiling sum_of_squares for Int</span>
+</span><span class="ln"><span class="nd">@time</span><span class="w"> </span><span class="n">sum_of_squares</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="w">          </span><span class="c"># second call: just runs the machine code</span>
+</span><span class="ln"><span class="nd">@time</span><span class="w"> </span><span class="n">sum_of_squares</span><span class="p">(</span><span class="mi">10_000_000</span><span class="p">)</span><span class="w">  </span><span class="c"># 10 million iterations: still well under a second</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">sum_of_squares</span><span class="p">(</span><span class="mi">10_000_000</span><span class="p">))</span>
+</span></code></pre><textarea class="raw" hidden>function sum_of_squares(n)
+    s = 0
+    for i in 1:n
+        s += i^2
+    end
+    return s
+end
+
+@time sum_of_squares(10)          # first call: includes compiling sum_of_squares for Int
+@time sum_of_squares(10)          # second call: just runs the machine code
+@time sum_of_squares(10_000_000)  # 10 million iterations: still well under a second
+println(sum_of_squares(10_000_000))</textarea></div>
+<p>The first call reports a noticeable time, most of it "compilation time"; the second takes microseconds. Ten million loop iterations then run in a few milliseconds: the loop has been compiled to a handful of machine instructions per iteration. (<code>10_000_000</code> is just <code>10000000</code>: underscores in number literals are ignored and make big numbers readable.)</p>
+<p>This is the <strong>time-to-first-X</strong> problem: interactive work pays a compilation cost the first time each function (and each package) is used. Julia 1.9+ caches compiled package code on disk, which removed most of it, and keeping a long-running REPL session (with Revise.jl) removes the rest. It is also why, throughout this course, timing examples <strong>call a function once before measuring it</strong>.</p>
+<aside class="callout note"><div class="callout-title">Global code is slower</div><p><code>@time</code> above measured <em>calls to a function</em>. Code written directly at the top level of a script (outside any function) uses <strong>global variables</strong>, whose types can change at any time, so Julia can't specialise it in the same way. The first performance rule of Julia is therefore: <strong>put performance-critical code inside functions.</strong> Module 15 shows the difference in numbers.</p></aside>
+<h2 id="1-5-values-and-types"><a class="anchor" href="#1-5-values-and-types">#</a>1.5 Values and types</h2>
+<p>Every value in Julia has a <strong>type</strong>, and <code>typeof</code> tells you which. Variables don't have types of their own: a name can refer to a value of any type, and can be reassigned to a value of a different one.</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">typeof</span><span class="p">(</span><span class="mi">42</span><span class="p">))</span><span class="w">          </span><span class="c"># Int64: a 64-bit integer (Int is an alias for it on 64-bit machines)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">typeof</span><span class="p">(</span><span class="mf">42.0</span><span class="p">))</span><span class="w">        </span><span class="c"># Float64: a double-precision floating-point number</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">typeof</span><span class="p">(</span><span class="s">"hello"</span><span class="p">))</span><span class="w">     </span><span class="c"># String</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">typeof</span><span class="p">(</span><span class="sc">'h'</span><span class="p">))</span><span class="w">         </span><span class="c"># Char: a single Unicode character, in single quotes</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">typeof</span><span class="p">(</span><span class="nb">true</span><span class="p">))</span><span class="w">        </span><span class="c"># Bool</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">typeof</span><span class="p">(</span><span class="mi">1</span><span class="o">//</span><span class="mi">3</span><span class="p">))</span><span class="w">        </span><span class="c"># Rational{Int64}: an exact fraction</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">typeof</span><span class="p">(</span><span class="mi">2</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">3</span><span class="nb">im</span><span class="p">))</span><span class="w">     </span><span class="c"># Complex{Int64}</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">typeof</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">]))</span><span class="w">   </span><span class="c"># Vector{Int64}: an array of Int64</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">typeof</span><span class="p">(</span><span class="n">sin</span><span class="p">))</span><span class="w">         </span><span class="c"># typeof(sin): every function has its own type</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">typeof</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+</span><span class="ln"><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"now a string"</span><span class="w">           </span><span class="c"># allowed: x is just a name</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">typeof</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+</span></code></pre><textarea class="raw" hidden>println(typeof(42))          # Int64: a 64-bit integer (Int is an alias for it on 64-bit machines)
+println(typeof(42.0))        # Float64: a double-precision floating-point number
+println(typeof(&quot;hello&quot;))     # String
+println(typeof(&#x27;h&#x27;))         # Char: a single Unicode character, in single quotes
+println(typeof(true))        # Bool
+println(typeof(1//3))        # Rational{Int64}: an exact fraction
+println(typeof(2 + 3im))     # Complex{Int64}
+println(typeof([1, 2, 3]))   # Vector{Int64}: an array of Int64
+println(typeof(sin))         # typeof(sin): every function has its own type
+
+x = 10
+println(typeof(x))
+x = &quot;now a string&quot;           # allowed: x is just a name
+println(typeof(x))</textarea></div>
+<p>Some arithmetic facts that surprise newcomers:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">println</span><span class="p">(</span><span class="mi">7</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w">       </span><span class="c"># 3.5: / always gives a floating-point result</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="mi">7</span><span class="w"> </span><span class="o">÷</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w">       </span><span class="c"># 3: integer division (÷ is \div&lt;Tab&gt;; also div(7, 2))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="mi">7</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w">       </span><span class="c"># 1: remainder (rem)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="o">-</span><span class="mi">7</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w">      </span><span class="c"># -1: the remainder takes the sign of the dividend</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">mod</span><span class="p">(</span><span class="o">-</span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">))</span><span class="w">  </span><span class="c"># 1: mod takes the sign of the divisor</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="mi">2</span><span class="o">^</span><span class="mi">10</span><span class="p">)</span><span class="w">        </span><span class="c"># 1024</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="mi">2</span><span class="o">^-</span><span class="mi">1</span><span class="p">)</span><span class="w">        </span><span class="c"># 0.5</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="mi">6</span><span class="p">)</span><span class="w">   </span><span class="c"># 1//2: exact rational arithmetic</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span><span class="w">     </span><span class="c"># 1.4142135623730951</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="mf">0.1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">0.2</span><span class="p">)</span><span class="w">   </span><span class="c"># 0.30000000000000004: binary floating point (Module 2)</span>
+</span></code></pre><textarea class="raw" hidden>println(7 / 2)       # 3.5: / always gives a floating-point result
+println(7 ÷ 2)       # 3: integer division (÷ is \div&lt;Tab&gt;; also div(7, 2))
+println(7 % 2)       # 1: remainder (rem)
+println(-7 % 2)      # -1: the remainder takes the sign of the dividend
+println(mod(-7, 2))  # 1: mod takes the sign of the divisor
+println(2^10)        # 1024
+println(2^-1)        # 0.5
+println(1 // 3 + 1 // 6)   # 1//2: exact rational arithmetic
+println(sqrt(2))     # 1.4142135623730951
+println(0.1 + 0.2)   # 0.30000000000000004: binary floating point (Module 2)</textarea></div>
+<p>Module 2 covers the numeric types properly, including what happens when an <code>Int</code> overflows (it wraps around silently, as in C) and why <code>0.1 + 0.2 != 0.3</code>.</p>
+<h2 id="1-6-reading-error-messages"><a class="anchor" href="#1-6-reading-error-messages">#</a>1.6 Reading error messages</h2>
+<p>Julia's errors name the exception type, explain it, and point to the line where it happened. In this course, errors are printed as <code>ERROR: &lt;type&gt;: &lt;message&gt;</code>, followed by the stack frames in your code and the line where the failing top-level expression started. Run each of these:</p>
+<div class="code runnable" data-lang="julia" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">Julia · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"start"</span><span class="p">)</span>
+</span><span class="ln"><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">y</span><span class="p">)</span><span class="w">                   </span><span class="c"># y was never defined</span>
+</span></code></pre><textarea class="raw" hidden>println(&quot;start&quot;)
+x = 10
+println(y)                   # y was never defined</textarea></div>
+<p>An <code>UndefVarError</code> means a name has no value: a typo, or a variable used before its first assignment. Everything up to the error ran, so "start" was printed.</p>
+<div class="code runnable" data-lang="julia" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">Julia · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">println</span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">"2"</span><span class="p">)</span><span class="w">             </span><span class="c"># adding a number and a string</span>
+</span></code></pre><textarea class="raw" hidden>println(1 + &quot;2&quot;)             # adding a number and a string</textarea></div>
+<p>A <strong><code>MethodError</code></strong> is the most common Julia error, and the most informative. Julia looks for a <em>method</em> of <code>+</code> that accepts an <code>Int64</code> and a <code>String</code>, finds none, and says so. (Calling functions with the right method is what <strong>multiple dispatch</strong> is about: Module 9. To turn the string into a number, use <code>parse(Int, "2")</code>.)</p>
+<div class="code runnable" data-lang="julia" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">Julia · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">]</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span><span class="w">                </span><span class="c"># arrays are indexed from 1</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="mi">4</span><span class="p">])</span><span class="w">                </span><span class="c"># there is no 4th element</span>
+</span></code></pre><textarea class="raw" hidden>v = [10, 20, 30]
+println(v[1])                # arrays are indexed from 1
+println(v[4])                # there is no 4th element</textarea></div>
+<p>A <strong><code>BoundsError</code></strong>: Julia checks array indices by default, so an out-of-range index is an error instead of a silent memory corruption. Note that <strong>the first element is <code>v[1]</code></strong>, as in mathematics, Fortran and MATLAB (not <code>v[0]</code> as in C and Python).</p>
+<div class="code runnable" data-lang="julia" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">Julia · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">area</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nb">π</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">r</span><span class="o">^</span><span class="mi">2</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">area</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>function area(r)
+    return π * r^2
+end
+println(area(2)</textarea></div>
+<p>A <strong><code>ParseError</code></strong>: the code isn't valid Julia (here a missing closing parenthesis). The parser shows the exact position. Since nothing runs until the whole expression has been parsed, nothing was printed.</p>
+<div class="code runnable" data-lang="julia" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">Julia · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">safe_sqrt</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">x</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">throw</span><span class="p">(</span><span class="kt">DomainError</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="s">"the argument must be non-negative"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">sqrt</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">safe_sqrt</span><span class="p">(</span><span class="mf">16.0</span><span class="p">))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">safe_sqrt</span><span class="p">(</span><span class="o">-</span><span class="mf">1.0</span><span class="p">))</span>
+</span></code></pre><textarea class="raw" hidden>function safe_sqrt(x)
+    x &lt; 0 &amp;&amp; throw(DomainError(x, &quot;the argument must be non-negative&quot;))
+    return sqrt(x)
+end
+println(safe_sqrt(16.0))
+println(safe_sqrt(-1.0))</textarea></div>
+<p>Your own code can <strong>throw</strong> exceptions too (Module 11). The stack frames show the chain of calls: the error was thrown inside <code>safe_sqrt</code>, which was called from the top level of <code>main.jl</code>. (<code>cond &amp;&amp; action</code> runs <code>action</code> only if <code>cond</code> is true: Module 3.)</p>
+<div class="quiz" data-qid="01-how-julia-works-q3" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>A program stops with <code>ERROR: MethodError: no method matching sqrt(::String)</code>. What is the most likely cause?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="01-how-julia-works-q3"><span class="opt-text"><code>sqrt</code> is not available until a package is loaded</span></label><label class="opt" data-correct="1"><input type="radio" name="01-how-julia-works-q3"><span class="opt-text"><code>sqrt</code> was called with a <code>String</code>, for example a number read from input that was never parsed</span></label><label class="opt" data-correct="0"><input type="radio" name="01-how-julia-works-q3"><span class="opt-text">the string was empty</span></label><label class="opt" data-correct="0"><input type="radio" name="01-how-julia-works-q3"><span class="opt-text">the result of <code>sqrt</code> was too large</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>A <code>MethodError</code> means no method of the function accepts arguments of these types. <code>sqrt</code> has methods for numbers, not for text; text read from a file or from standard input is a <code>String</code> until you <code>parse</code> it: <code>sqrt(parse(Float64, s))</code>.</p></div></div>
+<h2 id="1-7-scripts-arguments-and-input"><a class="anchor" href="#1-7-scripts-arguments-and-input">#</a>1.7 Scripts, arguments and input</h2>
+<p>A Julia <strong>script</strong> is a text file, conventionally ending in <code>.jl</code>, run with <code>julia file.jl</code>. The command-line arguments after the file name are in the global array <code>ARGS</code>, as strings:</p>
+<div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="c"># greet.jl — run as:  julia greet.jl Ada 3</span>
+</span><span class="ln"><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">ARGS</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+</span><span class="ln"><span class="n">times</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">parse</span><span class="p">(</span><span class="kt">Int</span><span class="p">,</span><span class="w"> </span><span class="nb">ARGS</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span><span class="w">      </span><span class="c"># ARGS holds strings: convert explicitly</span>
+</span><span class="ln"><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="n">times</span>
+</span><span class="ln"><span class="w">    </span><span class="n">println</span><span class="p">(</span><span class="s">"Hello, </span><span class="si">$name!</span><span class="s"> (</span><span class="si">$i</span><span class="s">)"</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre><textarea class="raw" hidden># greet.jl — run as:  julia greet.jl Ada 3
+name = ARGS[1]
+times = parse(Int, ARGS[2])      # ARGS holds strings: convert explicitly
+for i in 1:times
+    println(&quot;Hello, $name! ($i)&quot;)
+end</textarea></div>
+<p>Programs read <strong>standard input</strong> with <code>readline()</code> (one line, without the newline) or <code>readlines()</code> (all lines). Text input must be converted with <code>parse</code>:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"What is your name?"</span><span class="p">)</span>
+</span><span class="ln"><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">readline</span><span class="p">()</span>
+</span><span class="ln"><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">parse</span><span class="p">(</span><span class="kt">Int</span><span class="p">,</span><span class="w"> </span><span class="n">readline</span><span class="p">())</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"Hello, </span><span class="si">$name</span><span class="s">. Twice </span><span class="si">$n</span><span class="s"> is </span><span class="si">$</span><span class="p">(</span><span class="mi">2</span><span class="n">n</span><span class="p">)</span><span class="s">."</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>println(&quot;What is your name?&quot;)
+name = readline()
+n = parse(Int, readline())
+println(&quot;Hello, $name. Twice $n is $(2n).&quot;)</textarea><textarea class="stdin-default" hidden>Grace
+21
+</textarea></div>
+<p>The <strong>Program input (stdin)</strong> box under each runnable example holds the text sent to standard input; edit it and run again. For a whole stream of input, loop over <code>eachline()</code>:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span>
+</span><span class="ln"><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+</span><span class="ln"><span class="k">for</span><span class="w"> </span><span class="n">line</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">eachline</span><span class="p">()</span>
+</span><span class="ln"><span class="w">    </span><span class="n">isempty</span><span class="p">(</span><span class="n">strip</span><span class="p">(</span><span class="n">line</span><span class="p">))</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="k">continue</span><span class="w">     </span><span class="c"># skip blank lines</span>
+</span><span class="ln"><span class="w">    </span><span class="k">global</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">parse</span><span class="p">(</span><span class="kt">Float64</span><span class="p">,</span><span class="w"> </span><span class="n">line</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">global</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"</span><span class="si">$count</span><span class="s"> numbers, mean = </span><span class="si">$</span><span class="p">(</span><span class="n">total</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">count</span><span class="p">)</span><span class="s">"</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>total = 0.0
+count = 0
+for line in eachline()
+    isempty(strip(line)) &amp;&amp; continue     # skip blank lines
+    global total += parse(Float64, line)
+    global count += 1
+end
+println(&quot;$count numbers, mean = $(total / count)&quot;)</textarea><textarea class="stdin-default" hidden>3.5
+4.25
+
+10
+</textarea></div>
+<p>The <code>global</code> keyword is needed because a <code>for</code> loop at the top level of a <em>file</em> introduces a new scope, and assigning to <code>total</code> inside it would otherwise create a new local variable. Module 3 explains the scope rules; the cleaner fix, as always, is to put the code in a function.</p>
+<h3 id="projects-and-packages"><a class="anchor" href="#projects-and-packages">#</a>Projects and packages</h3>
+<p>Real Julia work happens in a <strong>project</strong>: a folder with a <code>Project.toml</code> listing the packages it depends on and a <code>Manifest.toml</code> recording their exact versions, so the environment can be reproduced anywhere. Packages are installed with the built-in package manager:</p>
+<div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">Pkg</span>
+</span><span class="ln"><span class="n">Pkg</span><span class="o">.</span><span class="n">activate</span><span class="p">(</span><span class="s">"."</span><span class="p">)</span><span class="w">            </span><span class="c"># use the project in the current folder (creates Project.toml)</span>
+</span><span class="ln"><span class="n">Pkg</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="s">"Plots"</span><span class="p">)</span><span class="w">             </span><span class="c"># install a package and record it</span>
+</span><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">Plots</span><span class="w">                  </span><span class="c"># load it</span>
+</span><span class="ln"><span class="n">plot</span><span class="p">(</span><span class="n">sin</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="nb">π</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>using Pkg
+Pkg.activate(&quot;.&quot;)            # use the project in the current folder (creates Project.toml)
+Pkg.add(&quot;Plots&quot;)             # install a package and record it
+using Plots                  # load it
+plot(sin, 0, 2π)</textarea></div>
+<p>In the REPL you would type <code>]</code> and then <code>activate .</code> and <code>add Plots</code>. The <strong>General registry</strong> lists all registered packages; Module 12 covers projects, environments and writing your own package. The examples in this course use only Julia's <strong>standard library</strong> (<code>LinearAlgebra</code>, <code>Statistics</code>, <code>Random</code>, <code>Printf</code>, <code>Dates</code>, <code>SparseArrays</code>, <code>Test</code>, …), which ships with Julia and needs no installation.</p>
+<h2 id="exercises"><a class="anchor" href="#exercises">#</a>Exercises</h2>
+<div class="exercise" data-eid="01-how-julia-works-ex1" data-flags=""><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Temperature conversions</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write two functions:</p>
+<ul>
+<li><code>c_to_f(c)</code> converts degrees Celsius to Fahrenheit: F = 9/5 · C + 32.</li>
+<li><code>f_to_c(f)</code> converts the other way.</li>
+</ul>
+<p>They should work for integers and floating-point numbers alike, and <code>f_to_c(c_to_f(x))</code> should give back <code>x</code> (up to rounding).</p></div><textarea class="ex-starter" hidden>c_to_f(c) = 9 / 5 * c
+f_to_c(f) = f - 32</textarea><textarea class="ex-tests" hidden>@check_close c_to_f(0) 32.0
+@check_close c_to_f(100) 212.0
+@check_close c_to_f(-40) -40.0
+@check_close c_to_f(37.0) 98.6 1e-9
+@check_close f_to_c(212) 100.0
+@check_close f_to_c(-40.0) -40.0
+@check_close f_to_c(c_to_f(23.7)) 23.7 1e-12
+check_done()</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · Julia 1.11 on Compiler Explorer · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 7 checks your code must pass</summary><div class="answer-body"><ul><li><code>@check_close c_to_f(0) 32.0</code></li><li><code>@check_close c_to_f(100) 212.0</code></li><li><code>@check_close c_to_f(-40) -40.0</code></li><li><code>@check_close c_to_f(37.0) 98.6 1e-9</code></li><li><code>@check_close f_to_c(212) 100.0</code></li><li><code>@check_close f_to_c(-40.0) -40.0</code></li><li><code>@check_close f_to_c(c_to_f(23.7)) 23.7 1e-12</code></li></ul><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="nd">@check_close</span><span class="w"> </span><span class="n">c_to_f</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="mf">32.0</span>
+</span><span class="ln"><span class="nd">@check_close</span><span class="w"> </span><span class="n">c_to_f</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="mf">212.0</span>
+</span><span class="ln"><span class="nd">@check_close</span><span class="w"> </span><span class="n">c_to_f</span><span class="p">(</span><span class="o">-</span><span class="mi">40</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="mf">40.0</span>
+</span><span class="ln"><span class="nd">@check_close</span><span class="w"> </span><span class="n">c_to_f</span><span class="p">(</span><span class="mf">37.0</span><span class="p">)</span><span class="w"> </span><span class="mf">98.6</span><span class="w"> </span><span class="mf">1e-9</span>
+</span><span class="ln"><span class="nd">@check_close</span><span class="w"> </span><span class="n">f_to_c</span><span class="p">(</span><span class="mi">212</span><span class="p">)</span><span class="w"> </span><span class="mf">100.0</span>
+</span><span class="ln"><span class="nd">@check_close</span><span class="w"> </span><span class="n">f_to_c</span><span class="p">(</span><span class="o">-</span><span class="mf">40.0</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="mf">40.0</span>
+</span><span class="ln"><span class="nd">@check_close</span><span class="w"> </span><span class="n">f_to_c</span><span class="p">(</span><span class="n">c_to_f</span><span class="p">(</span><span class="mf">23.7</span><span class="p">))</span><span class="w"> </span><span class="mf">23.7</span><span class="w"> </span><span class="mf">1e-12</span>
+</span><span class="ln"><span class="n">check_done</span><span class="p">()</span>
+</span></code></pre><textarea class="raw" hidden>@check_close c_to_f(0) 32.0
+@check_close c_to_f(100) 212.0
+@check_close c_to_f(-40) -40.0
+@check_close c_to_f(37.0) 98.6 1e-9
+@check_close f_to_c(212) 100.0
+@check_close f_to_c(-40.0) -40.0
+@check_close f_to_c(c_to_f(23.7)) 23.7 1e-12
+check_done()</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">c_to_f</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">9</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">32</span>
+</span><span class="ln"><span class="n">f_to_c</span><span class="p">(</span><span class="n">f</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">f</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">32</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">9</span>
+</span></code></pre><textarea class="raw" hidden>c_to_f(c) = 9 / 5 * c + 32
+f_to_c(f) = (f - 32) * 5 / 9</textarea></div><p><strong>Line by line.</strong> A one-line definition <code>name(args) = expression</code> defines a function whose value is the expression. <code>9 / 5</code> is <code>1.8</code> because <code>/</code> always produces a floating-point number, so <code>c_to_f(0)</code> is <code>32.0</code> even for an integer argument; in C, <code>9 / 5</code> would be the integer 1 and the formula would silently be wrong. In <code>f_to_c</code>, the parentheses matter: <code>f - 32 * 5 / 9</code> would multiply first. The round trip <code>f_to_c(c_to_f(x))</code> gives <code>x</code> back up to floating-point rounding, which is why the test uses <code>@check_close</code> with a tolerance instead of an exact comparison (Module 2 explains why exact comparison of floating-point results is fragile).</p></div></details></div>
+<div class="exercise" data-eid="01-how-julia-works-ex2" data-flags=""><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Quadratic roots</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write <code>quadratic_roots(a, b, c)</code> that returns the two real roots of a x² + b x + c = 0 as a <strong>tuple</strong> <code>(x1, x2)</code> with <code>x1 &lt;= x2</code>. If the discriminant b² − 4ac is negative, return <code>nothing</code>. You may assume <code>a != 0</code>.</p>
+<p>To return two values, write <code>return (x1, x2)</code> (a tuple, Module 5); the caller can unpack it with <code>x1, x2 = quadratic_roots(1, -3, 2)</code>. Use <code>sqrt</code> for the square root and <code>if … else … end</code> for the test (Module 3 has the details, but the syntax is what you'd guess).</p></div><textarea class="ex-starter" hidden>function quadratic_roots(a, b, c)
+    d = b^2 - 4a*c
+    x1 = (-b - sqrt(d)) / 2a
+    x2 = (-b + sqrt(d)) / 2a
+    return (x1, x2)
+end</textarea><textarea class="ex-tests" hidden>@check_eq quadratic_roots(1, -3, 2) (1.0, 2.0)
+@check_eq quadratic_roots(1, 2, 1) (-1.0, -1.0)
+@check_eq quadratic_roots(1, 0, 1) nothing
+@check_eq quadratic_roots(-1, 0, 4) (-2.0, 2.0)
+r = quadratic_roots(2.0, -1.0, -6.0)
+@check r isa Tuple
+@check_close r[1] -1.5
+@check_close r[2] 2.0
+check_done()</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · Julia 1.11 on Compiler Explorer · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 7 checks your code must pass</summary><div class="answer-body"><ul><li><code>@check_eq quadratic_roots(1, -3, 2) (1.0, 2.0)</code></li><li><code>@check_eq quadratic_roots(1, 2, 1) (-1.0, -1.0)</code></li><li><code>@check_eq quadratic_roots(1, 0, 1) nothing</code></li><li><code>@check_eq quadratic_roots(-1, 0, 4) (-2.0, 2.0)</code></li><li><code>@check r isa Tuple</code></li><li><code>@check_close r[1] -1.5</code></li><li><code>@check_close r[2] 2.0</code></li></ul><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">quadratic_roots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">2.0</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">quadratic_roots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mf">1.0</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">quadratic_roots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="nb">nothing</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">quadratic_roots</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="o">-</span><span class="mf">2.0</span><span class="p">,</span><span class="w"> </span><span class="mf">2.0</span><span class="p">)</span>
+</span><span class="ln"><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">quadratic_roots</span><span class="p">(</span><span class="mf">2.0</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mf">6.0</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="k">isa</span><span class="w"> </span><span class="kt">Tuple</span>
+</span><span class="ln"><span class="nd">@check_close</span><span class="w"> </span><span class="n">r</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="mf">1.5</span>
+</span><span class="ln"><span class="nd">@check_close</span><span class="w"> </span><span class="n">r</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="mf">2.0</span>
+</span><span class="ln"><span class="n">check_done</span><span class="p">()</span>
+</span></code></pre><textarea class="raw" hidden>@check_eq quadratic_roots(1, -3, 2) (1.0, 2.0)
+@check_eq quadratic_roots(1, 2, 1) (-1.0, -1.0)
+@check_eq quadratic_roots(1, 0, 1) nothing
+@check_eq quadratic_roots(-1, 0, 4) (-2.0, 2.0)
+r = quadratic_roots(2.0, -1.0, -6.0)
+@check r isa Tuple
+@check_close r[1] -1.5
+@check_close r[2] 2.0
+check_done()</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">quadratic_roots</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="o">^</span><span class="mi">2</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">4</span><span class="n">a</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">c</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nb">nothing</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sqrt</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">x1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="o">-</span><span class="n">b</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="mi">2</span><span class="n">a</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">x2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="o">-</span><span class="n">b</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="mi">2</span><span class="n">a</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">x1</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">x2</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="p">(</span><span class="n">x1</span><span class="p">,</span><span class="w"> </span><span class="n">x2</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="n">x2</span><span class="p">,</span><span class="w"> </span><span class="n">x1</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre><textarea class="raw" hidden>function quadratic_roots(a, b, c)
+    d = b^2 - 4a * c
+    if d &lt; 0
+        return nothing
+    end
+    s = sqrt(d)
+    x1 = (-b - s) / (2a)
+    x2 = (-b + s) / (2a)
+    return x1 &lt;= x2 ? (x1, x2) : (x2, x1)
+end</textarea></div><p><strong>Line by line.</strong> <code>4a * c</code> uses a numeric-literal coefficient: <code>4a</code> is <code>4 * a</code>. Without the <code>d &lt; 0</code> test, <code>sqrt</code> of a negative <code>Float64</code> throws a <code>DomainError</code> (Julia does not silently return NaN, and <code>sqrt(-1 + 0im)</code> gives a complex result if that is what you want). <code>(2a)</code> in parentheses matters only for readability here, because <code>/ 2a</code> already parses as <code>/ (2a)</code>: a numeric-literal coefficient binds more tightly than division, a convenience that occasionally surprises people. When <code>a &lt; 0</code>, <code>-b - s</code> over a negative denominator is the <em>larger</em> root, so the final line orders them: <code>cond ? x : y</code> is the ternary operator (Module 3). Returning <code>nothing</code> is Julia's idiomatic "no result"; the caller tests it with <code>isnothing(r)</code> or <code>r === nothing</code>.</p></div></details></div>
+<h2 id="challenge-questions"><a class="anchor" href="#challenge-questions">#</a>Challenge questions</h2>
+<p><strong>1.</strong> Julia compiles a separate version of a function for every combination of argument types it is called with. What problem could this cause, and why is it usually not one?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>In principle, a function with many arguments called with many different types could produce a huge number of compiled versions ("code bloat"), each costing compilation time and memory. In practice, real programs call each function with only a few type combinations, so only those are compiled. Julia also has heuristics that avoid specialising in some cases (for example on arguments that are only passed through to other functions, or on <code>Function</code>, <code>Type</code> and <code>Vararg</code> arguments that are not called), and functions taking abstract containers such as <code>Vector{Any}</code> get one generic compiled version. When compilation latency itself matters, package authors use <em>precompilation</em> so that the common specialisations are compiled once and cached on disk.</p></div></details>
+<p><strong>2.</strong> A colleague benchmarks <code>f(x) = sum(sin.(x))</code> by calling it once with <code>@time</code> on a vector of ten elements and concludes Julia is slow. What went wrong, and how should it be measured?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>The single call included compiling <code>f</code>, <code>sin.</code> (the broadcast machinery) and <code>sum</code> for those argument types, which can take tens or hundreds of milliseconds, while the actual work is nanoseconds. Measure after a warm-up call, on realistic input sizes, and preferably many times: <code>f(x); @time f(x)</code>, or with the BenchmarkTools.jl package, <code>@btime f($x)</code>, which runs the call repeatedly and reports the minimum. Also make sure the code being timed is inside a function rather than using global variables.</p></div></details>
+<p><strong>3.</strong> Why does Julia index arrays from 1, when C, Python and Java index from 0? Is either choice "right"?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>Julia follows mathematical notation (vectors x₁ … xₙ, matrices a₁₁ … aₘₙ) and the scientific-computing tradition of Fortran, MATLAB, R and Mathematica, which makes formulas from papers translate directly into code. Zero-based indexing comes from C, where <code>a[i]</code> is the address of <code>a</code> plus <code>i</code> elements, an <em>offset</em>. Neither is objectively right (Dijkstra argued for 0-based half-open ranges; mathematicians write 1-based). In Julia the question matters less than you would expect, because idiomatic code iterates with <code>for x in v</code>, <code>eachindex(v)</code> or <code>axes(A, 1)</code> rather than hard-coding 1 or <code>length(v)</code>, and arrays with arbitrary index ranges (OffsetArrays.jl) work with all such generic code.</p></div></details>
+<h2 id="module-project-an-rpn-calculator"><a class="anchor" href="#module-project-an-rpn-calculator">#</a>Module project: an RPN calculator</h2>
+<p><strong>Goal.</strong> A calculator in <strong>reverse Polish notation</strong> (RPN), the notation of HP scientific calculators and of the stack machines inside many interpreters: operands come first, and each operator acts on the values already entered. <code>3 4 + 2 *</code> means (3 + 4) × 2 = 14.</p>
+<p>The program reads lines from standard input; each line holds tokens separated by spaces:</p>
+<ul>
+<li>a number is pushed onto a <strong>stack</strong>;</li>
+<li><code>+ - * / ^</code> pop two values <code>a</code> (pushed first) and <code>b</code>, and push <code>a op b</code>;</li>
+<li><code>sqrt</code>, <code>neg</code> and <code>inv</code> pop one value and push the result;</li>
+<li><code>dup</code> duplicates the top value, <code>swap</code> exchanges the top two, <code>drop</code> removes the top one;</li>
+<li><code>p</code> prints the top value, <code>s</code> prints the whole stack.</li>
+</ul>
+<p>At the end of each line, the program prints the line and the top of the stack. Errors (unknown token, not enough values on the stack, a number that doesn't parse) are reported with the line number and the offending token, and the program continues with the next line.</p>
+<details class="answer"><summary>Full solution with line-by-line explanation</summary><div class="answer-body"><div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">const</span><span class="w"> </span><span class="n">BINARY</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">Dict</span><span class="p">(</span><span class="s">"+"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="o">+</span><span class="p">,</span><span class="w"> </span><span class="s">"-"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="o">-</span><span class="p">,</span><span class="w"> </span><span class="s">"*"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="s">"/"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="o">/</span><span class="p">,</span><span class="w"> </span><span class="s">"^"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="o">^</span><span class="p">)</span>
+</span><span class="ln"><span class="k">const</span><span class="w"> </span><span class="n">UNARY</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">Dict</span><span class="p">(</span><span class="s">"sqrt"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">sqrt</span><span class="p">,</span><span class="w"> </span><span class="s">"neg"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="o">-</span><span class="p">,</span><span class="w"> </span><span class="s">"inv"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">inv</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">need</span><span class="p">(</span><span class="n">stack</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">tok</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">length</span><span class="p">(</span><span class="n">stack</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">error</span><span class="p">(</span><span class="s">"'</span><span class="si">$tok</span><span class="s">' needs </span><span class="si">$n</span><span class="s"> value(s), the stack has </span><span class="si">$</span><span class="p">(</span><span class="n">length</span><span class="p">(</span><span class="n">stack</span><span class="p">))</span><span class="s">"</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">apply!</span><span class="p">(</span><span class="n">stack</span><span class="p">,</span><span class="w"> </span><span class="n">tok</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">haskey</span><span class="p">(</span><span class="n">BINARY</span><span class="p">,</span><span class="w"> </span><span class="n">tok</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">need</span><span class="p">(</span><span class="n">stack</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">tok</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pop!</span><span class="p">(</span><span class="n">stack</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pop!</span><span class="p">(</span><span class="n">stack</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">push!</span><span class="p">(</span><span class="n">stack</span><span class="p">,</span><span class="w"> </span><span class="n">BINARY</span><span class="p">[</span><span class="n">tok</span><span class="p">](</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="k">elseif</span><span class="w"> </span><span class="n">haskey</span><span class="p">(</span><span class="n">UNARY</span><span class="p">,</span><span class="w"> </span><span class="n">tok</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">need</span><span class="p">(</span><span class="n">stack</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">tok</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">push!</span><span class="p">(</span><span class="n">stack</span><span class="p">,</span><span class="w"> </span><span class="n">UNARY</span><span class="p">[</span><span class="n">tok</span><span class="p">](</span><span class="n">pop!</span><span class="p">(</span><span class="n">stack</span><span class="p">)))</span>
+</span><span class="ln"><span class="w">    </span><span class="k">elseif</span><span class="w"> </span><span class="n">tok</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"dup"</span>
+</span><span class="ln"><span class="w">        </span><span class="n">need</span><span class="p">(</span><span class="n">stack</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">tok</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">push!</span><span class="p">(</span><span class="n">stack</span><span class="p">,</span><span class="w"> </span><span class="n">stack</span><span class="p">[</span><span class="k">end</span><span class="p">])</span>
+</span><span class="ln"><span class="w">    </span><span class="k">elseif</span><span class="w"> </span><span class="n">tok</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"swap"</span>
+</span><span class="ln"><span class="w">        </span><span class="n">need</span><span class="p">(</span><span class="n">stack</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">tok</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">stack</span><span class="p">[</span><span class="k">end</span><span class="p">],</span><span class="w"> </span><span class="n">stack</span><span class="p">[</span><span class="k">end</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stack</span><span class="p">[</span><span class="k">end</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="n">stack</span><span class="p">[</span><span class="k">end</span><span class="p">]</span>
+</span><span class="ln"><span class="w">    </span><span class="k">elseif</span><span class="w"> </span><span class="n">tok</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"drop"</span>
+</span><span class="ln"><span class="w">        </span><span class="n">need</span><span class="p">(</span><span class="n">stack</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">tok</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">pop!</span><span class="p">(</span><span class="n">stack</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">elseif</span><span class="w"> </span><span class="n">tok</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"p"</span>
+</span><span class="ln"><span class="w">        </span><span class="n">need</span><span class="p">(</span><span class="n">stack</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">tok</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">println</span><span class="p">(</span><span class="s">"  top = "</span><span class="p">,</span><span class="w"> </span><span class="n">stack</span><span class="p">[</span><span class="k">end</span><span class="p">])</span>
+</span><span class="ln"><span class="w">    </span><span class="k">elseif</span><span class="w"> </span><span class="n">tok</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"s"</span>
+</span><span class="ln"><span class="w">        </span><span class="n">println</span><span class="p">(</span><span class="s">"  stack = "</span><span class="p">,</span><span class="w"> </span><span class="n">stack</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">else</span>
+</span><span class="ln"><span class="w">        </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tryparse</span><span class="p">(</span><span class="kt">Float64</span><span class="p">,</span><span class="w"> </span><span class="n">tok</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">x</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nb">nothing</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">error</span><span class="p">(</span><span class="s">"unknown token '</span><span class="si">$tok</span><span class="s">'"</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">push!</span><span class="p">(</span><span class="n">stack</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">stack</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">run_calculator</span><span class="p">(</span><span class="n">io</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">lineno</span><span class="p">,</span><span class="w"> </span><span class="n">line</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">enumerate</span><span class="p">(</span><span class="n">eachline</span><span class="p">(</span><span class="n">io</span><span class="p">))</span>
+</span><span class="ln"><span class="w">        </span><span class="n">tokens</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">split</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">isempty</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="k">continue</span>
+</span><span class="ln"><span class="w">        </span><span class="n">stack</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">Float64</span><span class="p">[]</span>
+</span><span class="ln"><span class="w">        </span><span class="k">try</span>
+</span><span class="ln"><span class="w">            </span><span class="k">for</span><span class="w"> </span><span class="n">tok</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">tokens</span>
+</span><span class="ln"><span class="w">                </span><span class="n">apply!</span><span class="p">(</span><span class="n">stack</span><span class="p">,</span><span class="w"> </span><span class="n">tok</span><span class="p">)</span>
+</span><span class="ln"><span class="w">            </span><span class="k">end</span>
+</span><span class="ln"><span class="w">            </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">isempty</span><span class="p">(</span><span class="n">stack</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"(empty)"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">string</span><span class="p">(</span><span class="n">stack</span><span class="p">[</span><span class="k">end</span><span class="p">])</span>
+</span><span class="ln"><span class="w">            </span><span class="n">println</span><span class="p">(</span><span class="n">rpad</span><span class="p">(</span><span class="n">line</span><span class="p">,</span><span class="w"> </span><span class="mi">28</span><span class="p">),</span><span class="w"> </span><span class="s">" =&gt; "</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="k">catch</span><span class="w"> </span><span class="n">e</span>
+</span><span class="ln"><span class="w">            </span><span class="n">e</span><span class="w"> </span><span class="k">isa</span><span class="w"> </span><span class="kt">ErrorException</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="k">isa</span><span class="w"> </span><span class="kt">DomainError</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">rethrow</span><span class="p">()</span>
+</span><span class="ln"><span class="w">            </span><span class="n">println</span><span class="p">(</span><span class="n">rpad</span><span class="p">(</span><span class="n">line</span><span class="p">,</span><span class="w"> </span><span class="mi">28</span><span class="p">),</span><span class="w"> </span><span class="s">" !! line </span><span class="si">$lineno</span><span class="s">: "</span><span class="p">,</span><span class="w"> </span><span class="n">sprint</span><span class="p">(</span><span class="n">showerror</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">))</span>
+</span><span class="ln"><span class="w">        </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">run_calculator</span><span class="p">(</span><span class="nb">stdin</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>const BINARY = Dict(&quot;+&quot; =&gt; +, &quot;-&quot; =&gt; -, &quot;*&quot; =&gt; *, &quot;/&quot; =&gt; /, &quot;^&quot; =&gt; ^)
+const UNARY = Dict(&quot;sqrt&quot; =&gt; sqrt, &quot;neg&quot; =&gt; -, &quot;inv&quot; =&gt; inv)
+
+function need(stack, n, tok)
+    length(stack) &gt;= n || error(&quot;&#x27;$tok&#x27; needs $n value(s), the stack has $(length(stack))&quot;)
+end
+
+function apply!(stack, tok)
+    if haskey(BINARY, tok)
+        need(stack, 2, tok)
+        b = pop!(stack)
+        a = pop!(stack)
+        push!(stack, BINARY[tok](a, b))
+    elseif haskey(UNARY, tok)
+        need(stack, 1, tok)
+        push!(stack, UNARY[tok](pop!(stack)))
+    elseif tok == &quot;dup&quot;
+        need(stack, 1, tok)
+        push!(stack, stack[end])
+    elseif tok == &quot;swap&quot;
+        need(stack, 2, tok)
+        stack[end], stack[end-1] = stack[end-1], stack[end]
+    elseif tok == &quot;drop&quot;
+        need(stack, 1, tok)
+        pop!(stack)
+    elseif tok == &quot;p&quot;
+        need(stack, 1, tok)
+        println(&quot;  top = &quot;, stack[end])
+    elseif tok == &quot;s&quot;
+        println(&quot;  stack = &quot;, stack)
+    else
+        x = tryparse(Float64, tok)
+        x === nothing &amp;&amp; error(&quot;unknown token &#x27;$tok&#x27;&quot;)
+        push!(stack, x)
+    end
+    return stack
+end
+
+function run_calculator(io)
+    for (lineno, line) in enumerate(eachline(io))
+        tokens = split(line)
+        isempty(tokens) &amp;&amp; continue
+        stack = Float64[]
+        try
+            for tok in tokens
+                apply!(stack, tok)
+            end
+            result = isempty(stack) ? &quot;(empty)&quot; : string(stack[end])
+            println(rpad(line, 28), &quot; =&gt; &quot;, result)
+        catch e
+            e isa ErrorException || e isa DomainError || rethrow()
+            println(rpad(line, 28), &quot; !! line $lineno: &quot;, sprint(showerror, e))
+        end
+    end
+end
+
+run_calculator(stdin)</textarea><textarea class="stdin-default" hidden>3 4 + 2 *
+2 sqrt dup *
+1 2 3 4 5 + + + + s
+10 3 /
+2 0.5 ^ inv
+5 1 2 + 4 * + 3 -
+1 +
+2 3 swap - p
+4 hello *
+9 neg sqrt
+</textarea></div>
+<p><strong>Structure.</strong> The calculator state is a <code>Vector{Float64}</code> used as a stack: <code>push!</code> adds at the end and <code>pop!</code> removes and returns the last element, both in constant time. (Functions whose names end in <code>!</code> modify their arguments: a Julia convention, Module 3.)</p>
+<p><strong>Tables of operations.</strong> <code>BINARY</code> and <code>UNARY</code> are dictionaries (Module 5) from the token to the <strong>function</strong> that implements it: in Julia, <code>+</code>, <code>sqrt</code> and <code>inv</code> are ordinary values that can be stored and called later, so <code>BINARY["*"](a, b)</code> is just <code>*(a, b)</code>. Adding an operator is one entry in a table instead of another branch. <code>const</code> marks these globals as never being reassigned, so code using them stays fast (Module 15).</p>
+<p><strong>Popping in the right order.</strong> For <code>a b -</code>, the value pushed first is <code>a</code>, but <code>pop!</code> returns the <em>last</em> value, so <code>b</code> must be popped first. Getting this backwards is the classic RPN bug (it would compute <code>b - a</code>).</p>
+<p><strong>Error handling.</strong> <code>need</code> checks the stack depth and calls <code>error(msg)</code>, which throws an <code>ErrorException</code> carrying the message. <code>tryparse(Float64, tok)</code> returns <code>nothing</code> instead of throwing when a token isn't a number. In <code>run_calculator</code>, <code>try … catch e</code> (Module 11) catches the error for one line, reports it, and moves on to the next. <code>sprint(showerror, e)</code> turns any exception into the same message Julia would print. The line <code>e isa ErrorException || e isa DomainError || rethrow()</code> handles only the two kinds of error the calculator expects: our own <code>error(…)</code> calls, and the <code>DomainError</code> that <code>sqrt(-9.0)</code> throws for <code>9 neg sqrt</code>. Any <em>other</em> exception would be a bug in the calculator itself, and <code>rethrow()</code> passes it on so that it stops the program loudly instead of being hidden. (To get complex results instead, put <code>x -&gt; sqrt(complex(x))</code> in the <code>UNARY</code> table.)</p>
+<p><strong>Formatting.</strong> <code>enumerate</code> yields <code>(index, value)</code> pairs, so each line knows its number. <code>split(line)</code> splits on any run of whitespace. <code>rpad(line, 28)</code> pads the echo to 28 characters so the results line up.</p>
+<p><strong>Extensions to try.</strong> Add <code>sin</code>, <code>cos</code>, <code>exp</code>, <code>log</code> with one line each; add variables (<code>x =</code> stores the top of the stack in a dictionary, <code>x</code> pushes it); keep the stack across lines so that the calculator behaves like a real HP; and accept <code>pi</code> and <code>e</code> as constants (<code>π</code> and <code>ℯ</code> in Julia).</p></div></details>
+  <div class="module-done"><button class="btn" id="mark-done" data-mod="01-how-julia-works">Mark module as completed ✓</button></div>
+  <nav class="prevnext"><span></span><a class="next" href="../progress.html">See your progress →</a></nav>
+</article></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/memviz.js" defer></script>
+<script src="../assets/widgets.js" defer></script>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>
