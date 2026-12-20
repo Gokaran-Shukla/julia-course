@@ -341,7 +341,8 @@ X2 = [0.0 2^(1/6); 0.0 0.0; 0.0 0.0]           # two particles at the potential 
 X3 = [0.0 1.0 0.0; 0.0 0.0 1.0; 0.0 0.0 0.0]
 @check_close lj_energy(X3) 4 * (1 - 1) * 2 + 4 * (2.0^-6 - 2.0^-3) 1e-12
 Y = rand(3, 300) .* 10
-allocs(f, args...) = (f(args...); @allocated f(args...))
+const OUT = Ref(0.0)                                   # store the result without boxing it
+allocs(f, args...) = (OUT[] = f(args...); @allocated(OUT[] = f(args...)))
 @check_eq allocs(lj_energy, Y) 0
 @check_eq only(Base.return_types(lj_energy, (Matrix{Float64},))) Float64
 ref = sum(4 * (norm2^-6 - norm2^-3) for (i, j) in ((i, j) for j in 1:300 for i in 1:j-1)
