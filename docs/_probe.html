@@ -10,11 +10,34 @@ println(stderr, "to stderr")
 @test 1 + 1 == 2
 println("threads ", Threads.nthreads())
 x = [1,2,3]; x[5]`;
+function W(code, bt) {
+  const b64 = btoa(unescape(encodeURIComponent(code)));
+  return `import Base64
+let code = String(Base64.base64decode("${b64}"))
+  try
+    include_string(Main, code, "main.jl")
+  catch err
+    e = err isa LoadError ? err.error : err
+    ln = err isa LoadError ? err.line : 0
+    print(stderr, "ERROR: ")
+    showerror(stderr, e)
+    println(stderr)
+    ln > 0 && println(stderr, "  in main.jl, line ", ln)
+    ${bt ? 'Base.show_backtrace(stderr, catch_backtrace()); println(stderr)' : ''}
+    flush(stdout); flush(stderr)
+    exit(1)
+  end
+end`;
+}
 const SRCS = {
  hello: 'println("hello ", VERSION)',
  la: 'using LinearAlgebra, Printf\nA=[1.0 2;3 4]\n@printf("det = %.3f\\n", det(A))\nf(x)=x^2\n@show f(3)',
  err: 'x=[1,2,3]\nprintln(x[5])',
  test: 'using Test\n@testset "t" begin @test 1+1==2 end',
+ w1: W('x=[1,2,3]\nprintln("before")\nprintln(x[5])', false),
+ w2: W('x=[1,2,3]\nprintln("before")\nprintln(x[5])', true),
+ w3: W('function f(n)\n  n < 0 && throw(DomainError(n, "negative"))\n  sqrt(n)\nend\nprintln(f(4.0))\nf(-1)', false),
+ w4: W('println("hi")\nfoo(x = 1', false),
  loop: 'function s(n) t=0.0; for i in 1:n t+=sqrt(i) end; t end\nprintln(@elapsed s(10^8)); println(s(10^8))',
 };
 const which = (new URLSearchParams(location.search).get("src")||"").split(",").filter(Boolean);
