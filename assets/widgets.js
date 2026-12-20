@@ -543,38 +543,53 @@
     setup();
   };
 
-  /* Array sections: a(lo:hi:stride) in one or two dimensions */
+  /* Array slices: v[start:step:stop] in one or two dimensions (Julia syntax, `end` allowed) */
   W.slicer = (el, a) => {
-    el.innerHTML = `<div class="w-head"><span class="w-tag">Widget</span><b>Array sections</b></div>
-      <div class="w-row">Arrays: <code>v(1:12)</code> and <code>b(1:6, 1:6)</code>. Section:
-        <input class="w-in sl-in" type="text" value="${esc(a.expr || "b(2:5, 1:6:2)")}" size="22" spellcheck="false"></div>
-      <div class="w-row">${["v(3:9)", "v(::3)", "v(12:1:-2)", "b(2, :)", "b(:, 4)", "b(2:5, 1:6:2)", "b(6:1:-1, 1)", "b(::2, ::2)"].map((x) => `<button class="btn ghost small sl-ex">${x}</button>`).join(" ")}</div>
+    el.innerHTML = `<div class="w-head"><span class="w-tag">Widget</span><b>Array indexing and slicing</b></div>
+      <div class="w-row">Arrays: <code>v</code> with 12 elements and the 6×6 matrix <code>b</code>. Expression:
+        <input class="w-in sl-in" type="text" value="${esc(a.expr || "b[2:5, 1:2:6]")}" size="22" spellcheck="false"></div>
+      <div class="w-row">${["v[3:9]", "v[1:3:end]", "v[end:-2:1]", "v[[2, 5, 11]]", "b[2, :]", "b[:, 4]", "b[2:5, 1:2:6]", "b[end:-1:1, 1]", "b[1:2:end, 1:2:end]", "b[2:3, [1, 6]]"].map((x) => `<button class="btn ghost small sl-ex">${x}</button>`).join(" ")}</div>
       <div class="sl-out" style="margin:.5rem 0"></div>
-      <p class="muted small">A section <code>lo:hi:stride</code> selects lo, lo+stride, … not beyond hi; omitted parts default to the array's bounds and stride 1.
-      A plain index (like the <code>2</code> in <code>b(2, :)</code>) removes that dimension, so <code>b(2, :)</code> is a rank-1 array of 6 elements.
-      Sections are views of the original array: assigning to a section changes those elements of the array.</p>`;
+      <p class="muted small">A range <code>start:step:stop</code> selects start, start+step, … not beyond stop (<code>start:stop</code> has step 1); <code>:</code> alone selects the whole dimension and <code>end</code> is its last index.
+      An integer index (like the <code>2</code> in <code>b[2, :]</code>) drops that dimension, so <code>b[2, :]</code> is a <code>Vector</code> of 6 elements, while <code>b[2:2, :]</code> would be a 1×6 matrix.
+      Indexing with ranges <b>copies</b> the selected elements; <code>@view b[2, :]</code> returns a view that shares memory with <code>b</code>.</p>`;
     const inp = el.querySelector(".sl-in"), out = el.querySelector(".sl-out");
+    const num = (t, ub) => {
+      const e = t.replace(/\bend\b/g, String(ub)).trim();
+      if (!/^[-+*\d\s()]+$/.test(e)) throw new Error("bad index expression '" + t + "'");
+      const v = Function('"use strict";return (' + e + ")")();
+      if (!Number.isInteger(v)) throw new Error("bad index expression '" + t + "'");
+      return v;
+    };
     function parseSub(t, lb, ub) {
       t = t.trim();
-      if (!t.includes(":")) { const v = parseInt(t, 10); if (isNaN(v)) throw new Error("bad subscript '" + t + "'"); if (v < lb || v > ub) throw new Error(`index ${v} is out of bounds ${lb}:${ub}`); return { scalar: true, idx: [v] }; }
+      const chk = (x) => { if (x < lb || x > ub) throw new Error(`BoundsError: index ${x} is outside ${lb}:${ub}`); return x; };
+      if (t === ":") return { scalar: false, idx: Array.from({ length: ub }, (_, k) => k + 1) };
+      if (t.startsWith("[")) {
+        if (!t.endsWith("]")) throw new Error("unclosed [ in '" + t + "'");
+        return { scalar: false, idx: t.slice(1, -1).split(";").join(",").split(",").filter((x) => x.trim()).map((x) => chk(num(x, ub))) };
+      }
+      if (!t.includes(":")) return { scalar: true, idx: [chk(num(t, ub))] };
       const p = t.split(":"); if (p.length > 3) throw new Error("too many colons in '" + t + "'");
-      const st = p.length === 3 && p[2].trim() !== "" ? parseInt(p[2], 10) : 1;
-      if (!st || isNaN(st)) throw new Error("stride must be a non-zero integer");
-      const lo = p[0].trim() === "" ? (st > 0 ? lb : ub) : parseInt(p[0], 10);
-      const hi = p[1].trim() === "" ? (st > 0 ? ub : lb) : parseInt(p[1], 10);
-      if (isNaN(lo) || isNaN(hi)) throw new Error("bad bound in '" + t + "'");
+      const lo = num(p[0], ub), st = p.length === 3 ? num(p[1], ub) : 1, hi = num(p[p.length - 1], ub);
+      if (!st) throw new Error("the step must be non-zero");
       const idx = [];
-      for (let x = lo; st > 0 ? x <= hi : x >= hi; x += st) { if (x < lb || x > ub) throw new Error(`index ${x} is out of bounds ${lb}:${ub}`); idx.push(x); }
+      for (let x = lo; st > 0 ? x <= hi : x >= hi; x += st) idx.push(chk(x));
       return { scalar: false, idx };
     }
+    function splitTop(s) {          // split at commas that are not inside [ ]
+      const parts = []; let depth = 0, cur = "";
+      for (const ch of s) { if (ch === "[") depth++; if (ch === "]") depth--; if (ch === "," && depth === 0) { parts.push(cur); cur = ""; } else cur += ch; }
+      parts.push(cur); return parts;
+    }
     function render() {
-      const t = inp.value.replace(/\s+/g, "");
-      const mm = t.match(/^([vb])\((.*)\)$/i);
+      const t = inp.value.trim();
+      const mm = t.match(/^([vb])\s*\[(.*)\]$/);
       try {
-        if (!mm) throw new Error("write v(…) or b(…, …)");
-        const name = mm[1].toLowerCase(), subs = mm[2].split(",");
-        if (name === "v" && subs.length !== 1) throw new Error("v has rank 1: give one subscript");
-        if (name === "b" && subs.length !== 2) throw new Error("b has rank 2: give two subscripts");
+        if (!mm) throw new Error("write v[…] or b[…, …]");
+        const name = mm[1], subs = splitTop(mm[2]);
+        if (name === "v" && subs.length !== 1) throw new Error("v is a vector: give one index");
+        if (name === "b" && subs.length !== 2) throw new Error("b is a matrix: give two indices");
         const ub = name === "v" ? [12] : [6, 6];
         const S = subs.map((x, d) => parseSub(x, 1, ub[d]));
         const shape = S.filter((x) => !x.scalar).map((x) => x.idx.length);
@@ -583,14 +598,14 @@
         else for (const j of S[1].idx) for (const i of S[0].idx) sel.set(`${i},${j}`, ++ord);   // array element order
         let g = "";
         if (name === "v") {
-          g = `<div style="display:flex;gap:3px;flex-wrap:wrap">` + Array.from({ length: 12 }, (_, k) => k + 1).map((i) => cell(`v(${i})`, sel.get(`${i}`))).join("") + `</div>`;
+          g = `<div style="display:flex;gap:3px;flex-wrap:wrap">` + Array.from({ length: 12 }, (_, k) => k + 1).map((i) => cell(`v[${i}]`, sel.get(`${i}`))).join("") + `</div>`;
         } else {
           g = `<div style="display:grid;grid-template-columns:repeat(6,minmax(3.2rem,1fr));gap:3px">`;
-          for (let i = 1; i <= 6; i++) for (let j = 1; j <= 6; j++) g += cell(`b(${i},${j})`, sel.get(`${i},${j}`));
+          for (let i = 1; i <= 6; i++) for (let j = 1; j <= 6; j++) g += cell(`b[${i},${j}]`, sel.get(`${i},${j}`));
           g += `</div>`;
         }
-        const desc = shape.length === 0 ? "a scalar (every subscript is a single index)" : `rank ${shape.length}, shape [${shape.join(", ")}], ${shape.reduce((x, y) => x * y, 1)} elements`;
-        out.innerHTML = g + `<p class="small" style="margin:.4rem 0 0"><code>${esc(inp.value.trim())}</code> → ${desc}. Numbers show the order of the selected elements (array element order: first subscript fastest).</p>`;
+        const desc = shape.length === 0 ? "a single element (every index is an integer)" : shape.length === 1 ? `a Vector of ${shape[0]} elements` : `a ${shape.join("×")} Matrix (${shape[0] * shape[1]} elements)`;
+        out.innerHTML = g + `<p class="small" style="margin:.4rem 0 0"><code>${esc(inp.value.trim())}</code> → ${desc}. Numbers show the order of the selected elements in the result (column-major: first index fastest).</p>`;
       } catch (e) { out.innerHTML = `<p class="small" style="color:#c0392b">✗ ${esc(e.message)}</p>`; }
     }
     function cell(label, n) {

@@ -125,12 +125,21 @@ end
     async run(segs, { stdin = "", words = "", timeoutMs = 90000 } = {}) {
       if (typeof segs === "string") segs = [["main.jl", segs]];
       const t0 = performance.now();
-      const j = await fetchJSON(`https://godbolt.org/api/compiler/${GODBOLT_ID}/compile`, {
+      const req = {
         source: wrapper(segs, words), lang: "julia", allowStoreCodeDebug: false,
         options: { userArguments: "", executeParameters: { args: [], stdin },
           compilerOptions: { executorRequest: true, skipAsm: true, overrides: [] },
           filters: { execute: true, binary: false }, tools: [], libraries: [] },
-      }, timeoutMs);
+      };
+      const url = `https://godbolt.org/api/compiler/${GODBOLT_ID}/compile`;
+      let j;
+      for (let attempt = 1; ; attempt++) {
+        try { j = await fetchJSON(url, req, timeoutMs); break; }
+        catch (e) {            // busy server or a dropped connection: wait and try again, twice
+          if (attempt >= 3 || e.name === "AbortError") throw e;
+          await new Promise((res) => setTimeout(res, 4000 * attempt));
+        }
+      }
       if (!j.didExecute) {
         const b = j.buildResult || {};
         return { compiled: false, diag: [lines(b.stdout), lines(b.stderr), lines(j.stderr)].filter(Boolean).join("\n") || "Julia could not start.",

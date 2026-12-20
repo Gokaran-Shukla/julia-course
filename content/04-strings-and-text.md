@@ -15,7 +15,7 @@ s = "Hello"
 t = "world"
 println(s * ", " * t * "!")          # * concatenates strings (it is the "product" of strings)
 println("ab"^3)                      # ^ repeats: "ababab"
-println("$s, $t! 2 + 2 = $(2 + 2)")  # interpolation
+println("$s, $(t)! 2 + 2 = $(2 + 2)")  # interpolation; $(t)! because t! would be a name
 println(string("x = ", 1.5, ", n = ", 3))   # string() converts and concatenates anything
 println(length(s), " ", uppercase(s), " ", reverse(s))
 println(s[1], " ", s[end], " ", s[2:4])     # a Char, a Char, and a String
@@ -25,6 +25,7 @@ println("tab:\t| newline escaped: \\n | quote: \" | dollar: \$ | unicode: \u03b1
 
 - Julia uses `*` for concatenation, because string concatenation is non-commutative like multiplication (and `+` would suggest commutativity). `^` repeats.
 - `s[i]` is a **`Char`** (a single Unicode character, written `'a'`); `s[i:j]` is a `String`. `s[end]` is the last character.
+- In `"$(t)!"` the parentheses are needed because `!` can be part of a Julia name (`push!`), so `"$t!"` would look for a variable called `t!`.
 - Escapes are as in C: `\n`, `\t`, `\\`, `\"`, plus `\$` for a literal dollar sign and `\u03b1` for a Unicode code point.
 
 Two other literal forms are useful for longer text:
