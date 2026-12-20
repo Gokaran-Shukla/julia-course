@@ -8,7 +8,7 @@ summary: Concurrency versus parallelism; tasks (lightweight threads), @async, @s
 
 Modern computers have many cores, and a single-threaded program uses one of them. Julia supports three levels of parallelism with one coherent model: **tasks** for concurrency within a thread, **multithreading** for shared-memory parallelism across cores, and **distributed computing** across processes and machines. This module focuses on tasks and threads, which every laptop can use, and the discipline that keeps parallel programs correct.
 
-The examples marked "4 threads" start Julia with `-t 4`. The online runner has only two cores, so speed-ups there are modest; on your own machine start Julia with `julia -t auto` (as many threads as cores) and try them again.
+The examples marked "multithreaded" use several threads when there are several. The online runner gives each program **one thread**, so they run correctly there but without a speed-up, and the data race in 18.3 can't show itself. Copy them to your own machine and start Julia with `julia -t auto` (one thread per core) or `julia -t 4` to see the parallel behaviour.
 
 ## 18.1 Tasks: concurrency
 
@@ -90,7 +90,7 @@ function busy(n)                        # CPU-bound work
     return s
 end
 busy(10)
-n = 20_000_000
+n = 10_000_000
 t1 = @elapsed s1 = busy(n) + busy(n)
 t2 = @elapsed begin
     a = @spawn busy(n)                  # runs on any available thread
@@ -100,7 +100,7 @@ end
 println("serial: ", round(t1; digits=3), " s   two spawned tasks: ", round(t2; digits=3), " s   same: ", s1 == s2)
 ```
 
-`Threads.@spawn` creates a task that may run on any thread, in parallel with the current one. The two independent computations run simultaneously when two cores are available, so the time roughly halves.
+`Threads.@spawn` creates a task that may run on any thread, in parallel with the current one. The two independent computations run simultaneously when two threads and two cores are available, so the time roughly halves. (Online, with one thread, the two timings come out about equal: the tasks take turns.)
 
 For loops whose iterations are independent, `Threads.@threads` splits the iteration range among the threads:
 
@@ -179,7 +179,7 @@ function chunked_count(n)               # no shared state at all
     return sum(fetch, [(@spawn length(c)) for c in chunks])
 end
 n = 1_000_000
-println("racy:    ", racy_count(n), "   (expected $n; usually less, and different every run)")
+println("racy:    ", racy_count(n), "   (expected $n; with several threads usually less, different every run)")
 for f in (atomic_count, locked_count, chunked_count)
     f(10)
     t = @elapsed r = f(n)
@@ -468,5 +468,5 @@ tp = @elapsed rp = mc_integrate(f, 5, 4_000_000; parallel=true)
 
 **Physics of high dimensions.** The ball's volume is estimated as the fraction of the cube [−1, 1]ᵈ inside it times the cube's volume 2ᵈ. The exact values πᵈᐟ²/Γ(d/2 + 1) are 3.1416, 5.2638 and 2.5502 for d = 2, 5 and 10: in high dimensions almost all of a cube's volume lies in its corners, so the hit fraction (and the relative accuracy for a fixed number of samples) drops quickly, the curse of dimensionality in one table.
 
-**Speed-up.** Each chunk does independent CPU-bound work with no shared state, the ideal case for threads: on the two-core online runner the speed-up is at most about 2, and on a laptop with `julia -t auto` it grows with the number of cores until memory or the 64-chunk granularity limits it.
+**Speed-up.** Each chunk does independent CPU-bound work with no shared state, the ideal case for threads: online, with one thread, there is none, but on a laptop with `julia -t auto` the speed-up grows with the number of cores until memory or the 64-chunk granularity limits it.
 :::

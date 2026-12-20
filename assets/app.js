@@ -62,7 +62,9 @@
    * frames: Julia's full backtrace printer takes longer to compile than the run-time limit allows. */
   const GODBOLT_ID = "julia_1_11_9";
   const BACKEND = "Julia 1.11 (Compiler Explorer)";
-  const FLAG_ARGS = { threads: "-t 4", bounds: "--check-bounds=yes" };   // fence words, see tools/build.py
+  // Fence words (see tools/build.py) that would need extra command-line options.  None are passed: Compiler Explorer
+  // can't run a second, multithreaded Julia (it hangs or loses output), so "threads" examples run on one thread.
+  const FLAG_ARGS = {};
   const lines = (arr) => (arr || []).map((x) => x.text).join("\n").replace(/\x1b\[[0-9;]*[mK]/g, "");
   const b64 = (s) => { const u = new TextEncoder().encode(s); let b = ""; for (let i = 0; i < u.length; i += 0x8000) b += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(b); };
   const RUNTIME_ERR = /^ERROR: /m;

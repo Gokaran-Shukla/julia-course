@@ -52,7 +52,7 @@ SITE_TAGLINE = "Julia for science and engineering, from first program to expert:
 MD_EXT = ["tables", "sane_lists", "attr_list", "md_in_html"]
 KINDS = ("error", "warn", "exit", "norun")
 FLAG_WORDS = ("threads", "bounds")      # flag values live in assets/app.js
-FLAG_LABELS = {"threads": " · 4 threads", "bounds": " · --check-bounds=yes"}
+FLAG_LABELS = {"threads": " · multithreaded (1 thread online)", "bounds": " · --check-bounds=yes"}
 esc = html.escape
 
 
