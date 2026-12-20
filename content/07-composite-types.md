@@ -197,6 +197,15 @@ Interval(5, 2)
 
 Because the inner constructor is the *only* way to create an `Interval`, and the struct is immutable, **every `Interval` in the program is guaranteed valid**: functions receiving one never need to check `lo <= hi` again. This is the main reason for inner constructors; for convenience methods, prefer outer constructors.
 
+:::quiz single
+A struct `Temperature` has a single field `kelvin::Float64` and an inner constructor that throws if `kelvin < 0`. A colleague adds the outer constructor `Temperature(c::Celsius) = Temperature(c.value + 273.15)`. Can this outer constructor create a `Temperature` with a negative `kelvin` field?
+- [ ] yes, because outer constructors bypass inner constructors
+- [x] no: it calls `Temperature(x)`, which runs the inner constructor and its check
+- [ ] yes, if it calls `new` directly
+- [ ] only if the struct is mutable
+> Once a struct has an inner constructor, it replaces the default one, and `new` is available **only inside** the struct definition. Every outer constructor must therefore go through an inner constructor, so the invariant holds for every value of the type. (A *mutable* struct could still be modified after construction.)
+:::
+
 ### Keyword constructors and defaults: @kwdef
 
 Types with many fields, such as simulation parameters, are easier to construct by name with defaults. `Base.@kwdef` generates a keyword constructor:
