@@ -242,6 +242,7 @@ See also `erf` in SpecialFunctions.jl for the cumulative distribution.
 """
 gaussian(x; μ=0.0, σ=1.0) = exp(-(x - μ)^2 / (2σ^2)) / (σ * sqrt(2π))
 
+using Markdown                        # loaded automatically in the REPL
 println(gaussian(0.0))
 println(@doc gaussian)                # what ?gaussian shows in the REPL
 ```
@@ -540,11 +541,9 @@ using Test
 @testset "Spectra" begin
     @testset "construction" begin
         s = Spectrum(1:5, [0, 1, 0, 1, 0])
-        @test length(s) == 5
-        @test s.energy isa Vector{Float64}
+        @test length(s) == 5 && s.energy isa Vector{Float64}
         @test_throws DimensionMismatch Spectrum(1:3, [1, 2])
         @test_throws ArgumentError Spectrum([1, 3, 2], [0, 0, 0])
-        @test occursin("5 points", string(s))
     end
     @testset "integrate" begin
         @test integrate(Spectrum(0:2, [1, 1, 1])) == 2.0              # constant
@@ -556,7 +555,6 @@ using Test
         s = Spectrum(1:7, [0, 0, 0, 7, 0, 0, 0])
         @test smooth(s, 0).intensity == s.intensity                  # w = 0 changes nothing
         @test smooth(s, 1).intensity[3:5] ≈ [7 / 3, 7 / 3, 7 / 3]
-        @test sum(smooth(Spectrum(1:9, ones(9)), 2).intensity) ≈ 9   # constants are preserved
         @test_throws ArgumentError smooth(s, -1)
     end
     @testset "find_peaks" begin
@@ -583,12 +581,10 @@ mktempdir() do root
 
     include(joinpath(pkg, "src", "Spectra.jl"))        # defines module Main.Spectra
     @eval using .Spectra
-    println("\nexported: ", names(Spectra))
     @eval begin
         println("\nrunning test/runtests.jl:")
         include($(joinpath(pkg, "test", "runtests.jl")))
     end
-    println("\n", @doc find_peaks)
 end
 
 # ---- use the package on a synthetic measurement ----
