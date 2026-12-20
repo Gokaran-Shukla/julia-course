@@ -87,7 +87,7 @@ To solve **Ax = b**, write `x = A \ b` ("A divides b from the left"). Don't writ
 ```julia
 using LinearAlgebra, Random
 Random.seed!(1)
-n = 500
+n = 300
 A = randn(n, n) + n * I            # well conditioned
 b = randn(n)
 A \ b; inv(A) * b                  # compile first
@@ -102,16 +102,16 @@ For a general square matrix, `\` performs an **LU factorization** with partial p
 ```julia
 using LinearAlgebra, Random
 Random.seed!(2)
-n = 400
+n = 200
 A = randn(n, n) + n * I
 F = lu(A)                                  # an LU object: stores L, U and the permutation
 println(typeof(F))
 println("P*A ≈ L*U: ", A[F.p, :] ≈ F.L * F.U)
-bs = [randn(n) for _ in 1:50]
+bs = [randn(n) for _ in 1:20]
 lu(A); F \ bs[1]
-t_fact = @elapsed for b in bs; A \ b; end        # refactors 50 times
+t_fact = @elapsed for b in bs; A \ b; end        # refactors 20 times
 t_reuse = @elapsed for b in bs; F \ b; end       # factors once
-println("50 solves: refactoring ", round(t_fact * 1e3; digits=1), " ms, reusing F ", round(t_reuse * 1e3; digits=1), " ms")
+println("20 solves: refactoring ", round(t_fact * 1e3; digits=1), " ms, reusing F ", round(t_reuse * 1e3; digits=1), " ms")
 println("det from the factorization: ", det(F) ≈ det(A))
 ```
 
