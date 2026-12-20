@@ -85,7 +85,7 @@ let segs = [
         println(stderr)
         seen = 0
         for fr in stacktrace(catch_backtrace())
-            f = string(fr.file)
+            f = basename(string(fr.file))
             if f in files && f != "harness.jl" && seen < 8
                 println(stderr, "  [", seen += 1, "] ", fr.func, " at ", f, ":", fr.line)
             end

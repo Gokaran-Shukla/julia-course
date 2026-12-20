@@ -174,7 +174,7 @@ f(x) = 2x + 1
 @code_llvm debuginfo=:none f(3)
 ```
 
-The LLVM code multiplies by 2 with a shift (`shl`) and then adds 1, or folds both into a single address-computation instruction: exactly what a C compiler would emit for `2*x + 1`. `@code_native f(3)` shows the final x86 assembly. You don't need to read these to write Julia, but when a function is slower than you expect, `@code_warntype` and `@code_llvm` are where experts look (Module 15).
+The LLVM code multiplies by 2 with a left shift (`shl`) and then adds 1 with a bitwise `or`: after a shift the lowest bit is always 0, so or-ing in a 1 is the same as adding 1. Two instructions, exactly what a C compiler emits for `2*x + 1`. `@code_native f(3)` shows the final x86 assembly. You don't need to read these to write Julia, but when a function is slower than you expect, `@code_warntype` and `@code_llvm` are where experts look (Module 15).
 
 :::quiz multi
 Which statements about how Julia runs a function are true? (Select all that apply.)
@@ -191,21 +191,23 @@ Which statements about how Julia runs a function are true? (Select all that appl
 Compilation takes time, and it happens the first time each function is called. You can see it with `@time`, which prints how long an expression took, how much memory it allocated, and how much of the time was compilation:
 
 ```julia
-function sum_of_squares(n)
-    s = 0
+function harmonic(n)              # 1 + 1/2 + 1/3 + … + 1/n
+    s = 0.0
     for i in 1:n
-        s += i^2
+        s += 1 / i
     end
     return s
 end
 
-@time sum_of_squares(10)          # first call: includes compiling sum_of_squares for Int
-@time sum_of_squares(10)          # second call: just runs the machine code
-@time sum_of_squares(10_000_000)  # 10 million iterations: still well under a second
-println(sum_of_squares(10_000_000))
+n = 10
+@time harmonic(n)          # first call: includes compiling harmonic for an Int argument
+@time harmonic(n)          # second call: just runs the machine code
+n = 10_000_000
+@time harmonic(n)          # ten million iterations
+println(harmonic(n))
 ```
 
-The first call reports a noticeable time, most of it "compilation time"; the second takes microseconds. Ten million loop iterations then run in a few milliseconds: the loop has been compiled to a handful of machine instructions per iteration. (`10_000_000` is just `10000000`: underscores in number literals are ignored and make big numbers readable.)
+The first call reports a noticeable time, almost all of it "compilation time"; the second takes a few microseconds or less. Ten million loop iterations then run in a few tens of milliseconds: the loop has been compiled to a handful of machine instructions per iteration, as in C. (`10_000_000` is just `10000000`: underscores in number literals are ignored and make big numbers readable.)
 
 This is the **time-to-first-X** problem: interactive work pays a compilation cost the first time each function (and each package) is used. Julia 1.9+ caches compiled package code on disk, which removed most of it, and keeping a long-running REPL session (with Revise.jl) removes the rest. It is also why, throughout this course, timing examples **call a function once before measuring it**.
 

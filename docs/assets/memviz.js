@@ -38,15 +38,15 @@
 
   function stepHtml(st) {
     const frames = st.stack.map((f, i) => `<div class="mv-frame${i === st.stack.length - 1 ? " top" : ""}">` +
-      `<div class="mv-fname">${esc(f.name)}()</div>` +
+      `<div class="mv-fname">${f.name === "Main" ? "global scope (Main)" : esc(f.name) + "()"}</div>` +
       (f.vars.length ? f.vars.map((c) => rowHtml(c, `${f.name}.${c.name}`)).join("") : '<div class="mv-empty">no locals</div>') + `</div>`).join("");
     const heap = st.heap.map((c) => `<div class="mv-block${c.freed ? " freed" : ""}${c.changed ? " changed" : ""}" data-key="${esc(c.name)}">` +
-      `<div class="mv-bname">${esc(c.type)}${c.freed ? ' <span class="mv-freed">freed</span>' : ""}</div>` +
+      `<div class="mv-bname">${esc(c.type)}${c.freed ? ' <span class="mv-freed">unreachable: the GC will reclaim it</span>' : ""}</div>` +
       `<div class="mv-bbody">${valueHtml(c, c.name)}</div></div>`).join("");
     const stat = st.static.map((c) => rowHtml(c, c.name)).join("");
-    return `<div class="mv-col mv-stack"><div class="mv-title">Stack <span class="muted">(grows ↓)</span></div>${frames || '<div class="mv-empty">empty</div>'}</div>` +
-      `<div class="mv-col mv-right"><div class="mv-title">Heap</div>${heap || '<div class="mv-empty">nothing allocated</div>'}` +
-      (stat ? `<div class="mv-title">Static data</div><div class="mv-frame static">${stat}</div>` : "") + `</div>`;
+    return `<div class="mv-col mv-stack"><div class="mv-title">Variables <span class="muted">(names bound to values; each function call has its own)</span></div>${frames || '<div class="mv-empty">empty</div>'}</div>` +
+      `<div class="mv-col mv-right"><div class="mv-title">Heap objects</div>${heap || '<div class="mv-empty">nothing allocated</div>'}` +
+      (stat ? `<div class="mv-title">Constants</div><div class="mv-frame static">${stat}</div>` : "") + `</div>`;
   }
 
   function drawArrows(memEl, svg) {

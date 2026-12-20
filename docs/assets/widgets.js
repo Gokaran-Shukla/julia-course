@@ -28,8 +28,8 @@
       }
       bitsEl.innerHTML = h;
       const hex = u.toString(16).toUpperCase().padStart(bits / 4, "0");
-      read.innerHTML = `<div><b>unsigned</b> <code>uint${bits}_t</code> = <span class="big">${u}</span></div>
-        <div><b>signed</b> <code>int${bits}_t</code> = <span class="big">${s}</span></div>
+      read.innerHTML = `<div><b>unsigned</b> <code>UInt${bits}</code> = <span class="big">${u}</span></div>
+        <div><b>signed</b> <code>Int${bits}</code> = <span class="big">${s}</span></div>
         <div><b>hex</b> = <code>0x${hex}</code> &nbsp; <b>range</b> signed [${-(1n << BigInt(bits - 1))}, ${(1n << BigInt(bits - 1)) - 1n}], unsigned [0, ${mask()}]</div>`;
       bitsEl.querySelectorAll(".w-bit").forEach((b) => (b.onclick = () => { val ^= 1n << BigInt(+b.dataset.i); inp.value = val; render(); }));
     }
@@ -45,7 +45,7 @@
   /* -------------------------------------------- IEEE-754 float */
   W.floatbits = (el, a) => {
     const buf = new DataView(new ArrayBuffer(4));
-    el.innerHTML = `<div class="w-head"><span class="w-tag">Widget</span><b>IEEE-754 single precision (float)</b></div>
+    el.innerHTML = `<div class="w-head"><span class="w-tag">Widget</span><b>IEEE-754 single precision (Float32)</b></div>
       <div class="w-row">Value <input class="w-in" type="text" value="${esc(a.value || "0.1")}" size="18">
       ${["0.1", "1", "-2.5", "3.14159", "16777217", "1e-45", "inf", "nan"].map((v) => `<button class="cbtn w-pre">${v}</button>`).join("")}</div>
       <div class="w-bits fbits"></div><div class="w-read"></div><p class="muted small">Click bits to flip them. Blue = sign, orange = 8 exponent bits (bias 127), green = 23 fraction bits.</p>`;
@@ -166,7 +166,7 @@
   W.bitops = (el, a) => {
     let x = +(a.a || 0b10110110), y = +(a.b || 0b01101100), op = a.op || "&", sh = 2;
     el.innerHTML = `<div class="w-head"><span class="w-tag">Widget</span><b>Bitwise operators on 8-bit values</b></div>
-      <div class="w-row"><code>uint8_t a =</code> <input class="w-a" size="6" value="${x}"> <code>b =</code> <input class="w-b" size="6" value="${y}">
+      <div class="w-row"><code>a::UInt8 =</code> <input class="w-a" size="6" value="${x}"> <code>b =</code> <input class="w-b" size="6" value="${y}">
       operator <select class="w-op">${["&", "|", "^", "~a", "a << n", "a >> n"].map((o) => `<option ${o === op ? "selected" : ""}>${o}</option>`).join("")}</select>
       <span class="w-shw">n = <input class="w-n" type="number" min="0" max="7" value="${sh}" style="width:3.5em"></span></div><div class="w-ops"></div>`;
     const out = el.querySelector(".w-ops");
@@ -403,13 +403,13 @@
   W.cachesim = (el, a) => {
     const R = +(a.rows || 8), C = +(a.cols || 16);
     el.innerHTML = `<div class="w-head"><span class="w-tag">Widget</span><b>Cache simulator: traversal order vs. cache hits</b></div>
-      <div class="w-row">order <select class="cs-ord"><option value="row">row by row: a[i][j], j inner</option><option value="col">column by column: a[i][j], i inner</option><option value="blk">blocked 4×4 tiles</option></select>
+      <div class="w-row">order <select class="cs-ord"><option value="row">row by row: a[i, j], j inner</option><option value="col">column by column: a[i, j], i inner</option><option value="blk">blocked 4×4 tiles</option></select>
       cache line <select class="cs-line"><option value="4">16 B (4 ints)</option><option value="8">32 B (8 ints)</option><option value="16" selected>64 B (16 ints)</option></select>
       cache holds <select class="cs-cap"><option>2</option><option selected>4</option><option>8</option></select> lines (LRU)</div>
       <div class="w-row"><button class="cbtn cs-reset">⏮</button><button class="cbtn cs-step">Step ▶</button><button class="cbtn cs-play">▶ Play</button><button class="cbtn cs-all">Run all</button> <span class="cs-stat small"></span></div>
       <div class="cs-grid" style="grid-template-columns:repeat(${C},1fr)"></div>
       <div class="cs-cache small"></div>
-      <p class="muted small">int a[${R}][${C}] in row-major order: each tint band is one cache line. A <b class="t-bad">miss</b> loads the whole line from memory (~100 ns); later accesses to the same line are <b class="t-good">hits</b> (~1 ns) — until the line is evicted.</p>`;
+      <p class="muted small">A ${R}×${C} array of Int32 stored <b>row by row</b> (as in C or NumPy; Julia stores <b>column by column</b>, so for Julia arrays swap the roles of i and j): each tint band is one cache line. A <b class="t-bad">miss</b> loads the whole line from memory (~100 ns); later accesses to the same line are <b class="t-good">hits</b> (~1 ns) — until the line is evicted.</p>`;
     let order = [], k = 0, cache = [], hits = 0, misses = 0, state = [], timer = null;
     const grid = el.querySelector(".cs-grid"), stat = el.querySelector(".cs-stat"), cv = el.querySelector(".cs-cache");
     const L = () => +el.querySelector(".cs-line").value, CAP = () => +el.querySelector(".cs-cap").value;
@@ -479,15 +479,15 @@
   /* Column-major storage: how a(i,j) is laid out, and what each loop order does to the memory access stride */
   W.colmajor = (el, a) => {
     el.innerHTML = `<div class="w-head"><span class="w-tag">Widget</span><b>Column-major arrays and loop order</b></div>
-      <div class="w-row">real(dp) :: a(<select class="cm-m">${[2, 3, 4, 5, 6].map((n) => `<option${n === +(a.m || 4) ? " selected" : ""}>${n}</option>`).join("")}</select>,
+      <div class="w-row">a = zeros(Float64, <select class="cm-m">${[2, 3, 4, 5, 6].map((n) => `<option${n === +(a.m || 4) ? " selected" : ""}>${n}</option>`).join("")}</select>,
         <select class="cm-n">${[2, 3, 4, 5, 6, 8].map((n) => `<option${n === +(a.n || 5) ? " selected" : ""}>${n}</option>`).join("")}</select>)
-        &nbsp; loop order <select class="cm-ord"><option value="ji">do j … do i … a(i,j)  (inner index first: good)</option><option value="ij">do i … do j … a(i,j)  (inner index last: bad)</option></select></div>
+        &nbsp; loop order <select class="cm-ord"><option value="ji">for j … for i … a[i,j]  (first index innermost: good)</option><option value="ij">for i … for j … a[i,j]  (last index innermost: bad)</option></select></div>
       <div class="w-row"><button class="btn small cm-step">Step ▶</button> <button class="btn small cm-play">▶ Play</button> <button class="btn ghost small cm-reset">reset</button>
         <span class="cm-stat muted small"></span></div>
       <div class="cm-grid" style="display:grid;gap:3px;margin:.5rem 0"></div>
-      <div class="muted small">Memory, in address order (8-byte reals; a cache line holds 4 of them, shaded in groups):</div>
+      <div class="muted small">Memory, in address order (8-byte Float64s; a cache line holds 4 of them, shaded in groups):</div>
       <div class="cm-mem" style="display:flex;flex-wrap:wrap;gap:2px;margin:.35rem 0"></div>
-      <p class="muted small">Fortran stores arrays <b>column by column</b>: a(1,1), a(2,1), … a(m,1), then a(1,2) … The first index varies fastest.
+      <p class="muted small">Julia (like Fortran and MATLAB) stores arrays <b>column by column</b>: a[1,1], a[2,1], … a[m,1], then a[1,2] … The first index varies fastest.
       Make the <b>first</b> index the <b>innermost</b> loop so that consecutive iterations touch neighbouring addresses (stride 1).
       The opposite order jumps m elements at every step and, for large arrays, misses the cache on almost every access.</p>`;
     const q = (c) => el.querySelector(c);
@@ -503,7 +503,7 @@
       const g = q(".cm-grid"); g.style.gridTemplateColumns = `repeat(${n}, minmax(3.2rem, 1fr))`;
       let gh = "";
       for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++)
-        gh += `<div class="cm-c" data-i="${i}" data-j="${j}" style="border:1px solid var(--line,#ccc);border-radius:4px;padding:.2rem;text-align:center;font:12px monospace">a(${i},${j})<br><span class="muted">@${(j - 1) * m + (i - 1)}</span></div>`;
+        gh += `<div class="cm-c" data-i="${i}" data-j="${j}" style="border:1px solid var(--line,#ccc);border-radius:4px;padding:.2rem;text-align:center;font:12px monospace">a[${i},${j}]<br><span class="muted">@${(j - 1) * m + (i - 1)}</span></div>`;
       g.innerHTML = gh;
       let mh = "";
       for (let off = 0; off < m * n; off++) {
@@ -530,7 +530,7 @@
       gc.style.background = hit ? "rgba(46,160,67,.25)" : "rgba(218,54,51,.22)"; gc.style.outline = "2px solid #2856b6";
       mc.style.outline = "2px solid #2856b6"; mc.style.background = hit ? "rgba(46,160,67,.35)" : "rgba(218,54,51,.3)";
       k++;
-      stat(`a(${i},${j}) at offset ${off}: ${hit ? "cache hit" : "MISS"}${stride ? " · " + stride : ""}`);
+      stat(`a[${i},${j}] at offset ${off}: ${hit ? "cache hit" : "MISS"}${stride ? " · " + stride : ""}`);
     }
     q(".cm-step").onclick = step;
     q(".cm-play").onclick = () => {
