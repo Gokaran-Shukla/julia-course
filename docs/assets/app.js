@@ -104,7 +104,9 @@ end
     return `import Base64
 let f = tempname() * ".jl"
     write(f, String(Base64.base64decode("${b64(body)}")))
-    p = run(pipeline(ignorestatus(\`\$(Base.julia_cmd()) --startup-file=no ${args} \$f\`), stdin=stdin, stdout=stdout, stderr=stderr))
+    o = IOBuffer(); e = IOBuffer()     # collect the output, then pass it on (inherited streams lose lines there)
+    p = run(pipeline(ignorestatus(\`\$(Base.julia_cmd()) --startup-file=no ${args} \$f\`), stdin=stdin, stdout=o, stderr=e))
+    write(stdout, take!(o)); write(stderr, take!(e)); flush(stdout); flush(stderr)
     exit(p.exitcode)
 end
 `;

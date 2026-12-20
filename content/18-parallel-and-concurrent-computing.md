@@ -61,8 +61,11 @@ println("sum of squares 1..10 = ", total)
 jobs = Channel{Int}(32)
 results = Channel{Tuple{Int,Int}}(32)
 for w in 1:3                            # three worker tasks share one job queue
-    errormonitor(@async for j in jobs
-        put!(results, (w, j * j))
+    errormonitor(@async begin
+        for j in jobs
+            put!(results, (w, j * j))
+            yield()                     # let the other workers take a turn
+        end
     end)
 end
 foreach(j -> put!(jobs, j), 1:9); close(jobs)
@@ -329,7 +332,7 @@ Write `phistogram(data, edges; ntasks=4)` that counts how many values fall into 
 function phistogram(data, edges; ntasks=4)
     counts = zeros(Int, length(edges) - 1)
     Threads.@threads for x in data
-        k = searchsortedlast(edges, x)
+        k = searchsortedfirst(edges, x)
         1 <= k < length(edges) && (counts[k] += 1)      # shared counts: a data race
     end
     return counts
@@ -366,7 +369,7 @@ serial = [count(x -> edges[k] <= x < edges[k+1], data) for k in 1:length(edges)-
 check_done()
 ```
 
-**Line by line.** The serial work is isolated in `count_chunk`, which owns its `counts` vector, so no two tasks ever write to the same memory. `searchsortedlast(edges, x)` returns the index of the last edge ≤ x by binary search, which is the bin number for values inside the range; values below the first edge give 0 and values at or above the last edge give `length(edges)`, both excluded by the test `1 <= k < length(edges)`. `sum` over the fetched vectors adds them element-wise into the final histogram. The starter has two bugs that the online runner can't always reveal with one thread but that appear on several: the shared `counts[k] += 1` is a data race that loses counts. Splitting the work by chunk is faster than a lock or atomics because the tasks never wait for each other.
+**Line by line.** The serial work is isolated in `count_chunk`, which owns its `counts` vector, so no two tasks ever write to the same memory. `searchsortedlast(edges, x)` returns the index of the last edge ≤ x by binary search, which is the bin number for values inside the range; values below the first edge give 0 and values at or above the last edge give `length(edges)`, both excluded by the test `1 <= k < length(edges)`. `sum` over the fetched vectors adds them element-wise into the final histogram. The starter has two bugs. `searchsortedfirst` returns the first edge ≥ x, which puts most values one bin too high. The shared `counts[k] += 1` is a data race: with several threads it loses counts, but not on every run, so a test can't rely on catching it. That's why races are dangerous. Splitting the work by chunk is faster than a lock or atomics because the tasks never wait for each other.
 :::
 
 ## Challenge questions
@@ -424,7 +427,7 @@ end
 
 function mc_integrate(f, d, N; nchunks=64, seed=1, parallel=true)
     per = cld(N, nchunks)
-    run_chunk(c) = chunk_sums(f, d, per, Xoshiro(seed, c))      # (seed, chunk) → a distinct stream
+    run_chunk(c) = chunk_sums(f, d, per, Xoshiro(seed * 1_000_003 + c))   # (seed, chunk) → a distinct stream
     parts = parallel ? fetch.([(@spawn run_chunk(c)) for c in 1:nchunks]) : map(run_chunk, 1:nchunks)
     n = per * nchunks
     s = sum(first, parts)
@@ -459,7 +462,7 @@ tp = @elapsed rp = mc_integrate(f, 5, 4_000_000; parallel=true)
         ts, tp, ts / tp, nthreads(), rs.estimate == rp.estimate)
 ```
 
-**Reproducibility.** Each chunk creates `Xoshiro(seed, c)`, a generator whose stream is determined by the seed and the chunk number alone. The number of chunks is fixed (64), independent of the thread count, so the same samples are drawn in the same chunks whether they run on 1 thread or 64, and the serial and parallel results are bit-for-bit identical, which the last line checks. This is the property that makes parallel Monte Carlo results debuggable and publishable.
+**Reproducibility.** Each chunk creates `Xoshiro(seed * 1_000_003 + c)`, a generator whose stream is determined by the seed and the chunk number alone (Xoshiro passes its integer seed through SHA-256, so neighbouring seeds give unrelated streams). The number of chunks is fixed (64), independent of the thread count, so the same samples are drawn in the same chunks whether they run on 1 thread or 64, and the serial and parallel results are bit-for-bit identical, which the last line checks. This is the property that makes parallel Monte Carlo results debuggable and publishable.
 
 **Error bars.** Each chunk returns the sums of f and f², so the combined mean and variance give the **standard error** σ/√n: an estimate is only meaningful with its error bar. The π estimate typically lands within one or two standard errors of the true value, as it should.
 
