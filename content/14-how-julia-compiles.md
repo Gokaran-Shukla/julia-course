@@ -138,7 +138,7 @@ display(@code_typed use(3))
 
 `total_area` compiles to `return 15.707963267948966`: the compiler evaluated the entire function at compile time. `use(3)` shows `square` inlined into a multiplication, while `cube` remains a call (`invoke cube(…)`). Julia inlines automatically based on a cost model; `@inline` and `@noinline` override it. In practice you rarely need either: small functions are inlined anyway, which is why Julia programmers write many small functions without paying for them.
 
-The compiler also tracks the **effects** of each function (does it throw? does it write to memory? does it always terminate?). Functions proved pure and terminating can be **evaluated at compile time** when called with constant arguments, which is what happened to `fib_slow(30)` in Module 3, where the timing came out as nanoseconds until the argument was made a variable.
+The compiler also tracks the **effects** of each function (does it throw? does it write to memory? is its result always the same for the same arguments?), which `Base.infer_effects(f, argtypes)` displays. Calls to functions it can prove pure may be **evaluated at compile time** when all their arguments are constants, which is what happened to `fib_slow(30)` in Module 3, where the timing came out as nanoseconds until the argument was made a variable.
 
 ```julia
 fib(n) = n <= 2 ? 1 : fib(n - 1) + fib(n - 2)
@@ -147,7 +147,6 @@ fib30()
 println("constant argument: ", @elapsed(fib30()), " s")    # computed while compiling fib30
 n = 30
 println("variable argument: ", @elapsed(fib(n)), " s")     # computed at run time
-println(Base.infer_effects(fib, (Int,)))
 ```
 
 ## 14.5 World age and redefinition
@@ -162,7 +161,7 @@ end
 println(define_and_call())
 ```
 
-```julia warn
+```julia
 function define_and_call_latest()
     @eval newly_defined2(x) = x + 100
     return Base.invokelatest(newly_defined2, 1)   # look the method up in the latest world
@@ -175,7 +174,7 @@ g(x) = 10                                         # redefine g: h's compiled cod
 println(h(0))                                     # recompiled against the new g
 ```
 
-`Base.invokelatest` performs a dynamic call in the newest world (slower, but correct); the top level of a script or REPL always runs in the latest world. Redefining `g` in a script prints a `WARNING: Method definition … overwritten`, because in a file that is usually a mistake (two definitions of the same method); in the REPL, redefining is normal and silent. Invalidation is also a source of latency: loading a package that adds methods to widely used Base functions can invalidate a lot of already-compiled code, which then has to be compiled again. Package authors measure and reduce this with SnoopCompile.jl.
+`Base.invokelatest` performs a dynamic call in the newest world (slower, but correct); the top level of a script or REPL always runs in the latest world. Invalidation is also a source of latency: loading a package that adds methods to widely used Base functions can invalidate a lot of already-compiled code, which then has to be compiled again. Package authors measure and reduce this with SnoopCompile.jl.
 
 ## 14.6 Latency: compile time versus run time
 
@@ -381,12 +380,23 @@ struct Profile
     instances::Int
 end
 
+const SINK = Ref{Any}(nothing)        # storing results stops the compiler from deleting "unused" calls
+
+function timed_ms(f, args)
+    t0 = time_ns()
+    r = f(args...)
+    t1 = time_ns()
+    SINK[] = r
+    return (t1 - t0) / 1e6
+end
+
 function profile(name, f, args; reps=7)
     s1 = @timed f(args...)
-    runs = [(@timed f(args...)).time for _ in 1:reps]
+    SINK[] = s1.value
+    runs = [timed_ms(f, args) for _ in 1:reps]
     rt = Base.return_types(f, Tuple{map(typeof, args)...})
     ninst = sum(m -> length(collect(Base.specializations(m))), methods(f))
-    return Profile(name, 1e3 * s1.time, 1e3 * s1.compile_time, 1e3 * median(runs),
+    return Profile(name, 1e3 * s1.time, 1e3 * s1.compile_time, median(runs),
                    length(rt) == 1 ? rt[1] : Union{rt...}, ninst)
 end
 
@@ -454,7 +464,7 @@ for mi in Base.specializations(only(methods(scale_stable)))
 end
 ```
 
-**Measuring.** `@timed` returns a named tuple with the elapsed `time` and the `compile_time` spent compiling during the call. The first call includes compilation; the **median** of several later calls is a robust estimate of the steady-state run time (the minimum is also common; the mean is distorted by occasional slow runs).
+**Measuring.** `@timed` returns a named tuple with the elapsed `time`, the `compile_time` spent compiling during the call, and the result `value`. The first call includes compilation; the **median** of several later calls is a robust estimate of the steady-state run time (the minimum is also common; the mean is distorted by occasional slow runs). Every result is stored in the global `SINK`: if a pure function's result were never used, the compiler would be entitled to delete the call entirely, and the benchmark would measure nothing (an early version of this profiler reported 0.000 ms for exactly that reason).
 
 **Asking the compiler.** `Base.return_types(f, argtypes)` runs type inference for the given argument types and returns the inferred return types (one per matching method); a non-concrete result means callers can't be fully specialised. `Base.specializations(m)` lists the method instances compiled so far for a method, so the profiler can count how many specialisations each function produced.
 
