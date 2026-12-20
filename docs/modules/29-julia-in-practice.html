@@ -197,7 +197,7 @@ println(&quot;result: &quot;, mean_of_squares([1, 2, 3]))
 println(&quot;which method: &quot;, @which mean_of_squares([1.0]))</textarea></div>
 <h2 id="29-5-profiling"><a class="anchor" href="#29-5-profiling">#</a>29.5 Profiling</h2>
 <p>Never optimise without measuring. The <code>Profile</code> standard library samples the call stack periodically while code runs; functions where many samples land are where time goes. In the REPL, view the results as a <strong>flame graph</strong> with ProfileView.jl or the VS Code extension; in text, <code>Profile.print</code>:</p>
-<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">Profile</span>
+<div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">Profile</span>
 </span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">slow_part</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
 </span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span>
 </span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="n">n</span>
@@ -216,7 +216,7 @@ println(&quot;which method: &quot;, @which mean_of_squares([1.0]))</textarea></d
 </span><span class="ln"><span class="n">work</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="w">                                    </span><span class="c"># compile first</span>
 </span><span class="ln"><span class="n">Profile</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="o">^</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="n">delay</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.001</span><span class="p">)</span><span class="w">       </span><span class="c"># a small sample buffer (the default one takes ~80 MB)</span>
 </span><span class="ln"><span class="n">Profile</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
-</span><span class="ln"><span class="nd">@profile</span><span class="w"> </span><span class="n">work</span><span class="p">(</span><span class="mi">100_000</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@profile</span><span class="w"> </span><span class="n">work</span><span class="p">(</span><span class="mi">300_000</span><span class="p">)</span>
 </span><span class="ln"><span class="n">Profile</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="n">format</span><span class="o">=</span><span class="ss">:flat</span><span class="p">,</span><span class="w"> </span><span class="n">sortedby</span><span class="o">=</span><span class="ss">:count</span><span class="p">,</span><span class="w"> </span><span class="n">mincount</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span><span class="w"> </span><span class="n">noisefloor</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 </span></code></pre><textarea class="raw" hidden>using Profile
 function slow_part(n)
@@ -237,8 +237,29 @@ work(n) = slow_part(n) + fast_part(10n)
 work(10)                                    # compile first
 Profile.init(n = 10^5, delay = 0.001)       # a small sample buffer (the default one takes ~80 MB)
 Profile.clear()
-@profile work(100_000)
+@profile work(300_000)
 Profile.print(format=:flat, sortedby=:count, mincount=50, noisefloor=2)</textarea></div>
+<p>A typical result on a laptop (abridged; the online runner can't run the profiler's symbol lookup within its memory limit, so this example is shown rather than run):</p>
+<div class="code" data-lang="text" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Output</span><span class="code-actions"></span></div><pre><code><span class="ln"> Count  Overhead File                    Line Function
+</span><span class="ln"> =====  ======== ====                    ==== ========
+</span><span class="ln">    57        57 @Base/array.jl           987 setindex!
+</span><span class="ln">    64         0 @Random/src/Random.jl    279 rand
+</span><span class="ln">    71         0 @Base/math.jl           1531 sin
+</span><span class="ln">    74         0 main.jl                   12 fast_part
+</span><span class="ln">    91         0 @Base/broadcast.jl       872 materialize
+</span><span class="ln">   169         0 main.jl                    5 slow_part(n::Int64)
+</span><span class="ln">   244         0 main.jl                   16 work(n::Int64)
+</span><span class="ln"> Total snapshots: 250.
+</span></code></pre><textarea class="raw" hidden> Count  Overhead File                    Line Function
+ =====  ======== ====                    ==== ========
+    57        57 @Base/array.jl           987 setindex!
+    64         0 @Random/src/Random.jl    279 rand
+    71         0 @Base/math.jl           1531 sin
+    74         0 main.jl                   12 fast_part
+    91         0 @Base/broadcast.jl       872 materialize
+   169         0 main.jl                    5 slow_part(n::Int64)
+   244         0 main.jl                   16 work(n::Int64)
+ Total snapshots: 250.</textarea></div>
 <p>In the flat report, the <code>Count</code> column is the number of samples in each function (including its callees), so <code>slow_part</code> and the array operations inside it dominate. <strong>Allocation profiling</strong> (<code>Profile.Allocs.@profile</code>, visualised with PProf.jl) finds where memory is allocated, and <code>@time</code>/<code>@allocated</code> (Module 15) confirm improvements. For reliable micro-benchmarks use <strong>BenchmarkTools.jl</strong> (<code>@btime</code>, <code>@benchmark</code>), which runs code many times and reports minimum and median times.</p>
 <h2 id="29-6-documentation-and-reproducibility"><a class="anchor" href="#29-6-documentation-and-reproducibility">#</a>29.6 Documentation and reproducibility</h2>
 <p><strong>Docstrings</strong> placed before a definition are shown by <code>?name</code> in the REPL and collected by <strong>Documenter.jl</strong> into a website. A good docstring states the signature, what the function does, the meaning of arguments and return values, and gives an example; examples written as <code>jldoctest</code> blocks are run as tests by Documenter, so the documentation can't silently go out of date.</p>

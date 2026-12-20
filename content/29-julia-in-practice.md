@@ -135,7 +135,7 @@ println("which method: ", @which mean_of_squares([1.0]))
 
 Never optimise without measuring. The `Profile` standard library samples the call stack periodically while code runs; functions where many samples land are where time goes. In the REPL, view the results as a **flame graph** with ProfileView.jl or the VS Code extension; in text, `Profile.print`:
 
-```julia
+```julia norun
 using Profile
 function slow_part(n)
     s = 0.0
@@ -155,8 +155,23 @@ work(n) = slow_part(n) + fast_part(10n)
 work(10)                                    # compile first
 Profile.init(n = 10^5, delay = 0.001)       # a small sample buffer (the default one takes ~80 MB)
 Profile.clear()
-@profile work(100_000)
+@profile work(300_000)
 Profile.print(format=:flat, sortedby=:count, mincount=50, noisefloor=2)
+```
+
+A typical result on a laptop (abridged; the online runner can't run the profiler's symbol lookup within its memory limit, so this example is shown rather than run):
+
+```text
+ Count  Overhead File                    Line Function
+ =====  ======== ====                    ==== ========
+    57        57 @Base/array.jl           987 setindex!
+    64         0 @Random/src/Random.jl    279 rand
+    71         0 @Base/math.jl           1531 sin
+    74         0 main.jl                   12 fast_part
+    91         0 @Base/broadcast.jl       872 materialize
+   169         0 main.jl                    5 slow_part(n::Int64)
+   244         0 main.jl                   16 work(n::Int64)
+ Total snapshots: 250.
 ```
 
 In the flat report, the `Count` column is the number of samples in each function (including its callees), so `slow_part` and the array operations inside it dominate. **Allocation profiling** (`Profile.Allocs.@profile`, visualised with PProf.jl) finds where memory is allocated, and `@time`/`@allocated` (Module 15) confirm improvements. For reliable micro-benchmarks use **BenchmarkTools.jl** (`@btime`, `@benchmark`), which runs code many times and reports minimum and median times.
