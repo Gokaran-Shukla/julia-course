@@ -428,7 +428,7 @@ for n in (10, 20, 40, 80, 160, 320)
     global prev = err
 end
 
-n = 2000
+n = 600
 x, u, A, f = poisson(n)
 dense = Matrix(A)
 A \ f; dense \ f                                    # compile both
@@ -445,5 +445,5 @@ t_dense = @elapsed u2 = dense \ f
 
 **Physics and numerical analysis.** The second-difference operator (−u_{i−1} + 2u_i − u_{i+1})/h² approximates −u″ with error O(h²). With f = π² sin(πx) the exact solution is sin(πx), and the table shows the maximum error dropping by a factor of about 4 each time h is halved: second-order convergence, the signature of a correct implementation.
 
-**Speed.** For n = 2000 the tridiagonal solve takes microseconds, while the dense LU factorisation of a 2000 × 2000 matrix does about 5 × 10⁹ floating-point operations, even with optimised LAPACK, and stores 4 million numbers instead of 3999. The standard library's `LinearAlgebra.SymTridiagonal` type is this same idea, used by the eigenvalue solvers in Module 19.
+**Speed.** For n = 600 the tridiagonal solve takes microseconds, while the dense LU factorisation of the 600 × 600 matrix does about (2/3)n³ ≈ 1.4 × 10⁸ floating-point operations, even with optimised LAPACK, and stores 360 000 numbers instead of 1199. The gap grows like n²: at n = 10⁵ (a modest 1-D grid) the dense matrix would need 80 GB. The standard library's `LinearAlgebra.SymTridiagonal` type is this same idea, used by the eigenvalue solvers in Module 19.
 :::

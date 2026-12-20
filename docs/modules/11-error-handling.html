@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Error Handling · Julia Mastery</title>
+<meta name="description" content="An interactive Julia course for science and engineering, from beginner to expert, with tutorials, diagrams and step-by-step memory visualizations, single- and multiple-answer quizzes and an auto-graded exercise for every concept, and an ambitious project after every module, all with line-by-line solutions. Readers run Julia in the browser. Similar to an online textbook or tutorial site.">
+<meta name="description" content="Julia for science and engineering, from first program to expert: multiple dispatch, types, performance, numerics and parallel computing">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232856b6'/><text x='50' y='72' font-size='44' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>jl</text></svg>">
+<script>try{var t=localStorage.getItem('cxx-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+
+</head>
+<body data-page="module" data-root="../">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">jl</span> <span>Julia Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="../playground.html">Playground</a>
+    <a href="../arena.html">Practice Arena</a>
+    <a href="../progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="../modules/01-how-julia-works.html" data-mod="01-how-julia-works"><span class="mnum">1</span><span class="mtitle">How Julia Works</span><span class="mprog" data-mod="01-how-julia-works"></span></a></li><li class=""><a href="../modules/02-numbers-types-variables.html" data-mod="02-numbers-types-variables"><span class="mnum">2</span><span class="mtitle">Numbers, Types and Variables</span><span class="mprog" data-mod="02-numbers-types-variables"></span></a></li><li class=""><a href="../modules/03-control-flow-and-functions.html" data-mod="03-control-flow-and-functions"><span class="mnum">3</span><span class="mtitle">Control Flow and Functions</span><span class="mprog" data-mod="03-control-flow-and-functions"></span></a></li><li class=""><a href="../modules/04-strings-and-text.html" data-mod="04-strings-and-text"><span class="mnum">4</span><span class="mtitle">Strings and Text</span><span class="mprog" data-mod="04-strings-and-text"></span></a></li><li class=""><a href="../modules/05-collections.html" data-mod="05-collections"><span class="mnum">5</span><span class="mtitle">Collections: Arrays, Tuples, Dictionaries and Sets</span><span class="mprog" data-mod="05-collections"></span></a></li><li class=""><a href="../modules/06-arrays-in-depth.html" data-mod="06-arrays-in-depth"><span class="mnum">6</span><span class="mtitle">Arrays in Depth</span><span class="mprog" data-mod="06-arrays-in-depth"></span></a></li><li class="side-part">Part II · The Julia Way</li><li class=""><a href="../modules/07-composite-types.html" data-mod="07-composite-types"><span class="mnum">7</span><span class="mtitle">Composite Types</span><span class="mprog" data-mod="07-composite-types"></span></a></li><li class=""><a href="../modules/08-the-type-system.html" data-mod="08-the-type-system"><span class="mnum">8</span><span class="mtitle">The Type System</span><span class="mprog" data-mod="08-the-type-system"></span></a></li><li class=""><a href="../modules/09-multiple-dispatch.html" data-mod="09-multiple-dispatch"><span class="mnum">9</span><span class="mtitle">Multiple Dispatch</span><span class="mprog" data-mod="09-multiple-dispatch"></span></a></li><li class=""><a href="../modules/10-interfaces-and-generic-programming.html" data-mod="10-interfaces-and-generic-programming"><span class="mnum">10</span><span class="mtitle">Interfaces and Generic Programming</span><span class="mprog" data-mod="10-interfaces-and-generic-programming"></span></a></li><li class="active"><a href="../modules/11-error-handling.html" data-mod="11-error-handling"><span class="mnum">11</span><span class="mtitle">Error Handling</span><span class="mprog" data-mod="11-error-handling"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a></div></aside>
+  <main class="content" id="main">
+<article class="module" data-module="11-error-handling">
+  <div class="module-hero">
+    <div class="kicker">Module 11 <span class="pill focus">★★ Important</span><span class="pill">⏱ 7 h</span><span class="pill">2 quizzes</span><span class="pill">2 exercises</span></div>
+    <h1>Error Handling</h1>
+    <p class="lede">Exceptions and the built-in exception types (ArgumentError, DomainError, BoundsError, KeyError, MethodError, DimensionMismatch, OverflowError, InexactError, ErrorException); throw and error; try/catch/else/finally, catching selectively and rethrow; custom exception types carrying data, with showerror; choosing between throwing, returning nothing and tryparse-style APIs; assertions; guaranteed cleanup with finally and do-blocks; warnings and logging with @info, @warn, @error and @debug; the cost of exceptions. Project: a fault-tolerant batch runner that classifies failures, retries transient errors and reports a summary.</p>
+    <div class="mod-score" data-mod="11-error-handling"></div>
+  </div>
+  <details class="toc" open><summary>In this module</summary><ol><li><a href="#11-1-throwing-exceptions">11.1 Throwing exceptions</a></li><li><a href="#11-2-catching-exceptions">11.2 Catching exceptions</a></li><li><a href="#11-3-custom-exception-types">11.3 Custom exception types</a></li><li><a href="#11-4-throw-return-nothing-or-return-a-flag">11.4 Throw, return nothing, or return a flag?</a></li><li><a href="#11-5-guaranteed-cleanup">11.5 Guaranteed cleanup</a></li><li><a href="#11-6-warnings-and-logging">11.6 Warnings and logging</a></li><li><a href="#11-7-the-cost-of-exceptions">11.7 The cost of exceptions</a></li><li><a href="#exercises">Exercises</a></li><li><a href="#challenge-questions">Challenge questions</a></li><li><a href="#module-project-a-fault-tolerant-batch-runner">Module project: a fault-tolerant batch runner</a></li></ol></details>
+  <p>Programs fail: input files are malformed, iterations don't converge, a value is out of range, a network share disappears. Julia reports such conditions with <strong>exceptions</strong>, values that are <em>thrown</em> at the point where the problem is detected and <em>caught</em> by whoever knows how to handle it. This module covers how to signal errors clearly, how to handle them without hiding bugs, and how to make sure resources are cleaned up whatever happens.</p>
+<h2 id="11-1-throwing-exceptions"><a class="anchor" href="#11-1-throwing-exceptions">#</a>11.1 Throwing exceptions</h2>
+<p>An exception is an ordinary value of a type that is a subtype of <code>Exception</code>. <code>throw(e)</code> stops the current computation and unwinds the call stack until something catches <code>e</code>; if nothing does, the program stops and prints the error.</p>
+<div class="code runnable" data-lang="julia" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">Julia · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">harmonic_mean</span><span class="p">(</span><span class="n">xs</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">isempty</span><span class="p">(</span><span class="n">xs</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">throw</span><span class="p">(</span><span class="kt">ArgumentError</span><span class="p">(</span><span class="s">"harmonic_mean of an empty collection"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="n">any</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">xs</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">throw</span><span class="p">(</span><span class="kt">DomainError</span><span class="p">(</span><span class="n">xs</span><span class="p">,</span><span class="w"> </span><span class="s">"all values must be positive"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">xs</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">xs</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">harmonic_mean</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">2.0</span><span class="p">,</span><span class="w"> </span><span class="mf">4.0</span><span class="p">]))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">harmonic_mean</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mf">2.0</span><span class="p">]))</span>
+</span></code></pre><textarea class="raw" hidden>function harmonic_mean(xs)
+    isempty(xs) &amp;&amp; throw(ArgumentError(&quot;harmonic_mean of an empty collection&quot;))
+    any(x -&gt; x &lt;= 0, xs) &amp;&amp; throw(DomainError(xs, &quot;all values must be positive&quot;))
+    return length(xs) / sum(1 / x for x in xs)
+end
+println(harmonic_mean([1.0, 2.0, 4.0]))
+println(harmonic_mean([1.0, -2.0]))</textarea></div>
+<p>Choose the exception type that says what went wrong:</p>
+<table>
+<thead>
+<tr>
+<th>Exception</th>
+<th>Meaning</th>
+<th>Typical source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ArgumentError(msg)</code></td>
+<td>an argument is invalid</td>
+<td>your own input checks</td>
+</tr>
+<tr>
+<td><code>DomainError(val, msg)</code></td>
+<td>a value is outside the function's mathematical domain</td>
+<td><code>sqrt(-1.0)</code>, <code>log(-1)</code></td>
+</tr>
+<tr>
+<td><code>BoundsError</code></td>
+<td>index out of range</td>
+<td><code>v[0]</code></td>
+</tr>
+<tr>
+<td><code>KeyError(key)</code></td>
+<td>key not in a dictionary</td>
+<td><code>d["missing"]</code></td>
+</tr>
+<tr>
+<td><code>MethodError</code></td>
+<td>no method for these argument types</td>
+<td><code>1 + "a"</code></td>
+</tr>
+<tr>
+<td><code>DimensionMismatch(msg)</code></td>
+<td>array sizes don't fit together</td>
+<td><code>[1, 2] + [1, 2, 3]</code></td>
+</tr>
+<tr>
+<td><code>OverflowError</code>, <code>InexactError</code></td>
+<td>a result doesn't fit or can't be converted exactly</td>
+<td><code>Int8(300)</code></td>
+</tr>
+<tr>
+<td><code>DivideError</code></td>
+<td>integer division by zero</td>
+<td><code>1 ÷ 0</code></td>
+</tr>
+<tr>
+<td><code>ErrorException(msg)</code></td>
+<td>a generic error, created by <code>error(msg)</code></td>
+<td>anything else</td>
+</tr>
+</tbody>
+</table>
+<p><code>error("message")</code> is shorthand for <code>throw(ErrorException("message"))</code>. It is fine for scripts, but in reusable code prefer a specific type, so that callers can catch exactly the errors they know how to handle.</p>
+<h2 id="11-2-catching-exceptions"><a class="anchor" href="#11-2-catching-exceptions">#</a>11.2 Catching exceptions</h2>
+<p><code>try … catch … end</code> runs a block and, if an exception is thrown inside it, runs the <code>catch</code> block instead of stopping:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">parse_temperature</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">try</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">parse</span><span class="p">(</span><span class="kt">Float64</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">catch</span><span class="w"> </span><span class="n">e</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="k">isa</span><span class="w"> </span><span class="kt">ArgumentError</span>
+</span><span class="ln"><span class="w">            </span><span class="n">println</span><span class="p">(</span><span class="s">"  could not parse </span><span class="si">$</span><span class="p">(</span><span class="n">repr</span><span class="p">(</span><span class="n">s</span><span class="p">))</span><span class="s">: "</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="o">.</span><span class="n">msg</span><span class="p">)</span>
+</span><span class="ln"><span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="nb">NaN</span>
+</span><span class="ln"><span class="w">        </span><span class="k">end</span>
+</span><span class="ln"><span class="w">        </span><span class="n">rethrow</span><span class="p">()</span><span class="w">                           </span><span class="c"># anything else is not ours to handle</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">for</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">[</span><span class="s">"21.5"</span><span class="p">,</span><span class="w"> </span><span class="s">"-3e2"</span><span class="p">,</span><span class="w"> </span><span class="s">"twenty"</span><span class="p">,</span><span class="w"> </span><span class="s">""</span><span class="p">]</span>
+</span><span class="ln"><span class="w">    </span><span class="n">println</span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="s">" → "</span><span class="p">,</span><span class="w"> </span><span class="n">parse_temperature</span><span class="p">(</span><span class="n">s</span><span class="p">))</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre><textarea class="raw" hidden>function parse_temperature(s)
+    try
+        return parse(Float64, s)
+    catch e
+        if e isa ArgumentError
+            println(&quot;  could not parse $(repr(s)): &quot;, e.msg)
+            return NaN
+        end
+        rethrow()                           # anything else is not ours to handle
+    end
+end
+for s in [&quot;21.5&quot;, &quot;-3e2&quot;, &quot;twenty&quot;, &quot;&quot;]
+    println(s, &quot; → &quot;, parse_temperature(s))
+end</textarea></div>
+<ul>
+<li><code>catch e</code> binds the exception to <code>e</code>, so you can inspect its type and fields.</li>
+<li><strong>Catch selectively.</strong> Test <code>e isa SomeType</code> and call <code>rethrow()</code> for everything else. A bare <code>catch</code> that swallows every exception also swallows <code>MethodError</code>s from typos, <code>InterruptException</code> from Ctrl-C and out-of-memory errors, turning bugs into silent wrong results.</li>
+<li><code>rethrow()</code> re-throws the current exception with its original stack trace.</li>
+</ul>
+<p>The full form has two more optional clauses:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">describe_division</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">local</span><span class="w"> </span><span class="n">q</span><span class="w">                                     </span><span class="c"># declared here so the else block can see it</span>
+</span><span class="ln"><span class="w">    </span><span class="k">try</span>
+</span><span class="ln"><span class="w">        </span><span class="n">q</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">÷</span><span class="w"> </span><span class="n">b</span>
+</span><span class="ln"><span class="w">    </span><span class="k">catch</span><span class="w"> </span><span class="n">e</span>
+</span><span class="ln"><span class="w">        </span><span class="n">e</span><span class="w"> </span><span class="k">isa</span><span class="w"> </span><span class="kt">DivideError</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">rethrow</span><span class="p">()</span>
+</span><span class="ln"><span class="w">        </span><span class="n">println</span><span class="p">(</span><span class="s">"  </span><span class="si">$a</span><span class="s"> ÷ </span><span class="si">$b</span><span class="s">: division by zero"</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">else</span>
+</span><span class="ln"><span class="w">        </span><span class="n">println</span><span class="p">(</span><span class="s">"  </span><span class="si">$a</span><span class="s"> ÷ </span><span class="si">$b</span><span class="s"> = </span><span class="si">$q</span><span class="s">"</span><span class="p">)</span><span class="w">                </span><span class="c"># runs only if no exception was thrown</span>
+</span><span class="ln"><span class="w">    </span><span class="k">finally</span>
+</span><span class="ln"><span class="w">        </span><span class="n">println</span><span class="p">(</span><span class="s">"  (done with </span><span class="si">$a</span><span class="s">, </span><span class="si">$b</span><span class="s">)"</span><span class="p">)</span><span class="w">         </span><span class="c"># runs always, exception or not</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">describe_division</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span>
+</span><span class="ln"><span class="n">describe_division</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>function describe_division(a, b)
+    local q                                     # declared here so the else block can see it
+    try
+        q = a ÷ b
+    catch e
+        e isa DivideError || rethrow()
+        println(&quot;  $a ÷ $b: division by zero&quot;)
+    else
+        println(&quot;  $a ÷ $b = $q&quot;)                # runs only if no exception was thrown
+    finally
+        println(&quot;  (done with $a, $b)&quot;)         # runs always, exception or not
+    end
+end
+describe_division(7, 2)
+describe_division(7, 0)</textarea></div>
+<p><code>else</code> (Julia 1.8+) runs when the <code>try</code> block succeeds, which keeps the <code>try</code> block minimal (each clause has its own scope, hence the <code>local q</code> declaration that makes <code>q</code> visible in <code>else</code>): only the code that can throw the exception you expect belongs inside it. <code>finally</code> runs <strong>in every case</strong>, including when an exception propagates out or the block <code>return</code>s early, which makes it the place for cleanup.</p>
+<p><code>try</code> is also an expression: its value is the value of whichever block ran last, so <code>x = try parse(Int, s) catch; 0 end</code> works, although <code>something(tryparse(Int, s), 0)</code> says the same more clearly.</p>
+<div class="quiz" data-qid="11-error-handling-q1" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements about <code>try</code>/<code>catch</code> are true? (Select all that apply.)</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="11-error-handling-q1"><span class="opt-text">code in <code>finally</code> runs even if the <code>try</code> block executes a <code>return</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="11-error-handling-q1"><span class="opt-text">a bare <code>catch</code> (with no type check) is good practice because it makes programs robust</span></label><label class="opt" data-correct="1"><input type="checkbox" name="11-error-handling-q1"><span class="opt-text"><code>rethrow()</code> inside a <code>catch</code> block propagates the same exception with its original stack trace</span></label><label class="opt" data-correct="1"><input type="checkbox" name="11-error-handling-q1"><span class="opt-text">the <code>else</code> block runs only when the <code>try</code> block threw no exception</span></label><label class="opt" data-correct="0"><input type="checkbox" name="11-error-handling-q1"><span class="opt-text">variables assigned inside <code>try</code> are visible after the <code>end</code> at the top level of a file</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p><code>finally</code> always runs on the way out. Catching everything hides bugs (typos become <code>MethodError</code>s that you would silently ignore) and even Ctrl-C. <code>rethrow()</code> keeps the original backtrace, unlike <code>throw(e)</code>. <code>try</code> blocks introduce a local scope, like loops, so at the top level of a file assignments inside them create locals (use <code>global</code>, or better, a function).</p></div></div>
+<h2 id="11-3-custom-exception-types"><a class="anchor" href="#11-3-custom-exception-types">#</a>11.3 Custom exception types</h2>
+<p>When a failure carries useful information, define your own exception type: a struct that subtypes <code>Exception</code>, with fields for the data. Add a <code>showerror</code> method to control the message:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span> <span class="kt">ConvergenceError</span><span class="w"> </span><span class="o">&lt;:</span><span class="w"> </span><span class="kt">Exception</span>
+</span><span class="ln"><span class="w">    </span><span class="n">method</span><span class="o">::</span><span class="kt">String</span>
+</span><span class="ln"><span class="w">    </span><span class="n">iterations</span><span class="o">::</span><span class="kt">Int</span>
+</span><span class="ln"><span class="w">    </span><span class="n">residual</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="n">showerror</span><span class="p">(</span><span class="n">io</span><span class="o">::</span><span class="kt">IO</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="o">::</span><span class="kt">ConvergenceError</span><span class="p">)</span><span class="w"> </span><span class="o">=</span>
+</span><span class="ln"><span class="w">    </span><span class="n">print</span><span class="p">(</span><span class="n">io</span><span class="p">,</span><span class="w"> </span><span class="s">"ConvergenceError: "</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="o">.</span><span class="n">method</span><span class="p">,</span><span class="w"> </span><span class="s">" did not converge in "</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="o">.</span><span class="n">iterations</span><span class="p">,</span>
+</span><span class="ln"><span class="w">          </span><span class="s">" iterations (last residual "</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="o">.</span><span class="n">residual</span><span class="p">,</span><span class="w"> </span><span class="s">")"</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">fixed_point</span><span class="p">(</span><span class="n">g</span><span class="p">,</span><span class="w"> </span><span class="n">x0</span><span class="p">;</span><span class="w"> </span><span class="n">tol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">,</span><span class="w"> </span><span class="n">maxiter</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x0</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="n">maxiter</span>
+</span><span class="ln"><span class="w">        </span><span class="n">xnew</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">g</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">abs</span><span class="p">(</span><span class="n">xnew</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">tol</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">xnew</span>
+</span><span class="ln"><span class="w">        </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">xnew</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="n">throw</span><span class="p">(</span><span class="n">ConvergenceError</span><span class="p">(</span><span class="s">"fixed-point iteration"</span><span class="p">,</span><span class="w"> </span><span class="n">maxiter</span><span class="p">,</span><span class="w"> </span><span class="n">abs</span><span class="p">(</span><span class="n">g</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">x</span><span class="p">)))</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">fixed_point</span><span class="p">(</span><span class="n">cos</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">;</span><span class="w"> </span><span class="n">maxiter</span><span class="o">=</span><span class="mi">200</span><span class="p">))</span><span class="w">            </span><span class="c"># the Dottie number, cos x = x</span>
+</span><span class="ln"><span class="k">try</span>
+</span><span class="ln"><span class="w">    </span><span class="n">fixed_point</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="mf">3.9</span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">x</span><span class="p">),</span><span class="w"> </span><span class="mf">0.3</span><span class="p">)</span><span class="w">               </span><span class="c"># the chaotic logistic map never settles</span>
+</span><span class="ln"><span class="k">catch</span><span class="w"> </span><span class="n">e</span>
+</span><span class="ln"><span class="w">    </span><span class="n">e</span><span class="w"> </span><span class="k">isa</span><span class="w"> </span><span class="n">ConvergenceError</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">rethrow</span><span class="p">()</span>
+</span><span class="ln"><span class="w">    </span><span class="n">println</span><span class="p">(</span><span class="s">"caught: "</span><span class="p">,</span><span class="w"> </span><span class="n">sprint</span><span class="p">(</span><span class="n">showerror</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="n">println</span><span class="p">(</span><span class="s">"the caller can use the data: iterations = "</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="o">.</span><span class="n">iterations</span><span class="p">,</span><span class="w"> </span><span class="s">", residual ≈ "</span><span class="p">,</span><span class="w"> </span><span class="n">round</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">residual</span><span class="p">;</span><span class="w"> </span><span class="n">sigdigits</span><span class="o">=</span><span class="mi">3</span><span class="p">))</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre><textarea class="raw" hidden>struct ConvergenceError &lt;: Exception
+    method::String
+    iterations::Int
+    residual::Float64
+end
+Base.showerror(io::IO, e::ConvergenceError) =
+    print(io, &quot;ConvergenceError: &quot;, e.method, &quot; did not converge in &quot;, e.iterations,
+          &quot; iterations (last residual &quot;, e.residual, &quot;)&quot;)
+
+function fixed_point(g, x0; tol=1e-12, maxiter=50)
+    x = x0
+    for k in 1:maxiter
+        xnew = g(x)
+        abs(xnew - x) &lt; tol &amp;&amp; return xnew
+        x = xnew
+    end
+    throw(ConvergenceError(&quot;fixed-point iteration&quot;, maxiter, abs(g(x) - x)))
+end
+
+println(fixed_point(cos, 1.0; maxiter=200))            # the Dottie number, cos x = x
+try
+    fixed_point(x -&gt; 3.9x * (1 - x), 0.3)               # the chaotic logistic map never settles
+catch e
+    e isa ConvergenceError || rethrow()
+    println(&quot;caught: &quot;, sprint(showerror, e))
+    println(&quot;the caller can use the data: iterations = &quot;, e.iterations, &quot;, residual ≈ &quot;, round(e.residual; sigdigits=3))
+end</textarea></div>
+<p>The caller can now react precisely (retry with more iterations, switch to a more robust method, report the residual) instead of parsing an error string. Packages commonly define a small hierarchy, e.g. <code>abstract type SolverError &lt;: Exception end</code> with concrete subtypes, so that callers can catch the whole family with <code>e isa SolverError</code>.</p>
+<h2 id="11-4-throw-return-nothing-or-return-a-flag"><a class="anchor" href="#11-4-throw-return-nothing-or-return-a-flag">#</a>11.4 Throw, return nothing, or return a flag?</h2>
+<p>Not every failure should be an exception. A useful rule:</p>
+<ul>
+<li><strong>Throw</strong> when the caller made a mistake or the situation is truly exceptional: invalid arguments, violated invariants, impossible states. Most callers can't do anything sensible except stop, and the error message tells the programmer what to fix.</li>
+<li><strong>Return <code>nothing</code></strong> (documented with a <code>Union{T,Nothing}</code> return type) when "no result" is an ordinary, expected outcome that callers will routinely check: searching (<code>findfirst</code>), parsing user input (<code>tryparse</code>), looking up an optional setting (<code>get(d, k, nothing)</code>).</li>
+<li>Offer <strong>both</strong> when both uses exist, as Base does with <code>parse</code>/<code>tryparse</code>.</li>
+</ul>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">lookup_mass</span><span class="p">(</span><span class="n">element</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">masses</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">Dict</span><span class="p">(</span><span class="s">"H"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mf">1.008</span><span class="p">,</span><span class="w"> </span><span class="s">"C"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mf">12.011</span><span class="p">,</span><span class="w"> </span><span class="s">"O"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mf">15.999</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">get</span><span class="p">(</span><span class="n">masses</span><span class="p">,</span><span class="w"> </span><span class="n">element</span><span class="p">,</span><span class="w"> </span><span class="nb">nothing</span><span class="p">)</span><span class="w">          </span><span class="c"># absence is normal: return nothing</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">molar_mass</span><span class="p">(</span><span class="n">formula</span><span class="o">::</span><span class="kt">Vector</span><span class="p">{</span><span class="kt">Pair</span><span class="p">{</span><span class="kt">String</span><span class="p">,</span><span class="kt">Int</span><span class="p">}})</span>
+</span><span class="ln"><span class="w">    </span><span class="n">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">el</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">formula</span>
+</span><span class="ln"><span class="w">        </span><span class="n">n</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">throw</span><span class="p">(</span><span class="kt">ArgumentError</span><span class="p">(</span><span class="s">"count of </span><span class="si">$el</span><span class="s"> must be positive"</span><span class="p">))</span><span class="w">   </span><span class="c"># a caller bug: throw</span>
+</span><span class="ln"><span class="w">        </span><span class="n">m</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">lookup_mass</span><span class="p">(</span><span class="n">el</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">m</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nb">nothing</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">throw</span><span class="p">(</span><span class="kt">ArgumentError</span><span class="p">(</span><span class="s">"unknown element </span><span class="si">$</span><span class="p">(</span><span class="n">repr</span><span class="p">(</span><span class="n">el</span><span class="p">))</span><span class="s">"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">        </span><span class="n">total</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">m</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">total</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">lookup_mass</span><span class="p">(</span><span class="s">"C"</span><span class="p">),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">lookup_mass</span><span class="p">(</span><span class="s">"Xx"</span><span class="p">))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">molar_mass</span><span class="p">([</span><span class="s">"C"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="s">"H"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="s">"O"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">1</span><span class="p">]))</span>
+</span><span class="ln"><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tryparse</span><span class="p">(</span><span class="kt">Int</span><span class="p">,</span><span class="w"> </span><span class="s">"12a"</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">r</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nb">nothing</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"not a number"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">r</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>function lookup_mass(element)
+    masses = Dict(&quot;H&quot; =&gt; 1.008, &quot;C&quot; =&gt; 12.011, &quot;O&quot; =&gt; 15.999)
+    return get(masses, element, nothing)          # absence is normal: return nothing
+end
+
+function molar_mass(formula::Vector{Pair{String,Int}})
+    total = 0.0
+    for (el, n) in formula
+        n &gt; 0 || throw(ArgumentError(&quot;count of $el must be positive&quot;))   # a caller bug: throw
+        m = lookup_mass(el)
+        m === nothing &amp;&amp; throw(ArgumentError(&quot;unknown element $(repr(el))&quot;))
+        total += n * m
+    end
+    return total
+end
+
+println(lookup_mass(&quot;C&quot;), &quot; &quot;, lookup_mass(&quot;Xx&quot;))
+println(molar_mass([&quot;C&quot; =&gt; 2, &quot;H&quot; =&gt; 6, &quot;O&quot; =&gt; 1]))
+r = tryparse(Int, &quot;12a&quot;)
+println(r === nothing ? &quot;not a number&quot; : r)</textarea></div>
+<div class="quiz" data-qid="11-error-handling-q2" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>You are writing <code>find_peak(spectrum, window)</code>. Which design is best when <code>window</code> is an empty range, and when the spectrum simply has no peak inside the window?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="11-error-handling-q2"><span class="opt-text">return <code>nothing</code> in both cases, so callers never see exceptions</span></label><label class="opt" data-correct="1"><input type="radio" name="11-error-handling-q2"><span class="opt-text">throw an <code>ArgumentError</code> for the empty window, and return <code>nothing</code> when there is no peak</span></label><label class="opt" data-correct="0"><input type="radio" name="11-error-handling-q2"><span class="opt-text">throw in both cases, since both mean the function could not produce an answer</span></label><label class="opt" data-correct="0"><input type="radio" name="11-error-handling-q2"><span class="opt-text">return <code>-1</code> in both cases, as C functions do</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>An empty window is a mistake by the caller: throwing reports it at once with a clear message. "No peak in this window" is an ordinary outcome that callers will check for, so a <code>Union{Int,Nothing}</code> result fits it. Sentinel values like <code>-1</code> are easy to forget to check and can be valid data.</p></div></div>
+<h3 id="assertions"><a class="anchor" href="#assertions">#</a>Assertions</h3>
+<p><code>@assert cond "message"</code> throws an <code>AssertionError</code> if <code>cond</code> is false. Use it for <strong>internal consistency checks</strong> ("this can't happen if my code is right"), not for validating user input: the documentation notes that assertions may be disabled at some optimisation levels in future, so code must not rely on them to reject bad arguments.</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">normalise</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">q</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">./</span><span class="w"> </span><span class="n">s</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@assert</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">q</span><span class="p">)</span><span class="w"> </span><span class="o">≈</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="s">"normalised probabilities must sum to 1"</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">q</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">normalise</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">]))</span>
+</span></code></pre><textarea class="raw" hidden>function normalise(p)
+    s = sum(p)
+    q = p ./ s
+    @assert sum(q) ≈ 1 &quot;normalised probabilities must sum to 1&quot;
+    return q
+end
+println(normalise([1, 2, 5]))</textarea></div>
+<h2 id="11-5-guaranteed-cleanup"><a class="anchor" href="#11-5-guaranteed-cleanup">#</a>11.5 Guaranteed cleanup</h2>
+<p>Resources that must be released (files, locks, network connections, temporary directories) need cleanup on every path out of a block, including errors. <code>finally</code> guarantees it:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">process_lines</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">io</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">open</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">try</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">count</span><span class="p">(</span><span class="n">line</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">startswith</span><span class="p">(</span><span class="n">line</span><span class="p">,</span><span class="w"> </span><span class="s">"#"</span><span class="p">),</span><span class="w"> </span><span class="n">eachline</span><span class="p">(</span><span class="n">io</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="k">finally</span>
+</span><span class="ln"><span class="w">        </span><span class="n">close</span><span class="p">(</span><span class="n">io</span><span class="p">)</span><span class="w">                               </span><span class="c"># runs on success, on error, and on return</span>
+</span><span class="ln"><span class="w">        </span><span class="n">println</span><span class="p">(</span><span class="s">"  closed "</span><span class="p">,</span><span class="w"> </span><span class="n">basename</span><span class="p">(</span><span class="n">path</span><span class="p">),</span><span class="w"> </span><span class="s">": "</span><span class="p">,</span><span class="w"> </span><span class="o">!</span><span class="n">isopen</span><span class="p">(</span><span class="n">io</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tempname</span><span class="p">()</span>
+</span><span class="ln"><span class="n">write</span><span class="p">(</span><span class="n">path</span><span class="p">,</span><span class="w"> </span><span class="s">"# header</span><span class="se">\n</span><span class="s">1 2</span><span class="se">\n</span><span class="s"># comment</span><span class="se">\n</span><span class="s">3 4</span><span class="se">\n</span><span class="s">"</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"comment lines: "</span><span class="p">,</span><span class="w"> </span><span class="n">process_lines</span><span class="p">(</span><span class="n">path</span><span class="p">))</span>
+</span><span class="ln"><span class="n">rm</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>function process_lines(path)
+    io = open(path)
+    try
+        return count(line -&gt; startswith(line, &quot;#&quot;), eachline(io))
+    finally
+        close(io)                               # runs on success, on error, and on return
+        println(&quot;  closed &quot;, basename(path), &quot;: &quot;, !isopen(io))
+    end
+end
+
+path = tempname()
+write(path, &quot;# header\n1 2\n# comment\n3 4\n&quot;)
+println(&quot;comment lines: &quot;, process_lines(path))
+rm(path)</textarea></div>
+<p>Better still, most resource-opening functions accept a function as their first argument, which they call and then clean up after, so a <strong>do-block</strong> gives the same guarantee without writing the <code>finally</code> yourself:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tempname</span><span class="p">()</span>
+</span><span class="ln"><span class="n">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span><span class="w"> </span><span class="s">"w"</span><span class="p">)</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="n">io</span><span class="w">                  </span><span class="c"># the file is closed when the block ends, whatever happens</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="mi">3</span>
+</span><span class="ln"><span class="w">        </span><span class="n">println</span><span class="p">(</span><span class="n">io</span><span class="p">,</span><span class="w"> </span><span class="s">"line "</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">open</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="n">io</span>
+</span><span class="ln"><span class="w">    </span><span class="n">length</span><span class="p">(</span><span class="n">readlines</span><span class="p">(</span><span class="n">io</span><span class="p">))</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="s">" lines"</span><span class="p">)</span>
+</span><span class="ln"><span class="n">mktempdir</span><span class="p">()</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="n">dir</span><span class="w">                     </span><span class="c"># a temporary directory, deleted afterwards</span>
+</span><span class="ln"><span class="w">    </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">joinpath</span><span class="p">(</span><span class="n">dir</span><span class="p">,</span><span class="w"> </span><span class="s">"data.txt"</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">write</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="s">"temporary"</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">println</span><span class="p">(</span><span class="n">isfile</span><span class="p">(</span><span class="n">p</span><span class="p">),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">read</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="kt">String</span><span class="p">))</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">rm</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>path = tempname()
+open(path, &quot;w&quot;) do io                  # the file is closed when the block ends, whatever happens
+    for k in 1:3
+        println(io, &quot;line &quot;, k)
+    end
+end
+n = open(path) do io
+    length(readlines(io))
+end
+println(n, &quot; lines&quot;)
+mktempdir() do dir                     # a temporary directory, deleted afterwards
+    p = joinpath(dir, &quot;data.txt&quot;)
+    write(p, &quot;temporary&quot;)
+    println(isfile(p), &quot; &quot;, read(p, String))
+end
+rm(path)</textarea></div>
+<p>Writing your own function in the same style takes one <code>try</code>/<code>finally</code>: <code>with_resource(f) = (r = acquire(); try f(r) finally release(r) end)</code>. Module 25 covers files and I/O in detail.</p>
+<h2 id="11-6-warnings-and-logging"><a class="anchor" href="#11-6-warnings-and-logging">#</a>11.6 Warnings and logging</h2>
+<p>Not every problem should stop the program. The logging macros report conditions with a severity level, a message and optional key–value data, to standard error:</p>
+<div class="code runnable" data-lang="julia" data-mode="warn" data-flags=""><div class="code-head"><span class="code-label">Julia · triggers a warning on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">fit_line</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">length</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">throw</span><span class="p">(</span><span class="kt">DimensionMismatch</span><span class="p">(</span><span class="s">"x and y have different lengths"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="n">length</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nd">@warn</span><span class="w"> </span><span class="s">"fitting a line to very few points"</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">x̄</span><span class="p">,</span><span class="w"> </span><span class="n">ȳ</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">x</span><span class="p">),</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">slope</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sum</span><span class="p">((</span><span class="n">x</span><span class="w"> </span><span class="o">.-</span><span class="w"> </span><span class="n">x̄</span><span class="p">)</span><span class="w"> </span><span class="o">.*</span><span class="w"> </span><span class="p">(</span><span class="n">y</span><span class="w"> </span><span class="o">.-</span><span class="w"> </span><span class="n">ȳ</span><span class="p">))</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">sum</span><span class="p">((</span><span class="n">x</span><span class="w"> </span><span class="o">.-</span><span class="w"> </span><span class="n">x̄</span><span class="p">)</span><span class="w"> </span><span class="o">.^</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@info</span><span class="w"> </span><span class="s">"fit complete"</span><span class="w"> </span><span class="n">slope</span><span class="w"> </span><span class="n">intercept</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ȳ</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">slope</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x̄</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">slope</span><span class="p">,</span><span class="w"> </span><span class="n">ȳ</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">slope</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x̄</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">fit_line</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">2.0</span><span class="p">,</span><span class="w"> </span><span class="mf">3.0</span><span class="p">],</span><span class="w"> </span><span class="p">[</span><span class="mf">2.1</span><span class="p">,</span><span class="w"> </span><span class="mf">3.9</span><span class="p">,</span><span class="w"> </span><span class="mf">6.2</span><span class="p">])</span>
+</span><span class="ln"><span class="nd">@debug</span><span class="w"> </span><span class="s">"this is hidden unless debug logging is enabled for the module"</span>
+</span></code></pre><textarea class="raw" hidden>function fit_line(x, y)
+    length(x) == length(y) || throw(DimensionMismatch(&quot;x and y have different lengths&quot;))
+    length(x) &lt; 5 &amp;&amp; @warn &quot;fitting a line to very few points&quot; n = length(x)
+    x̄, ȳ = sum(x) / length(x), sum(y) / length(y)
+    slope = sum((x .- x̄) .* (y .- ȳ)) / sum((x .- x̄) .^ 2)
+    @info &quot;fit complete&quot; slope intercept = ȳ - slope * x̄
+    return slope, ȳ - slope * x̄
+end
+fit_line([1.0, 2.0, 3.0], [2.1, 3.9, 6.2])
+@debug &quot;this is hidden unless debug logging is enabled for the module&quot;</textarea></div>
+<p><code>@debug</code>, <code>@info</code>, <code>@warn</code> and <code>@error</code> are the four standard levels. Logging is configurable without changing the code: the environment variable <code>JULIA_DEBUG=MyModule</code> enables <code>@debug</code> output for one module, and the <code>Logging</code> standard library can redirect messages to a file, filter them by level, or capture them in tests (<code>@test_logs</code>). Prefer logging to <code>println</code> for diagnostics in library code: callers can silence or redirect it.</p>
+<h2 id="11-7-the-cost-of-exceptions"><a class="anchor" href="#11-7-the-cost-of-exceptions">#</a>11.7 The cost of exceptions</h2>
+<p>Throwing and catching an exception is <strong>slow</strong> compared with an ordinary branch: the runtime must unwind the stack and record a backtrace. Code that uses exceptions for expected situations in a hot loop pays for it:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">count_ints_try</span><span class="p">(</span><span class="n">strings</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">strings</span>
+</span><span class="ln"><span class="w">        </span><span class="k">try</span>
+</span><span class="ln"><span class="w">            </span><span class="n">parse</span><span class="p">(</span><span class="kt">Int</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">)</span>
+</span><span class="ln"><span class="w">            </span><span class="n">n</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span>
+</span><span class="ln"><span class="w">        </span><span class="k">catch</span>
+</span><span class="ln"><span class="w">        </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">n</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">count_ints_tryparse</span><span class="p">(</span><span class="n">strings</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">count</span><span class="p">(</span><span class="n">s</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">tryparse</span><span class="p">(</span><span class="kt">Int</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="nb">nothing</span><span class="p">,</span><span class="w"> </span><span class="n">strings</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">isodd</span><span class="p">(</span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">string</span><span class="p">(</span><span class="n">k</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s">"x</span><span class="si">$k</span><span class="s">"</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="mi">20_000</span><span class="p">]</span>
+</span><span class="ln"><span class="n">count_ints_try</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="mi">1</span><span class="o">:</span><span class="mi">10</span><span class="p">]);</span><span class="w"> </span><span class="n">count_ints_tryparse</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="mi">1</span><span class="o">:</span><span class="mi">10</span><span class="p">])</span>
+</span><span class="ln"><span class="n">t1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nd">@elapsed</span><span class="w"> </span><span class="n">n1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">count_ints_try</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+</span><span class="ln"><span class="n">t2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nd">@elapsed</span><span class="w"> </span><span class="n">n2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">count_ints_tryparse</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"try/catch: </span><span class="si">$n1</span><span class="s"> in </span><span class="si">$</span><span class="p">(</span><span class="n">round</span><span class="p">(</span><span class="n">t1</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1000</span><span class="p">;</span><span class="w"> </span><span class="n">digits</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span><span class="s"> ms;  tryparse: </span><span class="si">$n2</span><span class="s"> in </span><span class="si">$</span><span class="p">(</span><span class="n">round</span><span class="p">(</span><span class="n">t2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1000</span><span class="p">;</span><span class="w"> </span><span class="n">digits</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span><span class="s"> ms"</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>function count_ints_try(strings)
+    n = 0
+    for s in strings
+        try
+            parse(Int, s)
+            n += 1
+        catch
+        end
+    end
+    return n
+end
+count_ints_tryparse(strings) = count(s -&gt; tryparse(Int, s) !== nothing, strings)
+
+data = [isodd(k) ? string(k) : &quot;x$k&quot; for k in 1:20_000]
+count_ints_try(data[1:10]); count_ints_tryparse(data[1:10])
+t1 = @elapsed n1 = count_ints_try(data)
+t2 = @elapsed n2 = count_ints_tryparse(data)
+println(&quot;try/catch: $n1 in $(round(t1 * 1000; digits=1)) ms;  tryparse: $n2 in $(round(t2 * 1000; digits=2)) ms&quot;)</textarea></div>
+<p>Half the inputs fail, and the exception version is typically tens to hundreds of times slower. (The empty <code>catch</code> is there only to measure the cost; don't write one in real code.) When failures are frequent, use a non-throwing API; when they are rare, exceptions cost nothing on the success path.</p>
+<h2 id="exercises"><a class="anchor" href="#exercises">#</a>Exercises</h2>
+<div class="exercise" data-eid="11-error-handling-ex1" data-flags=""><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Newton&#x27;s method with a convergence error</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Define <code>struct NewtonFailure &lt;: Exception</code> with fields <code>x::Float64</code> (the last iterate), <code>iterations::Int</code> and <code>reason::String</code>, and a <code>Base.showerror</code> method. Then write <code>newton(f, df, x0; tol=1e-12, maxiter=50)</code> that iterates xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ) and returns the root when |xₙ₊₁ − xₙ| &lt; tol. It must throw a <code>NewtonFailure</code>:</p>
+<ul>
+<li>with reason <code>"zero derivative"</code> if <code>df(x) == 0</code> at some iterate (before dividing);</li>
+<li>with reason <code>"not finite"</code> if an iterate becomes <code>Inf</code> or <code>NaN</code>;</li>
+<li>with reason <code>"max iterations"</code> if <code>maxiter</code> iterations are not enough.</li>
+</ul></div><textarea class="ex-starter" hidden>struct NewtonFailure &lt;: Exception
+    x::Float64
+    iterations::Int
+    reason::String
+end
+function newton(f, df, x0; tol=1e-12, maxiter=50)
+    x = x0
+    for k in 1:maxiter
+        x = x - f(x) / df(x)
+    end
+    return x
+end</textarea><textarea class="ex-tests" hidden>@check_close newton(x -&gt; x^2 - 2, x -&gt; 2x, 1.0) sqrt(2) 1e-12
+@check_close newton(x -&gt; cos(x) - x, x -&gt; -sin(x) - 1, 1) 0.7390851332151607 1e-12
+@check_throws NewtonFailure newton(x -&gt; x^2 + 1, x -&gt; 2x, 0.0)
+reason(f) = try f(); &quot;no error&quot; catch e; e isa NewtonFailure ? e.reason : &quot;other&quot; end
+@check_eq reason(() -&gt; newton(x -&gt; x^2 + 1, x -&gt; 2x, 0.0)) &quot;zero derivative&quot;
+@check_eq reason(() -&gt; newton(x -&gt; x^2 + 1, x -&gt; 2x, 0.5; maxiter=30)) &quot;max iterations&quot;
+@check_eq reason(() -&gt; newton(x -&gt; cbrt(x), x -&gt; cbrt(x)^-2 / 3, 1.0; maxiter=2000)) &quot;not finite&quot;
+@check occursin(&quot;zero derivative&quot;, sprint(showerror, NewtonFailure(1.0, 3, &quot;zero derivative&quot;)))
+check_done()</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · Julia 1.11 on Compiler Explorer · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 7 checks your code must pass</summary><div class="answer-body"><ul><li><code>@check_close newton(x -&gt; x^2 - 2, x -&gt; 2x, 1.0) sqrt(2) 1e-12</code></li><li><code>@check_close newton(x -&gt; cos(x) - x, x -&gt; -sin(x) - 1, 1) 0.7390851332151607 1e-12</code></li><li><code>@check_throws NewtonFailure newton(x -&gt; x^2 + 1, x -&gt; 2x, 0.0)</code></li><li><code>@check_eq reason(() -&gt; newton(x -&gt; x^2 + 1, x -&gt; 2x, 0.0)) &quot;zero derivative&quot;</code></li><li><code>@check_eq reason(() -&gt; newton(x -&gt; x^2 + 1, x -&gt; 2x, 0.5; maxiter=30)) &quot;max iterations&quot;</code></li><li><code>@check_eq reason(() -&gt; newton(x -&gt; cbrt(x), x -&gt; cbrt(x)^-2 / 3, 1.0; maxiter=2000)) &quot;not finite&quot;</code></li><li><code>@check occursin(&quot;zero derivative&quot;, sprint(showerror, NewtonFailure(1.0, 3, &quot;zero derivative&quot;)))</code></li></ul><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="nd">@check_close</span><span class="w"> </span><span class="n">newton</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">x</span><span class="o">^</span><span class="mi">2</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="mi">2</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">)</span><span class="w"> </span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="mf">1e-12</span>
+</span><span class="ln"><span class="nd">@check_close</span><span class="w"> </span><span class="n">newton</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">cos</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="o">-</span><span class="n">sin</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="mf">0.7390851332151607</span><span class="w"> </span><span class="mf">1e-12</span>
+</span><span class="ln"><span class="nd">@check_throws</span><span class="w"> </span><span class="n">NewtonFailure</span><span class="w"> </span><span class="n">newton</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">x</span><span class="o">^</span><span class="mi">2</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="mi">2</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">)</span>
+</span><span class="ln"><span class="n">reason</span><span class="p">(</span><span class="n">f</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">try</span><span class="w"> </span><span class="n">f</span><span class="p">();</span><span class="w"> </span><span class="s">"no error"</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="n">e</span><span class="p">;</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="k">isa</span><span class="w"> </span><span class="n">NewtonFailure</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">e</span><span class="o">.</span><span class="n">reason</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s">"other"</span><span class="w"> </span><span class="k">end</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">reason</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">newton</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">x</span><span class="o">^</span><span class="mi">2</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="mi">2</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">))</span><span class="w"> </span><span class="s">"zero derivative"</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">reason</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">newton</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">x</span><span class="o">^</span><span class="mi">2</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="mi">2</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="mf">0.5</span><span class="p">;</span><span class="w"> </span><span class="n">maxiter</span><span class="o">=</span><span class="mi">30</span><span class="p">))</span><span class="w"> </span><span class="s">"max iterations"</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">reason</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">newton</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">cbrt</span><span class="p">(</span><span class="n">x</span><span class="p">),</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">cbrt</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">^-</span><span class="mi">2</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">;</span><span class="w"> </span><span class="n">maxiter</span><span class="o">=</span><span class="mi">2000</span><span class="p">))</span><span class="w"> </span><span class="s">"not finite"</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="n">occursin</span><span class="p">(</span><span class="s">"zero derivative"</span><span class="p">,</span><span class="w"> </span><span class="n">sprint</span><span class="p">(</span><span class="n">showerror</span><span class="p">,</span><span class="w"> </span><span class="n">NewtonFailure</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="s">"zero derivative"</span><span class="p">)))</span>
+</span><span class="ln"><span class="n">check_done</span><span class="p">()</span>
+</span></code></pre><textarea class="raw" hidden>@check_close newton(x -&gt; x^2 - 2, x -&gt; 2x, 1.0) sqrt(2) 1e-12
+@check_close newton(x -&gt; cos(x) - x, x -&gt; -sin(x) - 1, 1) 0.7390851332151607 1e-12
+@check_throws NewtonFailure newton(x -&gt; x^2 + 1, x -&gt; 2x, 0.0)
+reason(f) = try f(); &quot;no error&quot; catch e; e isa NewtonFailure ? e.reason : &quot;other&quot; end
+@check_eq reason(() -&gt; newton(x -&gt; x^2 + 1, x -&gt; 2x, 0.0)) &quot;zero derivative&quot;
+@check_eq reason(() -&gt; newton(x -&gt; x^2 + 1, x -&gt; 2x, 0.5; maxiter=30)) &quot;max iterations&quot;
+@check_eq reason(() -&gt; newton(x -&gt; cbrt(x), x -&gt; cbrt(x)^-2 / 3, 1.0; maxiter=2000)) &quot;not finite&quot;
+@check occursin(&quot;zero derivative&quot;, sprint(showerror, NewtonFailure(1.0, 3, &quot;zero derivative&quot;)))
+check_done()</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span> <span class="kt">NewtonFailure</span><span class="w"> </span><span class="o">&lt;:</span><span class="w"> </span><span class="kt">Exception</span>
+</span><span class="ln"><span class="w">    </span><span class="n">x</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="w">    </span><span class="n">iterations</span><span class="o">::</span><span class="kt">Int</span>
+</span><span class="ln"><span class="w">    </span><span class="n">reason</span><span class="o">::</span><span class="kt">String</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="n">showerror</span><span class="p">(</span><span class="n">io</span><span class="o">::</span><span class="kt">IO</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="o">::</span><span class="kt">NewtonFailure</span><span class="p">)</span><span class="w"> </span><span class="o">=</span>
+</span><span class="ln"><span class="w">    </span><span class="n">print</span><span class="p">(</span><span class="n">io</span><span class="p">,</span><span class="w"> </span><span class="s">"NewtonFailure: "</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="o">.</span><span class="n">reason</span><span class="p">,</span><span class="w"> </span><span class="s">" after "</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="o">.</span><span class="n">iterations</span><span class="p">,</span><span class="w"> </span><span class="s">" iterations (x = "</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="o">.</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="s">")"</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">newton</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">df</span><span class="p">,</span><span class="w"> </span><span class="n">x0</span><span class="p">;</span><span class="w"> </span><span class="n">tol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">,</span><span class="w"> </span><span class="n">maxiter</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">float</span><span class="p">(</span><span class="n">x0</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="n">maxiter</span>
+</span><span class="ln"><span class="w">        </span><span class="n">d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">df</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">d</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">throw</span><span class="p">(</span><span class="n">NewtonFailure</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="s">"zero derivative"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">        </span><span class="n">xnew</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">d</span>
+</span><span class="ln"><span class="w">        </span><span class="n">isfinite</span><span class="p">(</span><span class="n">xnew</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">throw</span><span class="p">(</span><span class="n">NewtonFailure</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="s">"not finite"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">        </span><span class="n">abs</span><span class="p">(</span><span class="n">xnew</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">tol</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">xnew</span>
+</span><span class="ln"><span class="w">        </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">xnew</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="n">throw</span><span class="p">(</span><span class="n">NewtonFailure</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">maxiter</span><span class="p">,</span><span class="w"> </span><span class="s">"max iterations"</span><span class="p">))</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre><textarea class="raw" hidden>struct NewtonFailure &lt;: Exception
+    x::Float64
+    iterations::Int
+    reason::String
+end
+Base.showerror(io::IO, e::NewtonFailure) =
+    print(io, &quot;NewtonFailure: &quot;, e.reason, &quot; after &quot;, e.iterations, &quot; iterations (x = &quot;, e.x, &quot;)&quot;)
+
+function newton(f, df, x0; tol=1e-12, maxiter=50)
+    x = float(x0)
+    for k in 1:maxiter
+        d = df(x)
+        d == 0 &amp;&amp; throw(NewtonFailure(x, k - 1, &quot;zero derivative&quot;))
+        xnew = x - f(x) / d
+        isfinite(xnew) || throw(NewtonFailure(x, k, &quot;not finite&quot;))
+        abs(xnew - x) &lt; tol &amp;&amp; return xnew
+        x = xnew
+    end
+    throw(NewtonFailure(x, maxiter, &quot;max iterations&quot;))
+end</textarea></div><p><strong>Line by line.</strong> <code>float(x0)</code> makes the iterate floating point even for an integer start. The derivative is checked <strong>before</strong> dividing, so the failure is reported with a meaningful reason instead of producing <code>Inf</code>. x² + 1 has no real root: starting at 0 the derivative is zero immediately, and starting at 0.5 the iterates wander chaotically forever, exhausting <code>maxiter</code>. For f(x) = ∛x, Newton's method is famous for <em>diverging</em>: each step maps x to −2x, so the iterate doubles in size until it overflows to <code>Inf</code>, which <code>isfinite</code> catches. The exception carries the last iterate, the iteration count and the reason, so callers can decide what to do; the test helper <code>reason</code> extracts it with a <code>try</code>/<code>catch</code> expression, rethrowing nothing and mapping other exceptions to <code>"other"</code>.</p></div></details></div>
+<div class="exercise" data-eid="11-error-handling-ex2" data-flags=""><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">A configuration parser with line-numbered errors</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write a parser for simple configuration text with lines <code>key = value</code>, blank lines and comments starting with <code>#</code>:</p>
+<ul>
+<li>define <code>struct ConfigError &lt;: Exception</code> with fields <code>line::Int</code> and <code>msg::String</code>, and a <code>showerror</code> that prints <code>config line N: msg</code>;</li>
+<li><code>parse_config(text)</code> returns a <code>Dict{String,String}</code> of stripped keys and values; it throws a <code>ConfigError</code> with the right line number for a line without <code>=</code>, for an empty key, and for a key that appears twice;</li>
+<li><code>config_or_defaults(text, defaults)</code> returns the parsed configuration merged over <code>defaults</code> (parsed values win), or, if parsing fails, logs nothing and returns a <strong>copy</strong> of <code>defaults</code> together with the error, as a tuple <code>(dict, error_or_nothing)</code>.</li>
+</ul></div><textarea class="ex-starter" hidden>struct ConfigError &lt;: Exception
+    line::Int
+    msg::String
+end
+parse_config(text) = Dict{String,String}()
+config_or_defaults(text, defaults) = (defaults, nothing)</textarea><textarea class="ex-tests" hidden>txt = &quot;&quot;&quot;
+# simulation settings
+steps = 1000
+dt = 0.01
+name = run A = first try
+&quot;&quot;&quot;
+c = parse_config(txt)
+@check_eq c Dict(&quot;steps&quot; =&gt; &quot;1000&quot;, &quot;dt&quot; =&gt; &quot;0.01&quot;, &quot;name&quot; =&gt; &quot;run A = first try&quot;)
+lineof(t) = try parse_config(t); 0 catch e; e isa ConfigError ? e.line : -1 end
+@check_eq lineof(&quot;a = 1\nb 2\n&quot;) 2
+@check_eq lineof(&quot;a = 1\n\n = 3&quot;) 3
+@check_eq lineof(&quot;x = 1\n# c\nx = 2&quot;) 3
+@check_eq sprint(showerror, ConfigError(7, &quot;oops&quot;)) &quot;config line 7: oops&quot;
+d = Dict(&quot;steps&quot; =&gt; &quot;10&quot;, &quot;seed&quot; =&gt; &quot;42&quot;)
+cfg, err = config_or_defaults(&quot;steps = 500&quot;, d)
+@check_eq cfg Dict(&quot;steps&quot; =&gt; &quot;500&quot;, &quot;seed&quot; =&gt; &quot;42&quot;)
+@check err === nothing
+cfg2, err2 = config_or_defaults(&quot;steps 500&quot;, d)
+@check cfg2 == d &amp;&amp; cfg2 !== d
+@check err2 isa ConfigError &amp;&amp; err2.line == 1
+@check_throws MethodError config_or_defaults(42, d)
+check_done()</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · Julia 1.11 on Compiler Explorer · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 10 checks your code must pass</summary><div class="answer-body"><ul><li><code>@check_eq c Dict(&quot;steps&quot; =&gt; &quot;1000&quot;, &quot;dt&quot; =&gt; &quot;0.01&quot;, &quot;name&quot; =&gt; &quot;run A = first try&quot;)</code></li><li><code>@check_eq lineof(&quot;a = 1\nb 2\n&quot;) 2</code></li><li><code>@check_eq lineof(&quot;a = 1\n\n = 3&quot;) 3</code></li><li><code>@check_eq lineof(&quot;x = 1\n# c\nx = 2&quot;) 3</code></li><li><code>@check_eq sprint(showerror, ConfigError(7, &quot;oops&quot;)) &quot;config line 7: oops&quot;</code></li><li><code>@check_eq cfg Dict(&quot;steps&quot; =&gt; &quot;500&quot;, &quot;seed&quot; =&gt; &quot;42&quot;)</code></li><li><code>@check err === nothing</code></li><li><code>@check cfg2 == d &amp;&amp; cfg2 !== d</code></li><li><code>@check err2 isa ConfigError &amp;&amp; err2.line == 1</code></li><li><code>@check_throws MethodError config_or_defaults(42, d)</code></li></ul><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">txt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"""</span>
+</span><span class="ln"><span class="s"># simulation settings</span>
+</span><span class="ln"><span class="s">steps = 1000</span>
+</span><span class="ln"><span class="s">dt = 0.01</span>
+</span><span class="ln"><span class="s">name = run A = first try</span>
+</span><span class="ln"><span class="s">"""</span>
+</span><span class="ln"><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">parse_config</span><span class="p">(</span><span class="n">txt</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="kt">Dict</span><span class="p">(</span><span class="s">"steps"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">"1000"</span><span class="p">,</span><span class="w"> </span><span class="s">"dt"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">"0.01"</span><span class="p">,</span><span class="w"> </span><span class="s">"name"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">"run A = first try"</span><span class="p">)</span>
+</span><span class="ln"><span class="n">lineof</span><span class="p">(</span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">try</span><span class="w"> </span><span class="n">parse_config</span><span class="p">(</span><span class="n">t</span><span class="p">);</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="n">e</span><span class="p">;</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="k">isa</span><span class="w"> </span><span class="n">ConfigError</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">e</span><span class="o">.</span><span class="n">line</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="w"> </span><span class="k">end</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">lineof</span><span class="p">(</span><span class="s">"a = 1</span><span class="se">\n</span><span class="s">b 2</span><span class="se">\n</span><span class="s">"</span><span class="p">)</span><span class="w"> </span><span class="mi">2</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">lineof</span><span class="p">(</span><span class="s">"a = 1</span><span class="se">\n\n</span><span class="s"> = 3"</span><span class="p">)</span><span class="w"> </span><span class="mi">3</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">lineof</span><span class="p">(</span><span class="s">"x = 1</span><span class="se">\n</span><span class="s"># c</span><span class="se">\n</span><span class="s">x = 2"</span><span class="p">)</span><span class="w"> </span><span class="mi">3</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">sprint</span><span class="p">(</span><span class="n">showerror</span><span class="p">,</span><span class="w"> </span><span class="n">ConfigError</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="s">"oops"</span><span class="p">))</span><span class="w"> </span><span class="s">"config line 7: oops"</span>
+</span><span class="ln"><span class="n">d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">Dict</span><span class="p">(</span><span class="s">"steps"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">"10"</span><span class="p">,</span><span class="w"> </span><span class="s">"seed"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">"42"</span><span class="p">)</span>
+</span><span class="ln"><span class="n">cfg</span><span class="p">,</span><span class="w"> </span><span class="n">err</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">config_or_defaults</span><span class="p">(</span><span class="s">"steps = 500"</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">cfg</span><span class="w"> </span><span class="kt">Dict</span><span class="p">(</span><span class="s">"steps"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">"500"</span><span class="p">,</span><span class="w"> </span><span class="s">"seed"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">"42"</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="n">err</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nb">nothing</span>
+</span><span class="ln"><span class="n">cfg2</span><span class="p">,</span><span class="w"> </span><span class="n">err2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">config_or_defaults</span><span class="p">(</span><span class="s">"steps 500"</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="n">cfg2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">cfg2</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="n">d</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="n">err2</span><span class="w"> </span><span class="k">isa</span><span class="w"> </span><span class="n">ConfigError</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">err2</span><span class="o">.</span><span class="n">line</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span>
+</span><span class="ln"><span class="nd">@check_throws</span><span class="w"> </span><span class="kt">MethodError</span><span class="w"> </span><span class="n">config_or_defaults</span><span class="p">(</span><span class="mi">42</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">)</span>
+</span><span class="ln"><span class="n">check_done</span><span class="p">()</span>
+</span></code></pre><textarea class="raw" hidden>txt = &quot;&quot;&quot;
+# simulation settings
+steps = 1000
+dt = 0.01
+name = run A = first try
+&quot;&quot;&quot;
+c = parse_config(txt)
+@check_eq c Dict(&quot;steps&quot; =&gt; &quot;1000&quot;, &quot;dt&quot; =&gt; &quot;0.01&quot;, &quot;name&quot; =&gt; &quot;run A = first try&quot;)
+lineof(t) = try parse_config(t); 0 catch e; e isa ConfigError ? e.line : -1 end
+@check_eq lineof(&quot;a = 1\nb 2\n&quot;) 2
+@check_eq lineof(&quot;a = 1\n\n = 3&quot;) 3
+@check_eq lineof(&quot;x = 1\n# c\nx = 2&quot;) 3
+@check_eq sprint(showerror, ConfigError(7, &quot;oops&quot;)) &quot;config line 7: oops&quot;
+d = Dict(&quot;steps&quot; =&gt; &quot;10&quot;, &quot;seed&quot; =&gt; &quot;42&quot;)
+cfg, err = config_or_defaults(&quot;steps = 500&quot;, d)
+@check_eq cfg Dict(&quot;steps&quot; =&gt; &quot;500&quot;, &quot;seed&quot; =&gt; &quot;42&quot;)
+@check err === nothing
+cfg2, err2 = config_or_defaults(&quot;steps 500&quot;, d)
+@check cfg2 == d &amp;&amp; cfg2 !== d
+@check err2 isa ConfigError &amp;&amp; err2.line == 1
+@check_throws MethodError config_or_defaults(42, d)
+check_done()</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span> <span class="kt">ConfigError</span><span class="w"> </span><span class="o">&lt;:</span><span class="w"> </span><span class="kt">Exception</span>
+</span><span class="ln"><span class="w">    </span><span class="n">line</span><span class="o">::</span><span class="kt">Int</span>
+</span><span class="ln"><span class="w">    </span><span class="n">msg</span><span class="o">::</span><span class="kt">String</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="n">showerror</span><span class="p">(</span><span class="n">io</span><span class="o">::</span><span class="kt">IO</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="o">::</span><span class="kt">ConfigError</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">print</span><span class="p">(</span><span class="n">io</span><span class="p">,</span><span class="w"> </span><span class="s">"config line "</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="o">.</span><span class="n">line</span><span class="p">,</span><span class="w"> </span><span class="s">": "</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="o">.</span><span class="n">msg</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">parse_config</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cfg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">Dict</span><span class="p">{</span><span class="kt">String</span><span class="p">,</span><span class="kt">String</span><span class="p">}()</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">raw</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">enumerate</span><span class="p">(</span><span class="n">split</span><span class="p">(</span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="sc">'\n'</span><span class="p">))</span>
+</span><span class="ln"><span class="w">        </span><span class="n">line</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">strip</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="p">(</span><span class="n">isempty</span><span class="p">(</span><span class="n">line</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">startswith</span><span class="p">(</span><span class="n">line</span><span class="p">,</span><span class="w"> </span><span class="sc">'#'</span><span class="p">))</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="k">continue</span>
+</span><span class="ln"><span class="w">        </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">findfirst</span><span class="p">(</span><span class="sc">'='</span><span class="p">,</span><span class="w"> </span><span class="n">line</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">i</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nb">nothing</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">throw</span><span class="p">(</span><span class="n">ConfigError</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="s">"expected 'key = value', got </span><span class="si">$</span><span class="p">(</span><span class="n">repr</span><span class="p">(</span><span class="n">line</span><span class="p">))</span><span class="s">"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">        </span><span class="n">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">strip</span><span class="p">(</span><span class="n">line</span><span class="p">[</span><span class="mi">1</span><span class="o">:</span><span class="n">prevind</span><span class="p">(</span><span class="n">line</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">)])</span>
+</span><span class="ln"><span class="w">        </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">strip</span><span class="p">(</span><span class="n">line</span><span class="p">[</span><span class="n">nextind</span><span class="p">(</span><span class="n">line</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">)</span><span class="o">:</span><span class="k">end</span><span class="p">])</span>
+</span><span class="ln"><span class="w">        </span><span class="n">isempty</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">throw</span><span class="p">(</span><span class="n">ConfigError</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="s">"empty key"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">        </span><span class="n">haskey</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">throw</span><span class="p">(</span><span class="n">ConfigError</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="s">"duplicate key </span><span class="si">$</span><span class="p">(</span><span class="n">repr</span><span class="p">(</span><span class="n">key</span><span class="p">))</span><span class="s">"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">        </span><span class="n">cfg</span><span class="p">[</span><span class="kt">String</span><span class="p">(</span><span class="n">key</span><span class="p">)]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">String</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">cfg</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">config_or_defaults</span><span class="p">(</span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="n">defaults</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">try</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">merge</span><span class="p">(</span><span class="n">defaults</span><span class="p">,</span><span class="w"> </span><span class="n">parse_config</span><span class="p">(</span><span class="n">text</span><span class="p">)),</span><span class="w"> </span><span class="nb">nothing</span>
+</span><span class="ln"><span class="w">    </span><span class="k">catch</span><span class="w"> </span><span class="n">e</span>
+</span><span class="ln"><span class="w">        </span><span class="n">e</span><span class="w"> </span><span class="k">isa</span><span class="w"> </span><span class="n">ConfigError</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">rethrow</span><span class="p">()</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">copy</span><span class="p">(</span><span class="n">defaults</span><span class="p">),</span><span class="w"> </span><span class="n">e</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre><textarea class="raw" hidden>struct ConfigError &lt;: Exception
+    line::Int
+    msg::String
+end
+Base.showerror(io::IO, e::ConfigError) = print(io, &quot;config line &quot;, e.line, &quot;: &quot;, e.msg)
+
+function parse_config(text)
+    cfg = Dict{String,String}()
+    for (n, raw) in enumerate(split(text, &#x27;\n&#x27;))
+        line = strip(raw)
+        (isempty(line) || startswith(line, &#x27;#&#x27;)) &amp;&amp; continue
+        i = findfirst(&#x27;=&#x27;, line)
+        i === nothing &amp;&amp; throw(ConfigError(n, &quot;expected &#x27;key = value&#x27;, got $(repr(line))&quot;))
+        key = strip(line[1:prevind(line, i)])
+        value = strip(line[nextind(line, i):end])
+        isempty(key) &amp;&amp; throw(ConfigError(n, &quot;empty key&quot;))
+        haskey(cfg, key) &amp;&amp; throw(ConfigError(n, &quot;duplicate key $(repr(key))&quot;))
+        cfg[String(key)] = String(value)
+    end
+    return cfg
+end
+
+function config_or_defaults(text, defaults)
+    try
+        return merge(defaults, parse_config(text)), nothing
+    catch e
+        e isa ConfigError || rethrow()
+        return copy(defaults), e
+    end
+end</textarea></div><p><strong>Line by line.</strong> Each line is stripped and skipped if blank or a comment. <code>findfirst('=', line)</code> finds the <em>first</em> equals sign, so values may themselves contain <code>=</code> (the "name" test). Splitting around it uses <code>prevind</code>/<code>nextind</code> rather than <code>i - 1</code>/<code>i + 1</code>, which stays correct even if a multi-byte character sits next to the <code>=</code> (Module 4). Each error carries its line number, computed by <code>enumerate</code> over the raw lines so that blank and comment lines are counted. In <code>config_or_defaults</code>, the <code>try</code> catches only <code>ConfigError</code>; anything else (here, passing a number instead of text, which raises a <code>MethodError</code> inside <code>split</code>) is a programming error and is rethrown, as the last test checks. Returning a <em>copy</em> of the defaults means the caller can modify the result without corrupting the shared defaults.</p></div></details></div>
+<h2 id="challenge-questions"><a class="anchor" href="#challenge-questions">#</a>Challenge questions</h2>
+<p><strong>1.</strong> Why is <code>catch</code> without a type check considered harmful, and what exactly can it hide?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>It catches every exception, including those that indicate bugs in the code inside the <code>try</code> (a misspelt function name throws <code>UndefVarError</code>, a wrong argument type throws <code>MethodError</code>, an off-by-one index throws <code>BoundsError</code>), and system-level events such as <code>InterruptException</code> (Ctrl-C) and <code>OutOfMemoryError</code>. The program then continues with a fallback value as if an expected failure had occurred, so the bug produces silently wrong results far from its cause. Catch only the types you expect, and <code>rethrow()</code> the rest.</p></div></details>
+<p><strong>2.</strong> A numerical library function returns <code>NaN</code> when an iteration fails to converge instead of throwing. What are the advantages and disadvantages?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>Advantages: no exception overhead, the function can be used in vectorised or GPU code where exceptions are awkward, and one failure in a large batch doesn't abort the batch. Disadvantages: NaN propagates silently through later arithmetic, so the failure surfaces far away (or not at all, since comparisons with NaN are false), and NaN carries no information about why it failed. A common compromise is to return a result object with a status (<code>(value = x, converged = false, iterations = k)</code>), or to throw by default and provide a keyword such as <code>throw_on_failure=false</code>.</p></div></details>
+<p><strong>3.</strong> Why does <code>finally</code> matter even in a language with a garbage collector?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>The garbage collector reclaims <em>memory</em>, and only at some unspecified later time. Other resources (open files and their buffered writes, locks, network sockets, GPU memory, temporary files, database transactions) must be released promptly and deterministically, and many are limited (an operating system allows only so many open files). <code>finally</code> and do-block functions guarantee release at the end of the block on every path, including exceptions; finalizers run by the GC give no such timing guarantee.</p></div></details>
+<h2 id="module-project-a-fault-tolerant-batch-runner"><a class="anchor" href="#module-project-a-fault-tolerant-batch-runner">#</a>Module project: a fault-tolerant batch runner</h2>
+<p><strong>Goal.</strong> Scientific workflows run many jobs (simulations, fits, file conversions), and some fail. Write a runner that executes a list of named jobs and:</p>
+<ol>
+<li>classifies each failure: <strong>transient</strong> errors (a custom <code>TransientError</code>, such as a flaky file system) are retried up to 3 times with exponential back-off; <strong>invalid input</strong> (<code>ArgumentError</code>, <code>DomainError</code>) fails immediately; <strong>anything else</strong> is treated as a bug, reported with its type, and the run continues;</li>
+<li>records for each job the outcome, the number of attempts and the elapsed time, using <code>finally</code> so that timing is recorded on every path;</li>
+<li>never lets one job's failure stop the others, but stops the whole batch on <code>InterruptException</code> (Ctrl-C);</li>
+<li>prints a summary table and the details of every failure.</li>
+</ol>
+<p>The jobs are simulated, including a deterministic "flaky sensor" that fails the first few times it is called.</p>
+<details class="answer"><summary>Full solution with line-by-line explanation</summary><div class="answer-body"><div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">Printf</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span> <span class="kt">TransientError</span><span class="w"> </span><span class="o">&lt;:</span><span class="w"> </span><span class="kt">Exception</span>
+</span><span class="ln"><span class="w">    </span><span class="n">msg</span><span class="o">::</span><span class="kt">String</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="n">showerror</span><span class="p">(</span><span class="n">io</span><span class="o">::</span><span class="kt">IO</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="o">::</span><span class="kt">TransientError</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">print</span><span class="p">(</span><span class="n">io</span><span class="p">,</span><span class="w"> </span><span class="s">"TransientError: "</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="o">.</span><span class="n">msg</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">mutable</span><span class="w"> </span><span class="k">struct</span> <span class="kt">JobResult</span>
+</span><span class="ln"><span class="w">    </span><span class="n">name</span><span class="o">::</span><span class="kt">String</span>
+</span><span class="ln"><span class="w">    </span><span class="n">outcome</span><span class="o">::</span><span class="kt">Symbol</span><span class="w">            </span><span class="c"># :ok, :invalid, :gave_up, :bug</span>
+</span><span class="ln"><span class="w">    </span><span class="n">attempts</span><span class="o">::</span><span class="kt">Int</span>
+</span><span class="ln"><span class="w">    </span><span class="n">seconds</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="w">    </span><span class="n">value</span><span class="o">::</span><span class="kt">Any</span>
+</span><span class="ln"><span class="w">    </span><span class="n">error</span><span class="o">::</span><span class="kt">Union</span><span class="p">{</span><span class="kt">Nothing</span><span class="p">,</span><span class="kt">Exception</span><span class="p">}</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">classify</span><span class="p">(</span><span class="n">e</span><span class="o">::</span><span class="kt">TransientError</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ss">:transient</span>
+</span><span class="ln"><span class="n">classify</span><span class="p">(</span><span class="n">e</span><span class="o">::</span><span class="kt">Union</span><span class="p">{</span><span class="kt">ArgumentError</span><span class="p">,</span><span class="kt">DomainError</span><span class="p">})</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ss">:invalid</span>
+</span><span class="ln"><span class="n">classify</span><span class="p">(</span><span class="n">e</span><span class="o">::</span><span class="kt">InterruptException</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ss">:interrupt</span>
+</span><span class="ln"><span class="n">classify</span><span class="p">(</span><span class="n">e</span><span class="o">::</span><span class="kt">Exception</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ss">:bug</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">run_job</span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">;</span><span class="w"> </span><span class="n">max_attempts</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">base_delay</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">JobResult</span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="nb">nothing</span><span class="p">,</span><span class="w"> </span><span class="nb">nothing</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">t0</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">time</span><span class="p">()</span>
+</span><span class="ln"><span class="w">    </span><span class="k">try</span>
+</span><span class="ln"><span class="w">        </span><span class="k">while</span><span class="w"> </span><span class="nb">true</span>
+</span><span class="ln"><span class="w">            </span><span class="n">r</span><span class="o">.</span><span class="n">attempts</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span>
+</span><span class="ln"><span class="w">            </span><span class="k">try</span>
+</span><span class="ln"><span class="w">                </span><span class="n">r</span><span class="o">.</span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">f</span><span class="p">()</span>
+</span><span class="ln"><span class="w">                </span><span class="n">r</span><span class="o">.</span><span class="n">outcome</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ss">:ok</span>
+</span><span class="ln"><span class="w">                </span><span class="k">return</span><span class="w"> </span><span class="n">r</span>
+</span><span class="ln"><span class="w">            </span><span class="k">catch</span><span class="w"> </span><span class="n">e</span>
+</span><span class="ln"><span class="w">                </span><span class="n">kind</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">classify</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+</span><span class="ln"><span class="w">                </span><span class="n">kind</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="ss">:interrupt</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">rethrow</span><span class="p">()</span><span class="w">                 </span><span class="c"># never swallow Ctrl-C</span>
+</span><span class="ln"><span class="w">                </span><span class="n">r</span><span class="o">.</span><span class="n">error</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">e</span>
+</span><span class="ln"><span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="n">kind</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="ss">:transient</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">r</span><span class="o">.</span><span class="n">attempts</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">max_attempts</span>
+</span><span class="ln"><span class="w">                    </span><span class="n">delay</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">base_delay</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">2</span><span class="o">^</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">attempts</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w">        </span><span class="c"># exponential back-off</span>
+</span><span class="ln"><span class="w">                    </span><span class="nd">@printf</span><span class="p">(</span><span class="s">"  </span><span class="si">%-14s</span><span class="s"> attempt </span><span class="si">%d</span><span class="s"> failed (</span><span class="si">%s</span><span class="s">); retrying in </span><span class="si">%.0f</span><span class="s"> ms</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span>
+</span><span class="ln"><span class="w">                            </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="o">.</span><span class="n">attempts</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="o">.</span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span><span class="n">delay</span><span class="p">)</span>
+</span><span class="ln"><span class="w">                    </span><span class="c"># sleep(delay) in a real system; skipped here to keep the demo fast</span>
+</span><span class="ln"><span class="w">                    </span><span class="k">continue</span>
+</span><span class="ln"><span class="w">                </span><span class="k">end</span>
+</span><span class="ln"><span class="w">                </span><span class="n">r</span><span class="o">.</span><span class="n">outcome</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">kind</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="ss">:transient</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="ss">:gave_up</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">kind</span>
+</span><span class="ln"><span class="w">                </span><span class="k">return</span><span class="w"> </span><span class="n">r</span>
+</span><span class="ln"><span class="w">            </span><span class="k">end</span>
+</span><span class="ln"><span class="w">        </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">finally</span>
+</span><span class="ln"><span class="w">        </span><span class="n">r</span><span class="o">.</span><span class="n">seconds</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">time</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t0</span><span class="w">                                  </span><span class="c"># recorded on every path</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="c"># ---- simulated jobs ----</span>
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">make_flaky</span><span class="p">(</span><span class="n">failures</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">calls</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">Ref</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="w">                                               </span><span class="c"># a mutable counter captured by the closure</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="k">begin</span>
+</span><span class="ln"><span class="w">        </span><span class="n">calls</span><span class="p">[]</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span>
+</span><span class="ln"><span class="w">        </span><span class="n">calls</span><span class="p">[]</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">failures</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">throw</span><span class="p">(</span><span class="n">TransientError</span><span class="p">(</span><span class="s">"sensor busy (call </span><span class="si">$</span><span class="p">(</span><span class="n">calls</span><span class="p">[])</span><span class="s">)"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="mf">21.7</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">0.1</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">calls</span><span class="p">[]</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">jobs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+</span><span class="ln"><span class="w">    </span><span class="s">"integrate"</span><span class="w">     </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">k</span><span class="o">^</span><span class="mi">2</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="mi">10</span><span class="o">^</span><span class="mi">6</span><span class="p">),</span>
+</span><span class="ln"><span class="w">    </span><span class="s">"flaky sensor"</span><span class="w">  </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">make_flaky</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span><span class="w">            </span><span class="c"># fails twice, then works</span>
+</span><span class="ln"><span class="w">    </span><span class="s">"dead sensor"</span><span class="w">   </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">make_flaky</span><span class="p">(</span><span class="mi">10</span><span class="p">),</span><span class="w">           </span><span class="c"># never recovers within 3 attempts</span>
+</span><span class="ln"><span class="w">    </span><span class="s">"bad input"</span><span class="w">     </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">sqrt</span><span class="p">(</span><span class="o">-</span><span class="mf">1.0</span><span class="p">),</span><span class="w">         </span><span class="c"># DomainError: invalid input</span>
+</span><span class="ln"><span class="w">    </span><span class="s">"missing key"</span><span class="w">   </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="kt">Dict</span><span class="p">(</span><span class="s">"a"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">1</span><span class="p">)[</span><span class="s">"b"</span><span class="p">],</span><span class="w">  </span><span class="c"># KeyError: a bug in the job</span>
+</span><span class="ln"><span class="w">    </span><span class="s">"matrix"</span><span class="w">        </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">round</span><span class="p">(</span><span class="n">sum</span><span class="p">(</span><span class="n">inv</span><span class="p">([</span><span class="mf">4.0</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="mi">3</span><span class="p">]));</span><span class="w"> </span><span class="n">digits</span><span class="o">=</span><span class="mi">6</span><span class="p">),</span>
+</span><span class="ln"><span class="w">    </span><span class="s">"typo"</span><span class="w">          </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">lenght</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">]),</span><span class="w">  </span><span class="c"># UndefVarError: a bug</span>
+</span><span class="ln"><span class="p">]</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">results</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">JobResult</span><span class="p">[]</span>
+</span><span class="ln"><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">jobs</span>
+</span><span class="ln"><span class="w">    </span><span class="n">push!</span><span class="p">(</span><span class="n">results</span><span class="p">,</span><span class="w"> </span><span class="n">run_job</span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">))</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">rpad</span><span class="p">(</span><span class="s">"job"</span><span class="p">,</span><span class="w"> </span><span class="mi">15</span><span class="p">),</span><span class="w"> </span><span class="n">rpad</span><span class="p">(</span><span class="s">"outcome"</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">),</span><span class="w"> </span><span class="s">"attempts      time    value"</span><span class="p">)</span>
+</span><span class="ln"><span class="k">for</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">results</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@printf</span><span class="p">(</span><span class="s">"</span><span class="si">%-15s%-10s%8d</span><span class="s">  </span><span class="si">%8.2f</span><span class="s"> ms   </span><span class="si">%s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="o">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="o">.</span><span class="n">outcome</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="o">.</span><span class="n">attempts</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span><span class="n">r</span><span class="o">.</span><span class="n">seconds</span><span class="p">,</span>
+</span><span class="ln"><span class="w">            </span><span class="n">r</span><span class="o">.</span><span class="n">outcome</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="ss">:ok</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">string</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">value</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s">"—"</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">failed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">filter</span><span class="p">(</span><span class="n">r</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">r</span><span class="o">.</span><span class="n">outcome</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="ss">:ok</span><span class="p">,</span><span class="w"> </span><span class="n">results</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">results</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">failed</span><span class="p">),</span><span class="w"> </span><span class="s">" succeeded, "</span><span class="p">,</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">failed</span><span class="p">),</span><span class="w"> </span><span class="s">" failed:"</span><span class="p">)</span>
+</span><span class="ln"><span class="k">for</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">failed</span>
+</span><span class="ln"><span class="w">    </span><span class="n">println</span><span class="p">(</span><span class="s">"  "</span><span class="p">,</span><span class="w"> </span><span class="n">rpad</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="mi">14</span><span class="p">),</span><span class="w"> </span><span class="s">" ["</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="o">.</span><span class="n">outcome</span><span class="p">,</span><span class="w"> </span><span class="s">"] "</span><span class="p">,</span><span class="w"> </span><span class="n">sprint</span><span class="p">(</span><span class="n">showerror</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="o">.</span><span class="n">error</span><span class="p">))</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre><textarea class="raw" hidden>using Printf
+
+struct TransientError &lt;: Exception
+    msg::String
+end
+Base.showerror(io::IO, e::TransientError) = print(io, &quot;TransientError: &quot;, e.msg)
+
+mutable struct JobResult
+    name::String
+    outcome::Symbol            # :ok, :invalid, :gave_up, :bug
+    attempts::Int
+    seconds::Float64
+    value::Any
+    error::Union{Nothing,Exception}
+end
+
+classify(e::TransientError) = :transient
+classify(e::Union{ArgumentError,DomainError}) = :invalid
+classify(e::InterruptException) = :interrupt
+classify(e::Exception) = :bug
+
+function run_job(name, f; max_attempts=3, base_delay=0.01)
+    r = JobResult(name, :ok, 0, 0.0, nothing, nothing)
+    t0 = time()
+    try
+        while true
+            r.attempts += 1
+            try
+                r.value = f()
+                r.outcome = :ok
+                return r
+            catch e
+                kind = classify(e)
+                kind === :interrupt &amp;&amp; rethrow()                 # never swallow Ctrl-C
+                r.error = e
+                if kind === :transient &amp;&amp; r.attempts &lt; max_attempts
+                    delay = base_delay * 2^(r.attempts - 1)        # exponential back-off
+                    @printf(&quot;  %-14s attempt %d failed (%s); retrying in %.0f ms\n&quot;,
+                            name, r.attempts, e.msg, 1000delay)
+                    # sleep(delay) in a real system; skipped here to keep the demo fast
+                    continue
+                end
+                r.outcome = kind === :transient ? :gave_up : kind
+                return r
+            end
+        end
+    finally
+        r.seconds = time() - t0                                  # recorded on every path
+    end
+end
+
+# ---- simulated jobs ----
+function make_flaky(failures)
+    calls = Ref(0)                                               # a mutable counter captured by the closure
+    return () -&gt; begin
+        calls[] += 1
+        calls[] &lt;= failures &amp;&amp; throw(TransientError(&quot;sensor busy (call $(calls[]))&quot;))
+        return 21.7 + 0.1 * calls[]
+    end
+end
+
+jobs = [
+    &quot;integrate&quot;     =&gt; () -&gt; sum(1 / k^2 for k in 1:10^6),
+    &quot;flaky sensor&quot;  =&gt; make_flaky(2),            # fails twice, then works
+    &quot;dead sensor&quot;   =&gt; make_flaky(10),           # never recovers within 3 attempts
+    &quot;bad input&quot;     =&gt; () -&gt; sqrt(-1.0),         # DomainError: invalid input
+    &quot;missing key&quot;   =&gt; () -&gt; Dict(&quot;a&quot; =&gt; 1)[&quot;b&quot;],  # KeyError: a bug in the job
+    &quot;matrix&quot;        =&gt; () -&gt; round(sum(inv([4.0 1; 2 3])); digits=6),
+    &quot;typo&quot;          =&gt; () -&gt; lenght([1, 2, 3]),  # UndefVarError: a bug
+]
+
+results = JobResult[]
+for (name, f) in jobs
+    push!(results, run_job(name, f))
+end
+
+println(&quot;\n&quot;, rpad(&quot;job&quot;, 15), rpad(&quot;outcome&quot;, 10), &quot;attempts      time    value&quot;)
+for r in results
+    @printf(&quot;%-15s%-10s%8d  %8.2f ms   %s\n&quot;, r.name, r.outcome, r.attempts, 1000r.seconds,
+            r.outcome === :ok ? string(r.value) : &quot;—&quot;)
+end
+
+failed = filter(r -&gt; r.outcome !== :ok, results)
+println(&quot;\n&quot;, length(results) - length(failed), &quot; succeeded, &quot;, length(failed), &quot; failed:&quot;)
+for r in failed
+    println(&quot;  &quot;, rpad(r.name, 14), &quot; [&quot;, r.outcome, &quot;] &quot;, sprint(showerror, r.error))
+end</textarea></div>
+<p><strong>Classifying by dispatch.</strong> <code>classify</code> is four methods; Julia picks the most specific one for the exception's type, so the retry policy reads like a table and is easy to extend (a new transient type just needs one more method). <code>Union{ArgumentError,DomainError}</code> covers both kinds of invalid input with one method.</p>
+<p><strong>Retries.</strong> The inner <code>try</code> runs one attempt. On a transient error the loop <code>continue</code>s with an exponentially growing delay (10 ms, 20 ms, 40 ms…, the standard back-off that avoids hammering a struggling resource); the actual <code>sleep</code> is commented out so the demo runs instantly. After <code>max_attempts</code> the job is marked <code>:gave_up</code>, keeping the last error.</p>
+<p><strong>Never swallow interrupts.</strong> <code>InterruptException</code> is classified separately and rethrown, so pressing Ctrl-C stops the whole batch instead of being recorded as one failed job: the selective-catch principle of section 11.2.</p>
+<p><strong>Guaranteed bookkeeping.</strong> The outer <code>try</code>/<code>finally</code> records the elapsed time whether the job succeeded, failed, or is being interrupted; the <code>return r</code> statements inside the <code>try</code> still trigger the <code>finally</code> block before the function returns.</p>
+<p><strong>Simulated failures.</strong> <code>make_flaky(n)</code> returns a closure with its own call counter stored in a <code>Ref</code> (a one-element mutable container): the first <code>n</code> calls throw <code>TransientError</code>, later calls succeed. "flaky sensor" therefore succeeds on attempt 3, while "dead sensor" gives up. <code>sqrt(-1.0)</code> throws a <code>DomainError</code> (invalid input, no retry); the <code>KeyError</code> and the misspelt <code>lenght</code> (an <code>UndefVarError</code>) are classified as bugs, reported with their full messages, and the remaining jobs still run.</p></div></details>
+  <div class="module-done"><button class="btn" id="mark-done" data-mod="11-error-handling">Mark module as completed ✓</button></div>
+  <nav class="prevnext"><a class="prev" href="10-interfaces-and-generic-programming.html">← 10. Interfaces and Generic Programming</a><a class="next" href="../progress.html">See your progress →</a></nav>
+</article></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/memviz.js" defer></script>
+<script src="../assets/widgets.js" defer></script>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>
