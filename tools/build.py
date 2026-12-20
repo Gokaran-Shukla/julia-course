@@ -333,7 +333,7 @@ def parse_mem(eid: str, lines: list[str]) -> dict:
             steps.append(cur); region = None
             continue
         s = ln.strip()
-        m = re.match(r"^stack\s+(\w+)$", s)
+        m = re.match(r"^stack\s+([\w!]+)$", s)
         if m:
             region = {"name": m.group(1), "vars": []}
             cur["stack"].append(region); continue

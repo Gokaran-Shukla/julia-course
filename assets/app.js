@@ -84,7 +84,9 @@ let segs = [
         showerror(stderr, e)
         println(stderr)
         seen = 0
-        for fr in stacktrace(catch_backtrace())
+        bt = catch_backtrace()
+        length(bt) > 400 && (bt = vcat(bt[1:100], bt[end-100:end]))   # e.g. a stack overflow
+        for fr in stacktrace(bt)
             f = basename(string(fr.file))
             if f in files && f != "harness.jl" && seen < 8
                 println(stderr, "  [", seen += 1, "] ", fr.func, " at ", f, ":", fr.line)
