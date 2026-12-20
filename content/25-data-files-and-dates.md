@@ -343,7 +343,7 @@ Daylight-saving transitions make local time ambiguous or non-existent: on 29 Mar
 4. writes the hourly summary as CSV, a TOML report with the problem counts and key statistics, and a binary checkpoint of the hourly temperature series with a SHA-256 checksum, then reads everything back and verifies it.
 
 :::answer Full solution with line-by-line explanation
-```julia
+```julia heavy
 using Dates, Random, Statistics, TOML, SHA
 
 # ---- 1. generate a messy log ----

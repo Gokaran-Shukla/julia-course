@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Julia in Practice · Julia Mastery</title>
+<meta name="description" content="An interactive Julia course for science and engineering, from beginner to expert, with tutorials, diagrams and step-by-step memory visualizations, single- and multiple-answer quizzes and an auto-graded exercise for every concept, and an ambitious project after every module, all with line-by-line solutions. Readers run Julia in the browser. Similar to an online textbook or tutorial site.">
+<meta name="description" content="Julia for science and engineering, from first program to expert: multiple dispatch, types, performance, numerics and parallel computing">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232856b6'/><text x='50' y='72' font-size='44' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>jl</text></svg>">
+<script>try{var t=localStorage.getItem('cxx-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+
+</head>
+<body data-page="module" data-root="../">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">jl</span> <span>Julia Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="../playground.html">Playground</a>
+    <a href="../arena.html">Practice Arena</a>
+    <a href="../progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="../modules/01-how-julia-works.html" data-mod="01-how-julia-works"><span class="mnum">1</span><span class="mtitle">How Julia Works</span><span class="mprog" data-mod="01-how-julia-works"></span></a></li><li class=""><a href="../modules/02-numbers-types-variables.html" data-mod="02-numbers-types-variables"><span class="mnum">2</span><span class="mtitle">Numbers, Types and Variables</span><span class="mprog" data-mod="02-numbers-types-variables"></span></a></li><li class=""><a href="../modules/03-control-flow-and-functions.html" data-mod="03-control-flow-and-functions"><span class="mnum">3</span><span class="mtitle">Control Flow and Functions</span><span class="mprog" data-mod="03-control-flow-and-functions"></span></a></li><li class=""><a href="../modules/04-strings-and-text.html" data-mod="04-strings-and-text"><span class="mnum">4</span><span class="mtitle">Strings and Text</span><span class="mprog" data-mod="04-strings-and-text"></span></a></li><li class=""><a href="../modules/05-collections.html" data-mod="05-collections"><span class="mnum">5</span><span class="mtitle">Collections: Arrays, Tuples, Dictionaries and Sets</span><span class="mprog" data-mod="05-collections"></span></a></li><li class=""><a href="../modules/06-arrays-in-depth.html" data-mod="06-arrays-in-depth"><span class="mnum">6</span><span class="mtitle">Arrays in Depth</span><span class="mprog" data-mod="06-arrays-in-depth"></span></a></li><li class="side-part">Part II · The Julia Way</li><li class=""><a href="../modules/07-composite-types.html" data-mod="07-composite-types"><span class="mnum">7</span><span class="mtitle">Composite Types</span><span class="mprog" data-mod="07-composite-types"></span></a></li><li class=""><a href="../modules/08-the-type-system.html" data-mod="08-the-type-system"><span class="mnum">8</span><span class="mtitle">The Type System</span><span class="mprog" data-mod="08-the-type-system"></span></a></li><li class=""><a href="../modules/09-multiple-dispatch.html" data-mod="09-multiple-dispatch"><span class="mnum">9</span><span class="mtitle">Multiple Dispatch</span><span class="mprog" data-mod="09-multiple-dispatch"></span></a></li><li class=""><a href="../modules/10-interfaces-and-generic-programming.html" data-mod="10-interfaces-and-generic-programming"><span class="mnum">10</span><span class="mtitle">Interfaces and Generic Programming</span><span class="mprog" data-mod="10-interfaces-and-generic-programming"></span></a></li><li class=""><a href="../modules/11-error-handling.html" data-mod="11-error-handling"><span class="mnum">11</span><span class="mtitle">Error Handling</span><span class="mprog" data-mod="11-error-handling"></span></a></li><li class=""><a href="../modules/12-modules-packages-projects.html" data-mod="12-modules-packages-projects"><span class="mnum">12</span><span class="mtitle">Modules, Packages and Projects</span><span class="mprog" data-mod="12-modules-packages-projects"></span></a></li><li class=""><a href="../modules/13-functional-programming.html" data-mod="13-functional-programming"><span class="mnum">13</span><span class="mtitle">Functional Programming and Higher-Order Functions</span><span class="mprog" data-mod="13-functional-programming"></span></a></li><li class="side-part">Part III · Performance</li><li class=""><a href="../modules/14-how-julia-compiles.html" data-mod="14-how-julia-compiles"><span class="mnum">14</span><span class="mtitle">How Julia Compiles</span><span class="mprog" data-mod="14-how-julia-compiles"></span></a></li><li class=""><a href="../modules/15-writing-fast-julia.html" data-mod="15-writing-fast-julia"><span class="mnum">15</span><span class="mtitle">Writing Fast Julia</span><span class="mprog" data-mod="15-writing-fast-julia"></span></a></li><li class=""><a href="../modules/16-memory-and-allocation.html" data-mod="16-memory-and-allocation"><span class="mnum">16</span><span class="mtitle">Memory and Allocation</span><span class="mprog" data-mod="16-memory-and-allocation"></span></a></li><li class=""><a href="../modules/17-metaprogramming.html" data-mod="17-metaprogramming"><span class="mnum">17</span><span class="mtitle">Metaprogramming</span><span class="mprog" data-mod="17-metaprogramming"></span></a></li><li class=""><a href="../modules/18-parallel-and-concurrent-computing.html" data-mod="18-parallel-and-concurrent-computing"><span class="mnum">18</span><span class="mtitle">Parallel and Concurrent Computing</span><span class="mprog" data-mod="18-parallel-and-concurrent-computing"></span></a></li><li class="side-part">Part IV · Scientific Computing</li><li class=""><a href="../modules/19-linear-algebra.html" data-mod="19-linear-algebra"><span class="mnum">19</span><span class="mtitle">Linear Algebra</span><span class="mprog" data-mod="19-linear-algebra"></span></a></li><li class=""><a href="../modules/20-numerical-methods.html" data-mod="20-numerical-methods"><span class="mnum">20</span><span class="mtitle">Numerical Methods</span><span class="mprog" data-mod="20-numerical-methods"></span></a></li><li class=""><a href="../modules/21-differential-equations.html" data-mod="21-differential-equations"><span class="mnum">21</span><span class="mtitle">Differential Equations</span><span class="mprog" data-mod="21-differential-equations"></span></a></li><li class=""><a href="../modules/22-random-statistics-monte-carlo.html" data-mod="22-random-statistics-monte-carlo"><span class="mnum">22</span><span class="mtitle">Random Numbers, Statistics and Monte Carlo</span><span class="mprog" data-mod="22-random-statistics-monte-carlo"></span></a></li><li class=""><a href="../modules/23-optimization-and-autodiff.html" data-mod="23-optimization-and-autodiff"><span class="mnum">23</span><span class="mtitle">Optimization and Automatic Differentiation</span><span class="mprog" data-mod="23-optimization-and-autodiff"></span></a></li><li class=""><a href="../modules/24-sparse-and-iterative-solvers.html" data-mod="24-sparse-and-iterative-solvers"><span class="mnum">24</span><span class="mtitle">Sparse Matrices and Iterative Solvers</span><span class="mprog" data-mod="24-sparse-and-iterative-solvers"></span></a></li><li class="side-part">Part V · Data and Interoperability</li><li class=""><a href="../modules/25-data-files-and-dates.html" data-mod="25-data-files-and-dates"><span class="mnum">25</span><span class="mtitle">Data, Files and Dates</span><span class="mprog" data-mod="25-data-files-and-dates"></span></a></li><li class=""><a href="../modules/26-interoperability.html" data-mod="26-interoperability"><span class="mnum">26</span><span class="mtitle">Interoperability</span><span class="mprog" data-mod="26-interoperability"></span></a></li><li class="side-part">Part VI · Capstones and Practice</li><li class=""><a href="../modules/27-capstone-molecular-dynamics.html" data-mod="27-capstone-molecular-dynamics"><span class="mnum">27</span><span class="mtitle">Capstone: Molecular Dynamics</span><span class="mprog" data-mod="27-capstone-molecular-dynamics"></span></a></li><li class=""><a href="../modules/28-capstone-quantum-lattice-models.html" data-mod="28-capstone-quantum-lattice-models"><span class="mnum">28</span><span class="mtitle">Capstone: Quantum Lattice Models</span><span class="mprog" data-mod="28-capstone-quantum-lattice-models"></span></a></li><li class="active"><a href="../modules/29-julia-in-practice.html" data-mod="29-julia-in-practice"><span class="mnum">29</span><span class="mtitle">Julia in Practice</span><span class="mprog" data-mod="29-julia-in-practice"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a></div></aside>
+  <main class="content" id="main">
+<article class="module" data-module="29-julia-in-practice">
+  <div class="module-hero">
+    <div class="kicker">Module 29 <span class="pill focus">★★★ Essential</span><span class="pill">⏱ 6 h</span><span class="pill">2 quizzes</span><span class="pill">2 exercises</span></div>
+    <h1>Julia in Practice</h1>
+    <p class="lede">The habits that turn working code into dependable software — an efficient workflow (REPL, Revise, scripts versus packages); testing in depth with the Test standard library (testsets, approximate comparisons, exceptions, logs, @inferred, broken tests, what to test); logging with levels instead of println; debugging techniques; profiling time and allocations; documentation with docstrings; reproducibility (environments, seeds, versions); continuous integration; the most common Julia pitfalls and how to recognise them; a final performance and quality checklist. Project: turning a numerical routine into a small, documented, tested, logged module with a test suite that runs in one call.</p>
+    <div class="mod-score" data-mod="29-julia-in-practice"></div>
+  </div>
+  <details class="toc" open><summary>In this module</summary><ol><li><a href="#29-1-workflow">29.1 Workflow</a></li><li><a href="#29-2-testing-with-the-test-standard-library">29.2 Testing with the Test standard library</a></li><li><a href="#29-3-logging-instead-of-println">29.3 Logging instead of println</a></li><li><a href="#29-4-debugging">29.4 Debugging</a></li><li><a href="#29-5-profiling">29.5 Profiling</a></li><li><a href="#29-6-documentation-and-reproducibility">29.6 Documentation and reproducibility</a></li><li><a href="#29-7-common-pitfalls">29.7 Common pitfalls</a></li><li><a href="#29-8-a-final-checklist">29.8 A final checklist</a></li><li><a href="#exercises">Exercises</a></li><li><a href="#challenge-questions">Challenge questions</a></li><li><a href="#module-project-from-routine-to-module">Module project: from routine to module</a></li></ol></details>
+  <p>You now know the language and its scientific toolbox. This last module is about <strong>practice</strong>: the routine that makes code correct, maintainable and reproducible, and the pitfalls that experienced Julia programmers have learned to spot. Much of it applies to any language; the details are Julia's.</p>
+<h2 id="29-1-workflow"><a class="anchor" href="#29-1-workflow">#</a>29.1 Workflow</h2>
+<p>A productive Julia workflow minimises restarts, because each fresh session recompiles everything it uses (Module 14):</p>
+<ul>
+<li><strong>Keep a REPL open</strong> and develop interactively. Load your code with <strong>Revise.jl</strong> (<code>using Revise</code> in <code>startup.jl</code>, then <code>includet("file.jl")</code> or <code>using MyPackage</code>): when you save a file, Revise updates the running session's methods, so you never restart for a function change. (Redefining a <code>struct</code> still needs a restart.)</li>
+<li><strong>Put code in functions, in a package</strong>, as early as possible. A package (Module 12) gives you a project environment, precompilation and a test suite: <code>pkg&gt; generate MyProject</code> or PkgTemplates.jl.</li>
+<li><strong>Scripts</strong> are for driving the package: reading a configuration, running a computation, saving results. Keep them short.</li>
+<li><strong>Notebooks</strong> (Jupyter via IJulia, or <strong>Pluto.jl</strong>, whose reactive notebooks re-run dependent cells automatically) are excellent for exploration and teaching; move mature code into the package.</li>
+</ul>
+<p>The REPL's modes are worth knowing: <code>?</code> for help, <code>]</code> for the package manager, <code>;</code> for the shell, and in the normal mode <code>@which</code>, <code>@edit</code>, <code>@less</code>, <code>methods(f)</code> and <code>apropos("text")</code> find code and documentation.</p>
+<h2 id="29-2-testing-with-the-test-standard-library"><a class="anchor" href="#29-2-testing-with-the-test-standard-library">#</a>29.2 Testing with the Test standard library</h2>
+<p>Tests are what let you change code without fear. The <code>Test</code> standard library provides everything needed. Throughout this course, the exercises used a small harness of <code>@check</code> macros so that results could be reported in the browser; real projects use <code>Test</code>.</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">Test</span>
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">trapz</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">n</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">throw</span><span class="p">(</span><span class="kt">ArgumentError</span><span class="p">(</span><span class="s">"need at least one interval"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="n">h</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">b</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">a</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">n</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">sum</span><span class="p">(</span><span class="n">f</span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">h</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="n">n</span><span class="o">-</span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">init</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">f</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="n">b</span><span class="p">))</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="nd">@testset</span><span class="w"> </span><span class="s">"trapz"</span><span class="w"> </span><span class="k">begin</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@test</span><span class="w"> </span><span class="n">trapz</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="mi">2</span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">≈</span><span class="w"> </span><span class="mi">12</span><span class="w">                    </span><span class="c"># exact for linear functions</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@test</span><span class="w"> </span><span class="n">trapz</span><span class="p">(</span><span class="n">sin</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nb">π</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span><span class="p">)</span><span class="w"> </span><span class="o">≈</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="n">atol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1e-5</span><span class="w">                </span><span class="c"># approximate, with an absolute tolerance</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@test_throws</span><span class="w"> </span><span class="kt">ArgumentError</span><span class="w"> </span><span class="n">trapz</span><span class="p">(</span><span class="n">sin</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@testset</span><span class="w"> </span><span class="s">"convergence order"</span><span class="w"> </span><span class="k">begin</span>
+</span><span class="ln"><span class="w">        </span><span class="n">e</span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">abs</span><span class="p">(</span><span class="n">trapz</span><span class="p">(</span><span class="n">exp</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">(</span><span class="nb">ℯ</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">))</span>
+</span><span class="ln"><span class="w">        </span><span class="nd">@test</span><span class="w"> </span><span class="mf">3.9</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">e</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">e</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">4.1</span><span class="w">                        </span><span class="c"># second order</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@test_broken</span><span class="w"> </span><span class="n">trapz</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">x</span><span class="o">^</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">≈</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">3</span><span class="w">               </span><span class="c"># a known limitation, documented as such</span>
+</span><span class="ln"><span class="k">end</span><span class="p">;</span>
+</span></code></pre><textarea class="raw" hidden>using Test
+function trapz(f, a, b, n)
+    n &gt;= 1 || throw(ArgumentError(&quot;need at least one interval&quot;))
+    h = (b - a) / n
+    return h * (sum(f(a + i * h) for i in 1:n-1; init=0.0) + (f(a) + f(b)) / 2)
+end
+@testset &quot;trapz&quot; begin
+    @test trapz(x -&gt; 2x + 1, 0, 3, 1) ≈ 12                    # exact for linear functions
+    @test trapz(sin, 0, π, 1000) ≈ 2 atol = 1e-5                # approximate, with an absolute tolerance
+    @test_throws ArgumentError trapz(sin, 0, 1, 0)
+    @testset &quot;convergence order&quot; begin
+        e(n) = abs(trapz(exp, 0, 1, n) - (ℯ - 1))
+        @test 3.9 &lt; e(50) / e(100) &lt; 4.1                        # second order
+    end
+    @test_broken trapz(x -&gt; x^2, 0, 1, 1) ≈ 1 / 3               # a known limitation, documented as such
+end;</textarea></div>
+<p><code>@testset</code> groups tests, keeps going after a failure, and prints a summary; testsets nest. <code>≈</code> (<code>isapprox</code>) uses a relative tolerance by default, √eps ≈ 1.5·10⁻⁸; give <code>atol</code> when comparing with zero or <code>rtol</code> for a specific accuracy. <code>@test_throws T expr</code> checks that the right exception is raised. <code>@test_broken</code> records a known failure: if it unexpectedly starts passing, the suite tells you.</p>
+<p>Two macros are particularly useful for Julia code. <code>@inferred f(x)</code> fails if the compiler can't infer a concrete return type, which catches type instabilities (Module 15) in the test suite. <code>@test_logs</code> checks that the code emits the expected log messages.</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">Test</span>
+</span><span class="ln"><span class="n">stable</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">zero</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+</span><span class="ln"><span class="n">unstable</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">0</span><span class="w">                                  </span><span class="c"># returns Int for some Float64 inputs</span>
+</span><span class="ln"><span class="nd">@test</span><span class="w"> </span><span class="nd">@inferred</span><span class="p">(</span><span class="n">stable</span><span class="p">(</span><span class="mf">1.5</span><span class="p">))</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mf">1.5</span>
+</span><span class="ln"><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">try</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@inferred</span><span class="w"> </span><span class="n">unstable</span><span class="p">(</span><span class="mf">1.5</span><span class="p">)</span>
+</span><span class="ln"><span class="k">catch</span><span class="w"> </span><span class="n">err</span>
+</span><span class="ln"><span class="w">    </span><span class="n">sprint</span><span class="p">(</span><span class="n">showerror</span><span class="p">,</span><span class="w"> </span><span class="n">err</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">load_values</span><span class="p">(</span><span class="n">xs</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">bad</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">count</span><span class="p">(</span><span class="n">isnan</span><span class="p">,</span><span class="w"> </span><span class="n">xs</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">bad</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nd">@warn</span><span class="w"> </span><span class="s">"dropping NaN values"</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bad</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">filter</span><span class="p">(</span><span class="o">!</span><span class="n">isnan</span><span class="p">,</span><span class="w"> </span><span class="n">xs</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="nd">@test_logs</span><span class="w"> </span><span class="p">(</span><span class="ss">:warn</span><span class="p">,</span><span class="w"> </span><span class="s">"dropping NaN values"</span><span class="p">)</span><span class="w"> </span><span class="n">load_values</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="nb">NaN</span><span class="p">,</span><span class="w"> </span><span class="mf">2.0</span><span class="p">])</span>
+</span><span class="ln"><span class="nd">@test_logs</span><span class="w"> </span><span class="n">load_values</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">2.0</span><span class="p">])</span><span class="w">                            </span><span class="c"># and nothing is logged here</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"log tests passed"</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>using Test
+stable(x) = x &gt; 0 ? x : zero(x)
+unstable(x) = x &gt; 0 ? x : 0                                  # returns Int for some Float64 inputs
+@test @inferred(stable(1.5)) == 1.5
+r = try
+    @inferred unstable(1.5)
+catch err
+    sprint(showerror, err)
+end
+println(r)
+function load_values(xs)
+    bad = count(isnan, xs)
+    bad &gt; 0 &amp;&amp; @warn &quot;dropping NaN values&quot; count = bad
+    return filter(!isnan, xs)
+end
+@test_logs (:warn, &quot;dropping NaN values&quot;) load_values([1.0, NaN, 2.0])
+@test_logs load_values([1.0, 2.0])                            # and nothing is logged here
+println(&quot;log tests passed&quot;)</textarea></div>
+<p><strong>What to test.</strong> Test against things you know independently: exact solutions, limits, invariants (conservation laws, symmetries), convergence orders, round trips (write then read), comparisons with a trusted implementation, edge cases (empty input, one element, zero, huge values, <code>NaN</code>), and every bug you fix (a regression test, so it never returns). Randomised tests with a fixed seed cover many cases cheaply. Keep each test fast, so the whole suite runs in seconds and you run it constantly; in a package, <code>pkg&gt; test</code> runs <code>test/runtests.jl</code> in a clean environment.</p>
+<div class="quiz" data-qid="29-julia-in-practice-q1" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which of these are good tests for a new ODE integrator? (Select all that apply.)</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="29-julia-in-practice-q1"><span class="opt-text">the error on a problem with a known solution falls at the expected rate as the step is halved</span></label><label class="opt" data-correct="1"><input type="checkbox" name="29-julia-in-practice-q1"><span class="opt-text">the energy of a harmonic oscillator is conserved to the expected accuracy over many periods</span></label><label class="opt" data-correct="1"><input type="checkbox" name="29-julia-in-practice-q1"><span class="opt-text"><code>@inferred</code> on the integrator's main function with typical arguments</span></label><label class="opt" data-correct="0"><input type="checkbox" name="29-julia-in-practice-q1"><span class="opt-text">the result printed by the current version, pasted into the test as the expected value, without any independent check</span></label><label class="opt" data-correct="1"><input type="checkbox" name="29-julia-in-practice-q1"><span class="opt-text">an empty time span returns the initial state unchanged</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Convergence orders, invariants, type stability and edge cases test properties that must hold for a correct implementation. Pasting the current output as the expected value (a "golden" test) only detects <em>changes</em>; it is useful as a regression guard but checks nothing about correctness, and it may enshrine a bug.</p></div></div>
+<h2 id="29-3-logging-instead-of-println"><a class="anchor" href="#29-3-logging-instead-of-println">#</a>29.3 Logging instead of println</h2>
+<p>Use the logging macros <code>@debug</code>, <code>@info</code>, <code>@warn</code> and <code>@error</code> for messages about what the program is doing. Unlike <code>println</code>, they carry a <strong>level</strong>, the module and source location, and key–value data, and the active <strong>logger</strong> decides what is shown and where it goes, without changing the code.</p>
+<div class="code runnable" data-lang="julia" data-mode="warn" data-flags=""><div class="code-head"><span class="code-label">Julia · triggers a warning on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">Logging</span><span class="p">,</span><span class="w"> </span><span class="n">Test</span>
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">solve_step</span><span class="p">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">residual</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@debug</span><span class="w"> </span><span class="s">"iteration details"</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="n">residual</span><span class="w">                       </span><span class="c"># hidden at the default level</span>
+</span><span class="ln"><span class="w">    </span><span class="n">residual</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">1e3</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nd">@warn</span><span class="w"> </span><span class="s">"residual is growing"</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="n">residual</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">residual</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">solve_step</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mf">0.5</span><span class="p">)</span>
+</span><span class="ln"><span class="n">solve_step</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mf">5e3</span><span class="p">)</span>
+</span><span class="ln"><span class="c"># Show debug messages for this block only, sending everything to stdout:</span>
+</span><span class="ln"><span class="n">with_logger</span><span class="p">(</span><span class="n">ConsoleLogger</span><span class="p">(</span><span class="nb">stdout</span><span class="p">,</span><span class="w"> </span><span class="n">Logging</span><span class="o">.</span><span class="n">Debug</span><span class="p">))</span><span class="w"> </span><span class="k">do</span>
+</span><span class="ln"><span class="w">    </span><span class="n">solve_step</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mf">0.25</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="c"># Collect messages instead of printing them (useful in tests and long runs):</span>
+</span><span class="ln"><span class="n">logger</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Test</span><span class="o">.</span><span class="n">TestLogger</span><span class="p">(</span><span class="n">min_level</span><span class="o">=</span><span class="n">Logging</span><span class="o">.</span><span class="n">Info</span><span class="p">)</span>
+</span><span class="ln"><span class="n">with_logger</span><span class="p">(</span><span class="n">logger</span><span class="p">)</span><span class="w"> </span><span class="k">do</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="mi">3</span>
+</span><span class="ln"><span class="w">        </span><span class="nd">@info</span><span class="w"> </span><span class="s">"progress"</span><span class="w"> </span><span class="n">k</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"captured "</span><span class="p">,</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">logger</span><span class="o">.</span><span class="n">logs</span><span class="p">),</span><span class="w"> </span><span class="s">" messages; first: "</span><span class="p">,</span><span class="w"> </span><span class="n">logger</span><span class="o">.</span><span class="n">logs</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="p">,</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">collect</span><span class="p">(</span><span class="n">logger</span><span class="o">.</span><span class="n">logs</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">kwargs</span><span class="p">))</span>
+</span></code></pre><textarea class="raw" hidden>using Logging, Test
+function solve_step(k, residual)
+    @debug &quot;iteration details&quot; k residual                       # hidden at the default level
+    residual &gt; 1e3 &amp;&amp; @warn &quot;residual is growing&quot; k residual
+    return residual
+end
+solve_step(1, 0.5)
+solve_step(7, 5e3)
+# Show debug messages for this block only, sending everything to stdout:
+with_logger(ConsoleLogger(stdout, Logging.Debug)) do
+    solve_step(2, 0.25)
+end
+# Collect messages instead of printing them (useful in tests and long runs):
+logger = Test.TestLogger(min_level=Logging.Info)
+with_logger(logger) do
+    for k in 1:3
+        @info &quot;progress&quot; k
+    end
+end
+println(&quot;captured &quot;, length(logger.logs), &quot; messages; first: &quot;, logger.logs[1].message, &quot; &quot;, collect(logger.logs[1].kwargs))</textarea></div>
+<p>Setting the environment variable <code>JULIA_DEBUG=MyPackage</code> turns on <code>@debug</code> output for one package. Loggers that write to files, filter by module or format as JSON are available in LoggingExtras.jl. Keep <code>println</code> for output that <em>is</em> the program's result.</p>
+<h2 id="29-4-debugging"><a class="anchor" href="#29-4-debugging">#</a>29.4 Debugging</h2>
+<p>Most bugs yield to a few simple techniques, in roughly this order:</p>
+<ol>
+<li><strong>Read the stack trace from the top</strong>: the first frame in your own code is usually where to look. <code>err</code> and <code>stacktrace()</code> give programmatic access.</li>
+<li><strong>Make it small</strong>: reduce the failing case to the smallest input that still fails, and turn it into a test.</li>
+<li><strong>Look at values</strong>: <code>@show x</code> prints an expression and its value and returns the value, so it can be inserted anywhere; <code>@debug</code> leaves the line in place for later.</li>
+<li><strong>Check types</strong>: <code>typeof</code>, <code>@code_warntype</code> (Module 14) and <code>@which f(x)</code> (which method is actually called?) explain most surprising behaviour.</li>
+<li><strong>Use a debugger</strong> when the state is complex: <strong>Infiltrator.jl</strong> (<code>@infiltrate</code> drops into a REPL at that line, with the local variables, at full speed), or <strong>Debugger.jl</strong> and the VS Code Julia extension for stepping through code.</li>
+</ol>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">InteractiveUtils</span><span class="w">             </span><span class="c"># loaded automatically in the REPL, but needed in scripts for @which, @code_warntype, …</span>
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">mean_of_squares</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">v</span>
+</span><span class="ln"><span class="w">        </span><span class="n">s</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nd">@show</span><span class="w"> </span><span class="n">x</span><span class="o">^</span><span class="mi">2</span><span class="w">              </span><span class="c"># @show prints "x ^ 2 = …" and returns the value</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"result: "</span><span class="p">,</span><span class="w"> </span><span class="n">mean_of_squares</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">]))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"which method: "</span><span class="p">,</span><span class="w"> </span><span class="nd">@which</span><span class="w"> </span><span class="n">mean_of_squares</span><span class="p">([</span><span class="mf">1.0</span><span class="p">]))</span>
+</span></code></pre><textarea class="raw" hidden>using InteractiveUtils             # loaded automatically in the REPL, but needed in scripts for @which, @code_warntype, …
+function mean_of_squares(v)
+    s = 0
+    for x in v
+        s += @show x^2              # @show prints &quot;x ^ 2 = …&quot; and returns the value
+    end
+    return s / length(v)
+end
+println(&quot;result: &quot;, mean_of_squares([1, 2, 3]))
+println(&quot;which method: &quot;, @which mean_of_squares([1.0]))</textarea></div>
+<h2 id="29-5-profiling"><a class="anchor" href="#29-5-profiling">#</a>29.5 Profiling</h2>
+<p>Never optimise without measuring. The <code>Profile</code> standard library samples the call stack periodically while code runs; functions where many samples land are where time goes. In the REPL, view the results as a <strong>flame graph</strong> with ProfileView.jl or the VS Code extension; in text, <code>Profile.print</code>:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">Profile</span>
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">slow_part</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="n">n</span>
+</span><span class="ln"><span class="w">        </span><span class="n">s</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">sqrt</span><span class="o">.</span><span class="p">(</span><span class="n">rand</span><span class="p">(</span><span class="mi">100</span><span class="p">)))</span><span class="w">          </span><span class="c"># allocates two temporary arrays per iteration</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">s</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">fast_part</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="n">n</span>
+</span><span class="ln"><span class="w">        </span><span class="n">s</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">sin</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">s</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">work</span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">slow_part</span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">fast_part</span><span class="p">(</span><span class="mi">10</span><span class="n">n</span><span class="p">)</span>
+</span><span class="ln"><span class="n">work</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="w">                                    </span><span class="c"># compile first</span>
+</span><span class="ln"><span class="n">Profile</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+</span><span class="ln"><span class="nd">@profile</span><span class="w"> </span><span class="n">work</span><span class="p">(</span><span class="mi">300_000</span><span class="p">)</span>
+</span><span class="ln"><span class="n">Profile</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="n">format</span><span class="o">=</span><span class="ss">:flat</span><span class="p">,</span><span class="w"> </span><span class="n">sortedby</span><span class="o">=</span><span class="ss">:count</span><span class="p">,</span><span class="w"> </span><span class="n">mincount</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span><span class="w"> </span><span class="n">noisefloor</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>using Profile
+function slow_part(n)
+    s = 0.0
+    for i in 1:n
+        s += sum(sqrt.(rand(100)))          # allocates two temporary arrays per iteration
+    end
+    return s
+end
+function fast_part(n)
+    s = 0.0
+    for i in 1:n
+        s += sin(i)
+    end
+    return s
+end
+work(n) = slow_part(n) + fast_part(10n)
+work(10)                                    # compile first
+Profile.clear()
+@profile work(300_000)
+Profile.print(format=:flat, sortedby=:count, mincount=50, noisefloor=2)</textarea></div>
+<p>In the flat report, the <code>Count</code> column is the number of samples in each function (including its callees), so <code>slow_part</code> and the array operations inside it dominate. <strong>Allocation profiling</strong> (<code>Profile.Allocs.@profile</code>, visualised with PProf.jl) finds where memory is allocated, and <code>@time</code>/<code>@allocated</code> (Module 15) confirm improvements. For reliable micro-benchmarks use <strong>BenchmarkTools.jl</strong> (<code>@btime</code>, <code>@benchmark</code>), which runs code many times and reports minimum and median times.</p>
+<h2 id="29-6-documentation-and-reproducibility"><a class="anchor" href="#29-6-documentation-and-reproducibility">#</a>29.6 Documentation and reproducibility</h2>
+<p><strong>Docstrings</strong> placed before a definition are shown by <code>?name</code> in the REPL and collected by <strong>Documenter.jl</strong> into a website. A good docstring states the signature, what the function does, the meaning of arguments and return values, and gives an example; examples written as <code>jldoctest</code> blocks are run as tests by Documenter, so the documentation can't silently go out of date.</p>
+<p><strong>Reproducibility</strong> is a property you build in:</p>
+<ul>
+<li>Commit both <code>Project.toml</code> and <code>Manifest.toml</code> for applications and papers: <code>Pkg.instantiate()</code> then recreates the exact environment (Module 12).</li>
+<li>Record the Julia version (<code>versioninfo()</code>) and the random seeds with every result; pass explicit RNGs (Module 22).</li>
+<li>Save the configuration (Module 25) and the git commit of the code alongside the output.</li>
+<li>Archive in documented formats (HDF5, CSV with a README), not only in <code>Serialization</code> files.</li>
+</ul>
+<p><strong>Continuous integration</strong> runs your tests on every push. For a package on GitHub, a workflow file like the following (display only) tests on several Julia versions and operating systems:</p>
+<div class="code" data-lang="yaml" data-mode="" data-flags=""><div class="code-head"><span class="code-label">YAML</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="c1"># .github/workflows/CI.yml</span>
+</span><span class="ln"><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CI</span>
+</span><span class="ln"><span class="nt">on</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">push</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">pull_request</span><span class="p p-Indicator">]</span>
+</span><span class="ln"><span class="nt">jobs</span><span class="p">:</span>
+</span><span class="ln"><span class="w">  </span><span class="nt">test</span><span class="p">:</span>
+</span><span class="ln"><span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ matrix.os }}</span>
+</span><span class="ln"><span class="w">    </span><span class="nt">strategy</span><span class="p">:</span>
+</span><span class="ln"><span class="w">      </span><span class="nt">matrix</span><span class="p">:</span>
+</span><span class="ln"><span class="w">        </span><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">'1.10'</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">'1'</span><span class="p p-Indicator">]</span><span class="w">          </span><span class="c1"># the long-term-support release and the latest</span>
+</span><span class="ln"><span class="w">        </span><span class="nt">os</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">ubuntu-latest</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">macos-latest</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">windows-latest</span><span class="p p-Indicator">]</span>
+</span><span class="ln"><span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
+</span><span class="ln"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v4</span>
+</span><span class="ln"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">julia-actions/setup-julia@v2</span>
+</span><span class="ln"><span class="w">        </span><span class="nt">with</span><span class="p">:</span>
+</span><span class="ln"><span class="w">          </span><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ matrix.version }}</span>
+</span><span class="ln"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">julia-actions/julia-buildpkg@v1</span>
+</span><span class="ln"><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">julia-actions/julia-runtest@v1</span>
+</span></code></pre><textarea class="raw" hidden># .github/workflows/CI.yml
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        version: [&#x27;1.10&#x27;, &#x27;1&#x27;]          # the long-term-support release and the latest
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: ${{ matrix.version }}
+      - uses: julia-actions/julia-buildpkg@v1
+      - uses: julia-actions/julia-runtest@v1</textarea></div>
+<h2 id="29-7-common-pitfalls"><a class="anchor" href="#29-7-common-pitfalls">#</a>29.7 Common pitfalls</h2>
+<p>These are the mistakes that experienced Julia programmers have learned to recognise at a glance. Most have appeared earlier in the course; here they are in one place.</p>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Code is fast inside a function, slow at top level</td>
+<td>non-constant globals are untyped (Module 15)</td>
+<td>put code in functions; use <code>const</code> or pass arguments</td>
+</tr>
+<tr>
+<td>Many allocations in a numeric loop</td>
+<td>type instability, abstract containers (<code>Vector{Any}</code>, <code>Vector{Real}</code>), temporaries from slicing</td>
+<td><code>@code_warntype</code>; concrete element types; <code>@views</code>, in-place <code>.=</code> and <code>mul!</code></td>
+</tr>
+<tr>
+<td>Closure is slow</td>
+<td>a captured variable is reassigned, so it is boxed</td>
+<td>don't reassign captured variables; use <code>let</code> or a <code>Ref</code></td>
+</tr>
+<tr>
+<td><code>UndefVarError</code> in a top-level loop</td>
+<td>soft scope: assigning a global inside a loop in a file (Module 3)</td>
+<td>wrap in a function, or write <code>global x</code></td>
+</tr>
+<tr>
+<td>An integer result is wildly wrong</td>
+<td>silent overflow of <code>Int</code> (Module 2)</td>
+<td><code>big</code>, <code>widemul</code>, <code>Int128</code>, or check with <code>Base.checked_mul</code></td>
+</tr>
+<tr>
+<td>Modifying one element changes another array</td>
+<td>two names for the same array; <code>fill([], n)</code> repeats one object</td>
+<td><code>copy</code>, <code>deepcopy</code>, or a comprehension <code>[[] for _ in 1:n]</code></td>
+</tr>
+<tr>
+<td>Broadcasting error or slow scalar loop</td>
+<td>forgot the dot, or mixed shapes (Module 6)</td>
+<td><code>@.</code> for a whole expression; check <code>size</code> of both sides</td>
+</tr>
+<tr>
+<td><code>MethodError: no method matching f(::Float32)</code></td>
+<td>over-restrictive type annotations (Module 9)</td>
+<td>annotate with abstract types (<code>Real</code>, <code>AbstractVector</code>) or not at all</td>
+</tr>
+<tr>
+<td>Different results between runs</td>
+<td>unseeded RNGs, data races (Module 18), or iteration over a <code>Dict</code> (unordered)</td>
+<td>explicit seeded RNGs, per-task data, <code>sort(collect(keys(d)))</code></td>
+</tr>
+<tr>
+<td>Package load takes minutes</td>
+<td>many dependencies, invalidations (Module 14)</td>
+<td>precompile workloads (PrecompileTools.jl), fewer dependencies, a custom sysimage</td>
+</tr>
+</tbody>
+</table>
+<div class="quiz" data-qid="29-julia-in-practice-q2" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>A colleague's function <code>f(xs)</code> runs fast when called from the REPL, but the same loop pasted at the top level of a script is 100 times slower and allocates gigabytes. What is the most likely reason?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="29-julia-in-practice-q2"><span class="opt-text">scripts are interpreted, while REPL code is compiled</span></label><label class="opt" data-correct="1"><input type="radio" name="29-julia-in-practice-q2"><span class="opt-text">at top level the loop's variables are untyped globals, so every operation on them is dynamically dispatched and boxed</span></label><label class="opt" data-correct="0"><input type="radio" name="29-julia-in-practice-q2"><span class="opt-text">the script runs with fewer threads than the REPL</span></label><label class="opt" data-correct="0"><input type="radio" name="29-julia-in-practice-q2"><span class="opt-text">the garbage collector is disabled in the REPL</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Both scripts and the REPL compile code with the same compiler. What differs is that a loop at top level operates on global variables, whose type the compiler can't assume, so it can't specialise the loop body. Inside a function, the variables are local and their types are inferred. Wrapping the loop in a function (and passing data as arguments) fixes it.</p></div></div>
+<h2 id="29-8-a-final-checklist"><a class="anchor" href="#29-8-a-final-checklist">#</a>29.8 A final checklist</h2>
+<p>Before calling a piece of scientific code finished:</p>
+<ul>
+<li><strong>Correct</strong>: tested against exact results, limits and invariants; convergence orders measured; edge cases handled; regression tests for every bug fixed.</li>
+<li><strong>Fast enough</strong>: profiled; hot loops in functions, type-stable, non-allocating; the right algorithm and data structure (Modules 19, 24) before micro-optimisation.</li>
+<li><strong>Honest</strong>: results with error bars; numerical parameters (tolerances, step sizes, grid sizes) varied to show convergence; limitations stated.</li>
+<li><strong>Reproducible</strong>: environment files committed, seeds and versions recorded, configuration saved with the results.</li>
+<li><strong>Readable</strong>: docstrings, clear names, small functions, comments that explain <em>why</em>; a README that says how to run it.</li>
+</ul>
+<h2 id="exercises"><a class="anchor" href="#exercises">#</a>Exercises</h2>
+<div class="exercise" data-eid="29-julia-in-practice-ex1" data-flags=""><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Fix the performance bugs</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>The starter <code>normalize_columns(A)</code> returns a copy of the matrix <code>A</code> with each column scaled to unit Euclidean norm (columns that are entirely zero stay zero). It gives correct results, but it is type-unstable and allocates for every column. Rewrite it so that it is type-stable (the tests use <code>@inferred</code>), allocates only the result matrix, and works for any real element type (returning a floating-point matrix).</p></div><textarea class="ex-starter" hidden>function normalize_columns(A)
+    B = zeros(size(A))
+    for j in 1:size(A, 2)
+        c = A[:, j]                        # copies the column
+        n = sqrt(sum(c .^ 2))              # another temporary
+        if n == 0
+            n = 1                          # Int or Float64: type-unstable
+        end
+        B[:, j] = c / n                    # a third temporary
+    end
+    return B
+end</textarea><textarea class="ex-tests" hidden>using Test
+A = [3.0 0.0 1.0; 4.0 0.0 -1.0]
+B = normalize_columns(A)
+@check_close B [0.6 0.0 1/sqrt(2); 0.8 0.0 -1/sqrt(2)] tol=1e-15
+@check (@inferred normalize_columns(A)) isa Matrix{Float64}
+@check (@inferred normalize_columns([1 2; 3 4])) isa Matrix{Float64}
+@check normalize_columns(Float32[3 4]&#x27;) isa Matrix{Float32}
+X = rand(200, 300)
+normalize_columns(X)
+@check (@allocated normalize_columns(X)) &lt;= sizeof(X) + 256
+@check all(c -&gt; abs(sqrt(sum(abs2, c)) - 1) &lt; 1e-12, eachcol(normalize_columns(X)))
+check_done()</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · Julia 1.11 on Compiler Explorer · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 6 checks your code must pass</summary><div class="answer-body"><ul><li><code>@check_close B [0.6 0.0 1/sqrt(2); 0.8 0.0 -1/sqrt(2)] tol=1e-15</code></li><li><code>@check (@inferred normalize_columns(A)) isa Matrix{Float64}</code></li><li><code>@check (@inferred normalize_columns([1 2; 3 4])) isa Matrix{Float64}</code></li><li><code>@check normalize_columns(Float32[3 4]&#x27;) isa Matrix{Float32}</code></li><li><code>@check (@allocated normalize_columns(X)) &lt;= sizeof(X) + 256</code></li><li><code>@check all(c -&gt; abs(sqrt(sum(abs2, c)) - 1) &lt; 1e-12, eachcol(normalize_columns(X)))</code></li></ul><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">Test</span>
+</span><span class="ln"><span class="n">A</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="mf">3.0</span><span class="w"> </span><span class="mf">0.0</span><span class="w"> </span><span class="mf">1.0</span><span class="p">;</span><span class="w"> </span><span class="mf">4.0</span><span class="w"> </span><span class="mf">0.0</span><span class="w"> </span><span class="o">-</span><span class="mf">1.0</span><span class="p">]</span>
+</span><span class="ln"><span class="n">B</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">normalize_columns</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check_close</span><span class="w"> </span><span class="n">B</span><span class="w"> </span><span class="p">[</span><span class="mf">0.6</span><span class="w"> </span><span class="mf">0.0</span><span class="w"> </span><span class="mi">1</span><span class="o">/</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">);</span><span class="w"> </span><span class="mf">0.8</span><span class="w"> </span><span class="mf">0.0</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="o">/</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">)]</span><span class="w"> </span><span class="n">tol</span><span class="o">=</span><span class="mf">1e-15</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="p">(</span><span class="nd">@inferred</span><span class="w"> </span><span class="n">normalize_columns</span><span class="p">(</span><span class="n">A</span><span class="p">))</span><span class="w"> </span><span class="k">isa</span><span class="w"> </span><span class="kt">Matrix</span><span class="p">{</span><span class="kt">Float64</span><span class="p">}</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="p">(</span><span class="nd">@inferred</span><span class="w"> </span><span class="n">normalize_columns</span><span class="p">([</span><span class="mi">1</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="mi">4</span><span class="p">]))</span><span class="w"> </span><span class="k">isa</span><span class="w"> </span><span class="kt">Matrix</span><span class="p">{</span><span class="kt">Float64</span><span class="p">}</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="n">normalize_columns</span><span class="p">(</span><span class="kt">Float32</span><span class="p">[</span><span class="mi">3</span><span class="w"> </span><span class="mi">4</span><span class="p">]</span><span class="o">'</span><span class="p">)</span><span class="w"> </span><span class="k">isa</span><span class="w"> </span><span class="kt">Matrix</span><span class="p">{</span><span class="kt">Float32</span><span class="p">}</span>
+</span><span class="ln"><span class="n">X</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rand</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span><span class="w"> </span><span class="mi">300</span><span class="p">)</span>
+</span><span class="ln"><span class="n">normalize_columns</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="p">(</span><span class="nd">@allocated</span><span class="w"> </span><span class="n">normalize_columns</span><span class="p">(</span><span class="n">X</span><span class="p">))</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">sizeof</span><span class="p">(</span><span class="n">X</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">256</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="n">all</span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">abs</span><span class="p">(</span><span class="n">sqrt</span><span class="p">(</span><span class="n">sum</span><span class="p">(</span><span class="n">abs2</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">))</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">1e-12</span><span class="p">,</span><span class="w"> </span><span class="n">eachcol</span><span class="p">(</span><span class="n">normalize_columns</span><span class="p">(</span><span class="n">X</span><span class="p">)))</span>
+</span><span class="ln"><span class="n">check_done</span><span class="p">()</span>
+</span></code></pre><textarea class="raw" hidden>using Test
+A = [3.0 0.0 1.0; 4.0 0.0 -1.0]
+B = normalize_columns(A)
+@check_close B [0.6 0.0 1/sqrt(2); 0.8 0.0 -1/sqrt(2)] tol=1e-15
+@check (@inferred normalize_columns(A)) isa Matrix{Float64}
+@check (@inferred normalize_columns([1 2; 3 4])) isa Matrix{Float64}
+@check normalize_columns(Float32[3 4]&#x27;) isa Matrix{Float32}
+X = rand(200, 300)
+normalize_columns(X)
+@check (@allocated normalize_columns(X)) &lt;= sizeof(X) + 256
+@check all(c -&gt; abs(sqrt(sum(abs2, c)) - 1) &lt; 1e-12, eachcol(normalize_columns(X)))
+check_done()</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">normalize_columns</span><span class="p">(</span><span class="n">A</span><span class="o">::</span><span class="kt">AbstractMatrix</span><span class="p">{</span><span class="o">&lt;:</span><span class="kt">Real</span><span class="p">})</span>
+</span><span class="ln"><span class="w">    </span><span class="n">B</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">float</span><span class="o">.</span><span class="p">(</span><span class="n">A</span><span class="p">)</span><span class="w">                                  </span><span class="c"># the only allocation: the result, with a float element type</span>
+</span><span class="ln"><span class="w">    </span><span class="n">T</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">eltype</span><span class="p">(</span><span class="n">B</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@inbounds</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">axes</span><span class="p">(</span><span class="n">B</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">zero</span><span class="p">(</span><span class="n">T</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">axes</span><span class="p">(</span><span class="n">B</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span>
+</span><span class="ln"><span class="w">            </span><span class="n">s</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">B</span><span class="p">[</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">]</span><span class="o">^</span><span class="mi">2</span>
+</span><span class="ln"><span class="w">        </span><span class="k">end</span>
+</span><span class="ln"><span class="w">        </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sqrt</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="n">iszero</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+</span><span class="ln"><span class="w">            </span><span class="n">inv_n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">one</span><span class="p">(</span><span class="n">T</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">n</span>
+</span><span class="ln"><span class="w">            </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">axes</span><span class="p">(</span><span class="n">B</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span>
+</span><span class="ln"><span class="w">                </span><span class="n">B</span><span class="p">[</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">]</span><span class="w"> </span><span class="o">*=</span><span class="w"> </span><span class="n">inv_n</span>
+</span><span class="ln"><span class="w">            </span><span class="k">end</span>
+</span><span class="ln"><span class="w">        </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">B</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre><textarea class="raw" hidden>function normalize_columns(A::AbstractMatrix{&lt;:Real})
+    B = float.(A)                                  # the only allocation: the result, with a float element type
+    T = eltype(B)
+    @inbounds for j in axes(B, 2)
+        s = zero(T)
+        for i in axes(B, 1)
+            s += B[i, j]^2
+        end
+        n = sqrt(s)
+        if !iszero(n)
+            inv_n = one(T) / n
+            for i in axes(B, 1)
+                B[i, j] *= inv_n
+            end
+        end
+    end
+    return B
+end</textarea></div><p><strong>Line by line.</strong> <code>float.(A)</code> creates the result with a floating-point element type matching the input (<code>Float32</code> stays <code>Float32</code>, integers become <code>Float64</code>): the one allocation that is required. The column norm is accumulated in a scalar of that element type, so no temporaries are created, and the zero test leaves zero columns untouched without introducing an <code>Int</code>. Multiplying by <code>inv_n</code> instead of dividing each element is a small classic optimisation. Looping down columns with <code>axes</code> follows the column-major memory order (Module 16) and works for any index range. The tests check values, type stability with <code>@inferred</code> from the Test library inside the course harness, the element type for <code>Float32</code> input, and that allocation stays at the size of the result. The starter allocates three temporaries per column and makes <code>n</code> an <code>Int</code> or a <code>Float64</code> depending on the data.</p></div></details></div>
+<div class="exercise" data-eid="29-julia-in-practice-ex2" data-flags=""><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">A testset of your own</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>The function <code>rk2(f, u0, t0, t1, n)</code> below (given, and correct) integrates du/dt = f(u, t) with the second-order midpoint method. Write a function <code>rk2_tests()</code> that runs a <code>@testset</code> named <code>"rk2"</code> with <strong>at least five</strong> <code>@test</code>s of the kinds discussed in 29.2: an exact case, a convergence order, an invariant, an edge case and a type check with <code>@inferred</code>. It must return the testset object (the value of the <code>@testset</code> expression). The course tests check that your testset ran, that all your tests passed and that there are at least five of them, and they also run your testset against a broken version of <code>rk2</code> to check that it catches the bug.</p></div><textarea class="ex-starter" hidden>using Test
+function rk2(f, u0, t0, t1, n)
+    h = (t1 - t0) / n
+    u, t = u0, t0
+    for _ in 1:n
+        k = f(u + h / 2 * f(u, t), t + h / 2)
+        u = u + h * k
+        t += h
+    end
+    return u
+end
+rk2_tests() = @testset &quot;rk2&quot; begin
+    @test true
+end</textarea><textarea class="ex-tests" hidden>using Test
+ts = rk2_tests()
+@check ts isa Test.DefaultTestSet
+c = Test.get_test_counts(ts)
+@check c.passes + c.cumulative_passes &gt;= 5
+@check c.fails + c.errors + c.cumulative_fails + c.cumulative_errors == 0
+# a broken integrator (Euler&#x27;s method, first order) must be caught by the student&#x27;s tests
+rk2_good = rk2
+@eval function rk2(f, u0, t0, t1, n)
+    h = (t1 - t0) / n; u, t = u0, t0
+    for _ in 1:n
+        u = u + h * f(u, t); t += h
+    end
+    return u
+end
+caught = try
+    redirect_stdout(devnull) do
+        ts2 = rk2_tests()
+        c2 = Test.get_test_counts(ts2)
+        c2.fails + c2.errors + c2.cumulative_fails + c2.cumulative_errors &gt; 0
+    end
+catch err
+    err isa Test.TestSetException                   # a failing top-level testset throws at the end
+end
+@check caught
+check_done()</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · Julia 1.11 on Compiler Explorer · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 4 checks your code must pass</summary><div class="answer-body"><ul><li><code>@check ts isa Test.DefaultTestSet</code></li><li><code>@check c.passes + c.cumulative_passes &gt;= 5</code></li><li><code>@check c.fails + c.errors + c.cumulative_fails + c.cumulative_errors == 0</code></li><li><code>@check caught</code></li></ul><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">Test</span>
+</span><span class="ln"><span class="n">ts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rk2_tests</span><span class="p">()</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="n">ts</span><span class="w"> </span><span class="k">isa</span><span class="w"> </span><span class="n">Test</span><span class="o">.</span><span class="n">DefaultTestSet</span>
+</span><span class="ln"><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Test</span><span class="o">.</span><span class="n">get_test_counts</span><span class="p">(</span><span class="n">ts</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="n">c</span><span class="o">.</span><span class="n">passes</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">c</span><span class="o">.</span><span class="n">cumulative_passes</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">5</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="n">c</span><span class="o">.</span><span class="n">fails</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">c</span><span class="o">.</span><span class="n">errors</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">c</span><span class="o">.</span><span class="n">cumulative_fails</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">c</span><span class="o">.</span><span class="n">cumulative_errors</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span>
+</span><span class="ln"><span class="c"># a broken integrator (Euler's method, first order) must be caught by the student's tests</span>
+</span><span class="ln"><span class="n">rk2_good</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rk2</span>
+</span><span class="ln"><span class="nd">@eval</span><span class="w"> </span><span class="k">function</span><span class="w"> </span><span class="n">rk2</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">u0</span><span class="p">,</span><span class="w"> </span><span class="n">t0</span><span class="p">,</span><span class="w"> </span><span class="n">t1</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">h</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">t1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t0</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">u0</span><span class="p">,</span><span class="w"> </span><span class="n">t0</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="n">n</span>
+</span><span class="ln"><span class="w">        </span><span class="n">u</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">u</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">);</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">h</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">u</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">caught</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">try</span>
+</span><span class="ln"><span class="w">    </span><span class="n">redirect_stdout</span><span class="p">(</span><span class="nb">devnull</span><span class="p">)</span><span class="w"> </span><span class="k">do</span>
+</span><span class="ln"><span class="w">        </span><span class="n">ts2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rk2_tests</span><span class="p">()</span>
+</span><span class="ln"><span class="w">        </span><span class="n">c2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Test</span><span class="o">.</span><span class="n">get_test_counts</span><span class="p">(</span><span class="n">ts2</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">c2</span><span class="o">.</span><span class="n">fails</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">c2</span><span class="o">.</span><span class="n">errors</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">c2</span><span class="o">.</span><span class="n">cumulative_fails</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">c2</span><span class="o">.</span><span class="n">cumulative_errors</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="k">catch</span><span class="w"> </span><span class="n">err</span>
+</span><span class="ln"><span class="w">    </span><span class="n">err</span><span class="w"> </span><span class="k">isa</span><span class="w"> </span><span class="n">Test</span><span class="o">.</span><span class="n">TestSetException</span><span class="w">                   </span><span class="c"># a failing top-level testset throws at the end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="n">caught</span>
+</span><span class="ln"><span class="n">check_done</span><span class="p">()</span>
+</span></code></pre><textarea class="raw" hidden>using Test
+ts = rk2_tests()
+@check ts isa Test.DefaultTestSet
+c = Test.get_test_counts(ts)
+@check c.passes + c.cumulative_passes &gt;= 5
+@check c.fails + c.errors + c.cumulative_fails + c.cumulative_errors == 0
+# a broken integrator (Euler&#x27;s method, first order) must be caught by the student&#x27;s tests
+rk2_good = rk2
+@eval function rk2(f, u0, t0, t1, n)
+    h = (t1 - t0) / n; u, t = u0, t0
+    for _ in 1:n
+        u = u + h * f(u, t); t += h
+    end
+    return u
+end
+caught = try
+    redirect_stdout(devnull) do
+        ts2 = rk2_tests()
+        c2 = Test.get_test_counts(ts2)
+        c2.fails + c2.errors + c2.cumulative_fails + c2.cumulative_errors &gt; 0
+    end
+catch err
+    err isa Test.TestSetException                   # a failing top-level testset throws at the end
+end
+@check caught
+check_done()</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">Test</span>
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">rk2</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">u0</span><span class="p">,</span><span class="w"> </span><span class="n">t0</span><span class="p">,</span><span class="w"> </span><span class="n">t1</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">h</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">t1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t0</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">n</span>
+</span><span class="ln"><span class="w">    </span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">u0</span><span class="p">,</span><span class="w"> </span><span class="n">t0</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="n">n</span>
+</span><span class="ln"><span class="w">        </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="n">u</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">),</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">u</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">u</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">k</span>
+</span><span class="ln"><span class="w">        </span><span class="n">t</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">h</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">u</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">rk2_tests</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nd">@testset</span><span class="w"> </span><span class="s">"rk2"</span><span class="w"> </span><span class="k">begin</span>
+</span><span class="ln"><span class="w">    </span><span class="c"># exact: the midpoint rule integrates u' = 2t exactly (the solution t² is quadratic)</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@test</span><span class="w"> </span><span class="n">rk2</span><span class="p">((</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="mi">2</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="o">≈</span><span class="w"> </span><span class="mf">1.0</span>
+</span><span class="ln"><span class="w">    </span><span class="c"># convergence order: error ratio ≈ 4 on u' = u</span>
+</span><span class="ln"><span class="w">    </span><span class="n">e</span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">abs</span><span class="p">(</span><span class="n">rk2</span><span class="p">((</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nb">ℯ</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@test</span><span class="w"> </span><span class="mf">3.8</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">e</span><span class="p">(</span><span class="mi">40</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">e</span><span class="p">(</span><span class="mi">80</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">4.2</span>
+</span><span class="ln"><span class="w">    </span><span class="c"># invariant: for u' = (v, -x) the energy x² + v² changes slowly, at O(h²) per unit time</span>
+</span><span class="ln"><span class="w">    </span><span class="n">rot</span><span class="p">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">u</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span><span class="w"> </span><span class="o">-</span><span class="n">u</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span>
+</span><span class="ln"><span class="w">    </span><span class="n">u</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rk2</span><span class="p">(</span><span class="n">rot</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">],</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@test</span><span class="w"> </span><span class="n">abs</span><span class="p">(</span><span class="n">sum</span><span class="p">(</span><span class="n">abs2</span><span class="p">,</span><span class="w"> </span><span class="n">u</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">1e-5</span>
+</span><span class="ln"><span class="w">    </span><span class="c"># edge case: zero steps of zero length change nothing</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@test</span><span class="w"> </span><span class="n">rk2</span><span class="p">((</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="mf">2.5</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mf">2.5</span>
+</span><span class="ln"><span class="w">    </span><span class="c"># type stability and type preservation</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@test</span><span class="w"> </span><span class="nd">@inferred</span><span class="p">(</span><span class="n">rk2</span><span class="p">((</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="o">-</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0f0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0f0</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0f0</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">))</span><span class="w"> </span><span class="k">isa</span><span class="w"> </span><span class="kt">Float32</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre><textarea class="raw" hidden>using Test
+function rk2(f, u0, t0, t1, n)
+    h = (t1 - t0) / n
+    u, t = u0, t0
+    for _ in 1:n
+        k = f(u + h / 2 * f(u, t), t + h / 2)
+        u = u + h * k
+        t += h
+    end
+    return u
+end
+rk2_tests() = @testset &quot;rk2&quot; begin
+    # exact: the midpoint rule integrates u&#x27; = 2t exactly (the solution t² is quadratic)
+    @test rk2((u, t) -&gt; 2t, 0.0, 0.0, 1.0, 3) ≈ 1.0
+    # convergence order: error ratio ≈ 4 on u&#x27; = u
+    e(n) = abs(rk2((u, t) -&gt; u, 1.0, 0.0, 1.0, n) - ℯ)
+    @test 3.8 &lt; e(40) / e(80) &lt; 4.2
+    # invariant: for u&#x27; = (v, -x) the energy x² + v² changes slowly, at O(h²) per unit time
+    rot(u, t) = [u[2], -u[1]]
+    u = rk2(rot, [1.0, 0.0], 0.0, 1.0, 1000)
+    @test abs(sum(abs2, u) - 1) &lt; 1e-5
+    # edge case: zero steps of zero length change nothing
+    @test rk2((u, t) -&gt; u, 2.5, 0.0, 0.0, 1) == 2.5
+    # type stability and type preservation
+    @test @inferred(rk2((u, t) -&gt; -u, 1.0f0, 0.0f0, 1.0f0, 10)) isa Float32
+end</textarea></div><p><strong>Line by line.</strong> Each test checks something that is true for a correct second-order method and false for typical bugs: u′ = 2t has a quadratic solution, which the midpoint rule integrates exactly; the error ratio on u′ = u confirms second order; the rotation test checks an invariant (for this method the norm is not exactly conserved, so the tolerance must reflect the O(h²) error); a zero-length interval must return the input; and <code>@inferred</code> together with <code>isa Float32</code> checks both type stability and that the method doesn't promote <code>Float32</code> to <code>Float64</code>. The course tests replace <code>rk2</code> with Euler's method: a correct-looking but first-order integrator. Your exact-solution and convergence tests must fail for it. A failing top-level <code>@testset</code> throws a <code>TestSetException</code> after printing its summary, which the course test catches. The starter's single <code>@test true</code> passes for any implementation and so tests nothing.</p></div></details></div>
+<h2 id="challenge-questions"><a class="anchor" href="#challenge-questions">#</a>Challenge questions</h2>
+<p><strong>1.</strong> Your test suite passes, yet a user reports wrong results. Give three ways this happens even with "good coverage", and what to add.</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>(1) The tests exercise the code with easy inputs (small sizes, simple values) and miss regimes such as large n, ill-conditioned matrices, <code>NaN</code>s, <code>Float32</code> or unusual array types; add randomised and edge-case tests over the input space the users actually have. (2) The tests compare with expected values taken from the code itself (golden values) rather than independent truths; replace them with exact solutions, invariants and convergence orders. (3) The bug lies in the combination of correct parts (wrong units between modules, a default argument changed, a convention mismatch such as row- versus column-major, or periodic versus antiperiodic boundaries); add end-to-end tests of whole workflows against known physical results. Line coverage only says code was executed, not that its output was checked.</p></div></details>
+<p><strong>2.</strong> When is <code>println</code> debugging better than a debugger, and when not?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>Printing (or <code>@show</code>, <code>@debug</code>) is quick, works in any environment, including remote clusters, batch jobs and multithreaded code, doesn't slow the program much, and shows the evolution of a value over many iterations at a glance; for numerical code, where bugs show up as values drifting over thousands of steps, it is often the best tool. A debugger (or Infiltrator) is better when you need to inspect complex state at one moment, explore interactively ("what does this other expression give here?") or step through unfamiliar control flow. Logging statements at <code>@debug</code> level combine the advantages: they stay in the code and can be switched on later without editing.</p></div></details>
+<p><strong>3.</strong> You want results that are reproducible years from now. What, concretely, do you archive?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>The exact code (a git commit hash or tag, ideally archived with a DOI, e.g. via Zenodo), <code>Project.toml</code> and <code>Manifest.toml</code>, the Julia version, the configuration and random seeds used for each run, the input data (or a checksum and a persistent link to it), and the outputs in documented, self-describing formats, together with the scripts that turn outputs into figures and tables. A container image (Docker, Apptainer) adds protection against operating-system changes. Test the archive by reproducing a key result from it on a different machine.</p></div></details>
+<h2 id="module-project-from-routine-to-module"><a class="anchor" href="#module-project-from-routine-to-module">#</a>Module project: from routine to module</h2>
+<p><strong>Goal.</strong> Take a numerical routine (here: adaptive Simpson integration from Module 20) and turn it into code you could hand to a colleague: a module with documented functions, input validation, logging of noteworthy events, a result type that reports the error estimate and the work done, and a test suite that runs in one call.</p>
+<ol>
+<li>Wrap it in <code>module QuickQuad</code> exporting <code>integrate</code> and a <code>QuadResult</code> struct with fields <code>value</code>, <code>error</code>, <code>evaluations</code>.</li>
+<li>Validate arguments (finite interval, positive tolerance) with informative errors; support <code>a &gt; b</code> by symmetry; warn (with <code>@warn</code>) when the maximum recursion depth is reached, since the result may be inaccurate.</li>
+<li>Give every public function a docstring with an example.</li>
+<li>Write a <code>@testset</code> suite covering exact cases, accuracy against known integrals, error-estimate honesty, argument validation, the warning, type stability and reversed limits; run it and print its summary.</li>
+</ol>
+<details class="answer"><summary>Full solution with line-by-line explanation</summary><div class="answer-body"><div class="code runnable" data-lang="julia" data-mode="" data-flags="heavy"><div class="code-head"><span class="code-label">Julia · heavy: may exceed the online 20 s limit, runs in seconds locally</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">module</span><span class="w"> </span><span class="n">QuickQuad</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">export</span><span class="w"> </span><span class="n">integrate</span><span class="p">,</span><span class="w"> </span><span class="n">QuadResult</span>
+</span><span class="ln">
+</span><span class="ln"><span class="s">"""</span>
+</span><span class="ln"><span class="s">    QuadResult(value, error, evaluations)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="s">Result of [`integrate`](@ref): the integral estimate, an estimate of its absolute error,</span>
+</span><span class="ln"><span class="s">and the number of integrand evaluations used.</span>
+</span><span class="ln"><span class="s">"""</span>
+</span><span class="ln"><span class="k">struct</span> <span class="kt">QuadResult</span><span class="p">{</span><span class="kt">T</span><span class="o">&lt;:</span><span class="kt">AbstractFloat</span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="n">value</span><span class="o">::</span><span class="kt">T</span>
+</span><span class="ln"><span class="w">    </span><span class="n">error</span><span class="o">::</span><span class="kt">T</span>
+</span><span class="ln"><span class="w">    </span><span class="n">evaluations</span><span class="o">::</span><span class="kt">Int</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">io</span><span class="o">::</span><span class="kt">IO</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="o">::</span><span class="kt">QuadResult</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">print</span><span class="p">(</span><span class="n">io</span><span class="p">,</span><span class="w"> </span><span class="s">"QuadResult("</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="o">.</span><span class="n">value</span><span class="p">,</span><span class="w"> </span><span class="s">" ± "</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="o">.</span><span class="n">error</span><span class="p">,</span><span class="w"> </span><span class="s">", "</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="o">.</span><span class="n">evaluations</span><span class="p">,</span><span class="w"> </span><span class="s">" evaluations)"</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="s">"""</span>
+</span><span class="ln"><span class="s">    integrate(f, a, b; atol=1e-10, maxdepth=50) -&gt; QuadResult</span>
+</span><span class="ln">
+</span><span class="ln"><span class="s">Integrate `f` over `[a, b]` with adaptive Simpson quadrature, aiming at an absolute error below `atol`.</span>
+</span><span class="ln"><span class="s">Limits may be given in either order. Logs a warning if the recursion depth limit is reached somewhere,</span>
+</span><span class="ln"><span class="s">in which case the error estimate may be optimistic.</span>
+</span><span class="ln">
+</span><span class="ln"><span class="s">    julia&gt; integrate(x -&gt; 3x^2, 0, 2).value</span>
+</span><span class="ln"><span class="s">    8.0</span>
+</span><span class="ln"><span class="s">"""</span>
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">integrate</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="o">::</span><span class="kt">Real</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="o">::</span><span class="kt">Real</span><span class="p">;</span><span class="w"> </span><span class="n">atol</span><span class="o">::</span><span class="kt">Real</span><span class="o">=</span><span class="mf">1e-10</span><span class="p">,</span><span class="w"> </span><span class="n">maxdepth</span><span class="o">::</span><span class="kt">Integer</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">isfinite</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">isfinite</span><span class="p">(</span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">throw</span><span class="p">(</span><span class="kt">ArgumentError</span><span class="p">(</span><span class="s">"limits must be finite, got a = </span><span class="si">$a</span><span class="s">, b = </span><span class="si">$b</span><span class="s">"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="n">atol</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">throw</span><span class="p">(</span><span class="kt">ArgumentError</span><span class="p">(</span><span class="s">"atol must be positive, got </span><span class="si">$atol</span><span class="s">"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="n">a</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">QuadResult</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">b</span><span class="w">                                          </span><span class="c"># ∫_a^b = -∫_b^a</span>
+</span><span class="ln"><span class="w">        </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">integrate</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">;</span><span class="w"> </span><span class="n">atol</span><span class="p">,</span><span class="w"> </span><span class="n">maxdepth</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">QuadResult</span><span class="p">(</span><span class="o">-</span><span class="n">r</span><span class="o">.</span><span class="n">value</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="o">.</span><span class="n">error</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="o">.</span><span class="n">evaluations</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">float</span><span class="p">(</span><span class="n">a</span><span class="p">),</span><span class="w"> </span><span class="n">float</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">fa</span><span class="p">,</span><span class="w"> </span><span class="n">fm</span><span class="p">,</span><span class="w"> </span><span class="n">fb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="n">a</span><span class="p">),</span><span class="w"> </span><span class="n">f</span><span class="p">((</span><span class="n">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">evals</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">Ref</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span><span class="w"> </span><span class="n">hit_limit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">Ref</span><span class="p">(</span><span class="nb">false</span><span class="p">),</span><span class="w"> </span><span class="n">err</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">Ref</span><span class="p">(</span><span class="mf">0.0</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="n">whole</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">b</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">a</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">6</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">fa</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">4</span><span class="n">fm</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">fb</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">val</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">_simpson</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">fa</span><span class="p">,</span><span class="w"> </span><span class="n">fm</span><span class="p">,</span><span class="w"> </span><span class="n">fb</span><span class="p">,</span><span class="w"> </span><span class="n">whole</span><span class="p">,</span><span class="w"> </span><span class="n">atol</span><span class="p">,</span><span class="w"> </span><span class="n">maxdepth</span><span class="p">,</span><span class="w"> </span><span class="n">state</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">state</span><span class="o">.</span><span class="n">hit_limit</span><span class="p">[]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nd">@warn</span><span class="w"> </span><span class="s">"maximum recursion depth reached; the result may be inaccurate"</span><span class="w"> </span><span class="n">maxdepth</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">QuadResult</span><span class="p">(</span><span class="n">val</span><span class="p">,</span><span class="w"> </span><span class="n">state</span><span class="o">.</span><span class="n">err</span><span class="p">[],</span><span class="w"> </span><span class="n">state</span><span class="o">.</span><span class="n">evals</span><span class="p">[])</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">_simpson</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">fa</span><span class="p">,</span><span class="w"> </span><span class="n">fm</span><span class="p">,</span><span class="w"> </span><span class="n">fb</span><span class="p">,</span><span class="w"> </span><span class="n">whole</span><span class="p">,</span><span class="w"> </span><span class="n">tol</span><span class="p">,</span><span class="w"> </span><span class="n">depth</span><span class="p">,</span><span class="w"> </span><span class="n">state</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">lm</span><span class="p">,</span><span class="w"> </span><span class="n">rm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">m</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">m</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span>
+</span><span class="ln"><span class="w">    </span><span class="n">flm</span><span class="p">,</span><span class="w"> </span><span class="n">frm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="n">lm</span><span class="p">),</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="n">rm</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">state</span><span class="o">.</span><span class="n">evals</span><span class="p">[]</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">2</span>
+</span><span class="ln"><span class="w">    </span><span class="n">left</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">m</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">a</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">6</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">fa</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">4</span><span class="n">flm</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">fm</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">right</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">b</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">m</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">6</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">fm</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">4</span><span class="n">frm</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">fb</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">δ</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">left</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">right</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">whole</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">abs</span><span class="p">(</span><span class="n">δ</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">15</span><span class="n">tol</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">depth</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span>
+</span><span class="ln"><span class="w">        </span><span class="n">depth</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">hit_limit</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">state</span><span class="o">.</span><span class="n">err</span><span class="p">[]</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">abs</span><span class="p">(</span><span class="n">δ</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">15</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">left</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">right</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">δ</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">15</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">_simpson</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">lm</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">fa</span><span class="p">,</span><span class="w"> </span><span class="n">flm</span><span class="p">,</span><span class="w"> </span><span class="n">fm</span><span class="p">,</span><span class="w"> </span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="n">tol</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">depth</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">state</span><span class="p">)</span><span class="w"> </span><span class="o">+</span>
+</span><span class="ln"><span class="w">           </span><span class="n">_simpson</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">rm</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">fm</span><span class="p">,</span><span class="w"> </span><span class="n">frm</span><span class="p">,</span><span class="w"> </span><span class="n">fb</span><span class="p">,</span><span class="w"> </span><span class="n">right</span><span class="p">,</span><span class="w"> </span><span class="n">tol</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">depth</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">state</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">end</span><span class="w"> </span><span class="c"># module</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">using</span><span class="w"> </span><span class="o">.</span><span class="n">QuickQuad</span><span class="p">,</span><span class="w"> </span><span class="n">Test</span>
+</span><span class="ln"><span class="k">import</span><span class="w"> </span><span class="n">REPL</span><span class="w">                          </span><span class="c"># makes @doc render docstrings as text outside the REPL</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">integrate</span><span class="p">(</span><span class="n">sin</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nb">π</span><span class="p">))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="nd">@doc</span><span class="w"> </span><span class="n">integrate</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">results</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nd">@testset</span><span class="w"> </span><span class="s">"QuickQuad"</span><span class="w"> </span><span class="k">begin</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@testset</span><span class="w"> </span><span class="s">"exact for cubics"</span><span class="w"> </span><span class="k">begin</span>
+</span><span class="ln"><span class="w">        </span><span class="nd">@test</span><span class="w"> </span><span class="n">integrate</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">x</span><span class="o">^</span><span class="mi">3</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">2</span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">value</span><span class="w"> </span><span class="o">≈</span><span class="w"> </span><span class="mf">3.75</span>
+</span><span class="ln"><span class="w">        </span><span class="nd">@test</span><span class="w"> </span><span class="n">integrate</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="mf">5.0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">evaluations</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">5</span><span class="w">            </span><span class="c"># accepted at once: one refinement only</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@testset</span><span class="w"> </span><span class="s">"accuracy and honest error estimates"</span><span class="w"> </span><span class="k">begin</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">exact</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">((</span><span class="n">exp</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nb">ℯ</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">x</span><span class="o">^</span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nb">π</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">4</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="n">sqrt</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">3</span><span class="p">))</span>
+</span><span class="ln"><span class="w">            </span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">integrate</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">;</span><span class="w"> </span><span class="n">atol</span><span class="o">=</span><span class="mf">1e-9</span><span class="p">)</span>
+</span><span class="ln"><span class="w">            </span><span class="nd">@test</span><span class="w"> </span><span class="n">abs</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">value</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">exact</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">1e-8</span>
+</span><span class="ln"><span class="w">            </span><span class="nd">@test</span><span class="w"> </span><span class="n">abs</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">value</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">exact</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">r</span><span class="o">.</span><span class="n">error</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1e-12</span><span class="w">      </span><span class="c"># the estimate is not wildly optimistic</span>
+</span><span class="ln"><span class="w">        </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@testset</span><span class="w"> </span><span class="s">"limits and validation"</span><span class="w"> </span><span class="k">begin</span>
+</span><span class="ln"><span class="w">        </span><span class="nd">@test</span><span class="w"> </span><span class="n">integrate</span><span class="p">(</span><span class="n">cos</span><span class="p">,</span><span class="w"> </span><span class="nb">π</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">value</span><span class="w"> </span><span class="o">≈</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span>
+</span><span class="ln"><span class="w">        </span><span class="nd">@test</span><span class="w"> </span><span class="n">integrate</span><span class="p">(</span><span class="n">cos</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">value</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span>
+</span><span class="ln"><span class="w">        </span><span class="nd">@test_throws</span><span class="w"> </span><span class="kt">ArgumentError</span><span class="w"> </span><span class="n">integrate</span><span class="p">(</span><span class="n">cos</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nb">Inf</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="nd">@test_throws</span><span class="w"> </span><span class="kt">ArgumentError</span><span class="w"> </span><span class="n">integrate</span><span class="p">(</span><span class="n">cos</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">atol</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@testset</span><span class="w"> </span><span class="s">"warning at the depth limit"</span><span class="w"> </span><span class="k">begin</span>
+</span><span class="ln"><span class="w">        </span><span class="nd">@test_logs</span><span class="w"> </span><span class="p">(</span><span class="ss">:warn</span><span class="p">,</span><span class="w"> </span><span class="sa">r</span><span class="sr">"maximum recursion depth"</span><span class="p">)</span><span class="w"> </span><span class="n">integrate</span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">sin</span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">x</span><span class="p">),</span><span class="w"> </span><span class="mf">1e-6</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">maxdepth</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@testset</span><span class="w"> </span><span class="s">"types"</span><span class="w"> </span><span class="k">begin</span>
+</span><span class="ln"><span class="w">        </span><span class="nd">@test</span><span class="w"> </span><span class="nd">@inferred</span><span class="p">(</span><span class="n">integrate</span><span class="p">(</span><span class="n">exp</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">))</span><span class="w"> </span><span class="k">isa</span><span class="w"> </span><span class="kt">QuadResult</span><span class="p">{</span><span class="kt">Float64</span><span class="p">}</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"all passed: "</span><span class="p">,</span><span class="w"> </span><span class="n">Test</span><span class="o">.</span><span class="n">get_test_counts</span><span class="p">(</span><span class="n">results</span><span class="p">)</span><span class="o">.</span><span class="n">fails</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>module QuickQuad
+
+export integrate, QuadResult
+
+&quot;&quot;&quot;
+    QuadResult(value, error, evaluations)
+
+Result of [`integrate`](@ref): the integral estimate, an estimate of its absolute error,
+and the number of integrand evaluations used.
+&quot;&quot;&quot;
+struct QuadResult{T&lt;:AbstractFloat}
+    value::T
+    error::T
+    evaluations::Int
+end
+
+Base.show(io::IO, r::QuadResult) = print(io, &quot;QuadResult(&quot;, r.value, &quot; ± &quot;, r.error, &quot;, &quot;, r.evaluations, &quot; evaluations)&quot;)
+
+&quot;&quot;&quot;
+    integrate(f, a, b; atol=1e-10, maxdepth=50) -&gt; QuadResult
+
+Integrate `f` over `[a, b]` with adaptive Simpson quadrature, aiming at an absolute error below `atol`.
+Limits may be given in either order. Logs a warning if the recursion depth limit is reached somewhere,
+in which case the error estimate may be optimistic.
+
+    julia&gt; integrate(x -&gt; 3x^2, 0, 2).value
+    8.0
+&quot;&quot;&quot;
+function integrate(f, a::Real, b::Real; atol::Real=1e-10, maxdepth::Integer=50)
+    isfinite(a) &amp;&amp; isfinite(b) || throw(ArgumentError(&quot;limits must be finite, got a = $a, b = $b&quot;))
+    atol &gt; 0 || throw(ArgumentError(&quot;atol must be positive, got $atol&quot;))
+    a == b &amp;&amp; return QuadResult(0.0, 0.0, 0)
+    if a &gt; b                                          # ∫_a^b = -∫_b^a
+        r = integrate(f, b, a; atol, maxdepth)
+        return QuadResult(-r.value, r.error, r.evaluations)
+    end
+    a, b = float(a), float(b)
+    fa, fm, fb = f(a), f((a + b) / 2), f(b)
+    state = (evals = Ref(3), hit_limit = Ref(false), err = Ref(0.0))
+    whole = (b - a) / 6 * (fa + 4fm + fb)
+    val = _simpson(f, a, (a + b) / 2, b, fa, fm, fb, whole, atol, maxdepth, state)
+    state.hit_limit[] &amp;&amp; @warn &quot;maximum recursion depth reached; the result may be inaccurate&quot; maxdepth
+    return QuadResult(val, state.err[], state.evals[])
+end
+
+function _simpson(f, a, m, b, fa, fm, fb, whole, tol, depth, state)
+    lm, rm = (a + m) / 2, (m + b) / 2
+    flm, frm = f(lm), f(rm)
+    state.evals[] += 2
+    left = (m - a) / 6 * (fa + 4flm + fm)
+    right = (b - m) / 6 * (fm + 4frm + fb)
+    δ = left + right - whole
+    if abs(δ) &lt;= 15tol || depth &lt;= 0
+        depth &lt;= 0 &amp;&amp; (state.hit_limit[] = true)
+        state.err[] += abs(δ) / 15
+        return left + right + δ / 15
+    end
+    return _simpson(f, a, lm, m, fa, flm, fm, left, tol / 2, depth - 1, state) +
+           _simpson(f, m, rm, b, fm, frm, fb, right, tol / 2, depth - 1, state)
+end
+
+end # module
+
+using .QuickQuad, Test
+import REPL                          # makes @doc render docstrings as text outside the REPL
+
+println(integrate(sin, 0, π))
+println(@doc integrate)
+
+results = @testset &quot;QuickQuad&quot; begin
+    @testset &quot;exact for cubics&quot; begin
+        @test integrate(x -&gt; x^3 - 2x + 1, -1, 2).value ≈ 3.75
+        @test integrate(x -&gt; 5.0, 0, 4).evaluations == 5            # accepted at once: one refinement only
+    end
+    @testset &quot;accuracy and honest error estimates&quot; begin
+        for (f, a, b, exact) in ((exp, 0, 1, ℯ - 1), (x -&gt; 1 / (1 + x^2), 0, 1, π / 4), (sqrt, 0, 1, 2 / 3))
+            r = integrate(f, a, b; atol=1e-9)
+            @test abs(r.value - exact) &lt; 1e-8
+            @test abs(r.value - exact) &lt;= 10 * r.error + 1e-12      # the estimate is not wildly optimistic
+        end
+    end
+    @testset &quot;limits and validation&quot; begin
+        @test integrate(cos, π / 2, 0).value ≈ -1
+        @test integrate(cos, 1, 1).value == 0
+        @test_throws ArgumentError integrate(cos, 0, Inf)
+        @test_throws ArgumentError integrate(cos, 0, 1; atol=0)
+    end
+    @testset &quot;warning at the depth limit&quot; begin
+        @test_logs (:warn, r&quot;maximum recursion depth&quot;) integrate(x -&gt; sin(1 / x), 1e-6, 1; maxdepth=8)
+    end
+    @testset &quot;types&quot; begin
+        @test @inferred(integrate(exp, 0.0, 1.0)) isa QuadResult{Float64}
+    end
+end
+println(&quot;all passed: &quot;, Test.get_test_counts(results).fails == 0)</textarea></div>
+<p><strong>Results.</strong> <code>integrate(sin, 0, π)</code> prints <code>QuadResult(2.0000000000… ± 1.…e-11, … evaluations)</code> through the custom <code>show</code> method. <code>@doc integrate</code> displays the docstring as the REPL's <code>?integrate</code> would. The test suite prints a summary table with 14 passing tests in five nested testsets. The constant function is accepted after one refinement (5 evaluations); the integrals of exp, 1/(1 + x²) and √x (which has an infinite derivative at 0) all meet the tolerance, and the actual errors are within the reported estimates; reversed limits give the negated integral; invalid input raises <code>ArgumentError</code> with an informative message; the wildly oscillating sin(1/x) near 0 with a small depth limit triggers the warning, which <code>@test_logs</code> checks.</p>
+<p><strong>Line by line.</strong></p>
+<ul>
+<li>The <code>module</code> creates a namespace; <code>export</code> lists the public interface, and the helper <code>_simpson</code> (leading underscore by convention) stays internal. <code>using .QuickQuad</code> loads a module defined in the current file (Module 12).</li>
+<li><code>QuadResult{T&lt;:AbstractFloat}</code> is a parametric immutable struct (Module 8) with a concrete field type, so results are cheap and type-stable; the custom <code>show</code> method makes it print readably.</li>
+<li>Validation happens at the public entry point, with error messages that include the offending values. Reversed limits are handled by recursion with the sign flipped, which keeps the core algorithm simple.</li>
+<li>The mutable bookkeeping (evaluation count, depth-limit flag, accumulated error estimate) lives in a named tuple of <code>Ref</code>s passed down the recursion, instead of in globals, so the function is reentrant and thread-safe.</li>
+<li><code>_simpson</code> is the adaptive Simpson rule of Module 20 with a Richardson correction. Each accepted panel adds |δ|/15 to the error estimate, which is the standard estimate of the corrected Simpson error.</li>
+<li>The <code>@warn</code> call carries the depth limit as structured data, and <code>@test_logs</code> matches the message with a regular expression.</li>
+<li>The test suite is organised by property, mirrors the checklist of 29.2, and includes a test of the error estimate's honesty: a quadrature routine whose reported error is far smaller than its true error is dangerous even if its values are usually right.</li>
+</ul></div></details>
+  <div class="module-done"><button class="btn" id="mark-done" data-mod="29-julia-in-practice">Mark module as completed ✓</button></div>
+  <nav class="prevnext"><a class="prev" href="28-capstone-quantum-lattice-models.html">← 28. Capstone: Quantum Lattice Models</a><a class="next" href="../progress.html">See your progress →</a></nav>
+</article></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/memviz.js" defer></script>
+<script src="../assets/widgets.js" defer></script>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

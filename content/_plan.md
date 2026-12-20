@@ -1,15 +1,15 @@
 ## Study plan and how the course is weighted
 
-The course runs to about **250 hours** and is deliberately **unequal**. Julia is easy to start and hard to master: what separates code that is merely correct from code that is fast, generic and composable is a handful of ideas used everywhere: **the type system, multiple dispatch, type stability and allocation-free inner loops, and working with arrays without copying them**. Parts II and III carry the most weight; Part IV puts them to work on real numerical methods, and the capstones combine everything.
+The course runs to about **260 hours** and is deliberately **unequal**. Julia is easy to start and hard to master: what separates code that is merely correct from code that is fast, generic and composable is a handful of ideas used everywhere: **the type system, multiple dispatch, type stability and allocation-free inner loops, and working with arrays without copying them**. Parts II and III carry the most weight; Part IV puts them to work on real numerical methods, and the capstones combine everything.
 
 | Part | Modules | Level | Hours | Share |
 |---|---|---|---|---|
-| I · Foundations | 01–06 | Beginner | 50 h | 20% |
-| II · The Julia Way ★ | 07–13 | Intermediate | 63 h | 25% |
+| I · Foundations | 01–06 | Beginner | 50 h | 19% |
+| II · The Julia Way ★ | 07–13 | Intermediate | 61 h | 24% |
 | III · Performance ★ | 14–18 | Advanced | 46 h | 18% |
-| IV · Scientific Computing ★ | 19–24 | Advanced | 51 h | 20% |
-| V · Data and Interoperability | 25–26 | Advanced | 14 h | 6% |
-| VI · Capstones and Practice | 27–29 | Expert | 28 h | 11% |
+| IV · Scientific Computing ★ | 19–24 | Advanced | 54 h | 21% |
+| V · Data and Interoperability | 25–26 | Advanced | 14 h | 5% |
+| VI · Capstones and Practice | 27–29 | Expert | 34 h | 13% |
 
 **Choose a pace**
 
@@ -27,7 +27,7 @@ The course runs to about **250 hours** and is deliberately **unequal**. Julia is
 4. **Solve every auto-graded exercise:** press ▶ Run tests until all pass, then read the line-by-line walkthrough even if you passed.
 5. **Quizzes are not optional.** Retry until you are correct *and* can explain why each wrong option is wrong.
 6. **Build each module project yourself first.** Open the solution only to compare, then type it in and run it.
-7. **Install Julia too** with [juliaup](https://github.com/JuliaLang/juliaup) and work in the REPL and in VS Code alongside the course. The online runner starts a fresh Julia for every run, so it can't show how pleasant an interactive session is, and it has a 20-second limit; your own machine has neither restriction, plus the whole package ecosystem.
+7. **Install Julia too** with [juliaup](https://github.com/JuliaLang/juliaup) and work in the REPL and in VS Code alongside the course. The online runner starts a fresh Julia for every run, so it can't show how pleasant an interactive session is, and it has a 20-second limit and a single thread. A few heavier examples, marked *heavy*, may exceed that limit online; they run in seconds locally. Your own machine has none of these restrictions, plus the whole package ecosystem.
 8. **Spaced repetition:** once a week, do 20 questions in the [Practice Arena](arena.html), drawn from your review deck.
 
 **Prerequisites:** none for Part I, though some programming experience helps. Parts III–VI assume Parts I–II. Part IV assumes first-year university calculus and linear algebra.

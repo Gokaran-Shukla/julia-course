@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cheat sheet · Julia Mastery</title>
+<meta name="description" content="An interactive Julia course for science and engineering, from beginner to expert, with tutorials, diagrams and step-by-step memory visualizations, single- and multiple-answer quizzes and an auto-graded exercise for every concept, and an ambitious project after every module, all with line-by-line solutions. Readers run Julia in the browser. Similar to an online textbook or tutorial site.">
+<meta name="description" content="Julia for science and engineering, from first program to expert: multiple dispatch, types, performance, numerics and parallel computing">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232856b6'/><text x='50' y='72' font-size='44' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>jl</text></svg>">
+<script>try{var t=localStorage.getItem('cxx-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/pygments.css">
+
+</head>
+<body data-page="cheatsheet" data-root="">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="index.html"><span class="logo">jl</span> <span>Julia Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="playground.html">Playground</a>
+    <a href="arena.html">Practice Arena</a>
+    <a href="progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="modules/01-how-julia-works.html" data-mod="01-how-julia-works"><span class="mnum">1</span><span class="mtitle">How Julia Works</span><span class="mprog" data-mod="01-how-julia-works"></span></a></li><li class=""><a href="modules/02-numbers-types-variables.html" data-mod="02-numbers-types-variables"><span class="mnum">2</span><span class="mtitle">Numbers, Types and Variables</span><span class="mprog" data-mod="02-numbers-types-variables"></span></a></li><li class=""><a href="modules/03-control-flow-and-functions.html" data-mod="03-control-flow-and-functions"><span class="mnum">3</span><span class="mtitle">Control Flow and Functions</span><span class="mprog" data-mod="03-control-flow-and-functions"></span></a></li><li class=""><a href="modules/04-strings-and-text.html" data-mod="04-strings-and-text"><span class="mnum">4</span><span class="mtitle">Strings and Text</span><span class="mprog" data-mod="04-strings-and-text"></span></a></li><li class=""><a href="modules/05-collections.html" data-mod="05-collections"><span class="mnum">5</span><span class="mtitle">Collections: Arrays, Tuples, Dictionaries and Sets</span><span class="mprog" data-mod="05-collections"></span></a></li><li class=""><a href="modules/06-arrays-in-depth.html" data-mod="06-arrays-in-depth"><span class="mnum">6</span><span class="mtitle">Arrays in Depth</span><span class="mprog" data-mod="06-arrays-in-depth"></span></a></li><li class="side-part">Part II · The Julia Way</li><li class=""><a href="modules/07-composite-types.html" data-mod="07-composite-types"><span class="mnum">7</span><span class="mtitle">Composite Types</span><span class="mprog" data-mod="07-composite-types"></span></a></li><li class=""><a href="modules/08-the-type-system.html" data-mod="08-the-type-system"><span class="mnum">8</span><span class="mtitle">The Type System</span><span class="mprog" data-mod="08-the-type-system"></span></a></li><li class=""><a href="modules/09-multiple-dispatch.html" data-mod="09-multiple-dispatch"><span class="mnum">9</span><span class="mtitle">Multiple Dispatch</span><span class="mprog" data-mod="09-multiple-dispatch"></span></a></li><li class=""><a href="modules/10-interfaces-and-generic-programming.html" data-mod="10-interfaces-and-generic-programming"><span class="mnum">10</span><span class="mtitle">Interfaces and Generic Programming</span><span class="mprog" data-mod="10-interfaces-and-generic-programming"></span></a></li><li class=""><a href="modules/11-error-handling.html" data-mod="11-error-handling"><span class="mnum">11</span><span class="mtitle">Error Handling</span><span class="mprog" data-mod="11-error-handling"></span></a></li><li class=""><a href="modules/12-modules-packages-projects.html" data-mod="12-modules-packages-projects"><span class="mnum">12</span><span class="mtitle">Modules, Packages and Projects</span><span class="mprog" data-mod="12-modules-packages-projects"></span></a></li><li class=""><a href="modules/13-functional-programming.html" data-mod="13-functional-programming"><span class="mnum">13</span><span class="mtitle">Functional Programming and Higher-Order Functions</span><span class="mprog" data-mod="13-functional-programming"></span></a></li><li class="side-part">Part III · Performance</li><li class=""><a href="modules/14-how-julia-compiles.html" data-mod="14-how-julia-compiles"><span class="mnum">14</span><span class="mtitle">How Julia Compiles</span><span class="mprog" data-mod="14-how-julia-compiles"></span></a></li><li class=""><a href="modules/15-writing-fast-julia.html" data-mod="15-writing-fast-julia"><span class="mnum">15</span><span class="mtitle">Writing Fast Julia</span><span class="mprog" data-mod="15-writing-fast-julia"></span></a></li><li class=""><a href="modules/16-memory-and-allocation.html" data-mod="16-memory-and-allocation"><span class="mnum">16</span><span class="mtitle">Memory and Allocation</span><span class="mprog" data-mod="16-memory-and-allocation"></span></a></li><li class=""><a href="modules/17-metaprogramming.html" data-mod="17-metaprogramming"><span class="mnum">17</span><span class="mtitle">Metaprogramming</span><span class="mprog" data-mod="17-metaprogramming"></span></a></li><li class=""><a href="modules/18-parallel-and-concurrent-computing.html" data-mod="18-parallel-and-concurrent-computing"><span class="mnum">18</span><span class="mtitle">Parallel and Concurrent Computing</span><span class="mprog" data-mod="18-parallel-and-concurrent-computing"></span></a></li><li class="side-part">Part IV · Scientific Computing</li><li class=""><a href="modules/19-linear-algebra.html" data-mod="19-linear-algebra"><span class="mnum">19</span><span class="mtitle">Linear Algebra</span><span class="mprog" data-mod="19-linear-algebra"></span></a></li><li class=""><a href="modules/20-numerical-methods.html" data-mod="20-numerical-methods"><span class="mnum">20</span><span class="mtitle">Numerical Methods</span><span class="mprog" data-mod="20-numerical-methods"></span></a></li><li class=""><a href="modules/21-differential-equations.html" data-mod="21-differential-equations"><span class="mnum">21</span><span class="mtitle">Differential Equations</span><span class="mprog" data-mod="21-differential-equations"></span></a></li><li class=""><a href="modules/22-random-statistics-monte-carlo.html" data-mod="22-random-statistics-monte-carlo"><span class="mnum">22</span><span class="mtitle">Random Numbers, Statistics and Monte Carlo</span><span class="mprog" data-mod="22-random-statistics-monte-carlo"></span></a></li><li class=""><a href="modules/23-optimization-and-autodiff.html" data-mod="23-optimization-and-autodiff"><span class="mnum">23</span><span class="mtitle">Optimization and Automatic Differentiation</span><span class="mprog" data-mod="23-optimization-and-autodiff"></span></a></li><li class=""><a href="modules/24-sparse-and-iterative-solvers.html" data-mod="24-sparse-and-iterative-solvers"><span class="mnum">24</span><span class="mtitle">Sparse Matrices and Iterative Solvers</span><span class="mprog" data-mod="24-sparse-and-iterative-solvers"></span></a></li><li class="side-part">Part V · Data and Interoperability</li><li class=""><a href="modules/25-data-files-and-dates.html" data-mod="25-data-files-and-dates"><span class="mnum">25</span><span class="mtitle">Data, Files and Dates</span><span class="mprog" data-mod="25-data-files-and-dates"></span></a></li><li class=""><a href="modules/26-interoperability.html" data-mod="26-interoperability"><span class="mnum">26</span><span class="mtitle">Interoperability</span><span class="mprog" data-mod="26-interoperability"></span></a></li><li class="side-part">Part VI · Capstones and Practice</li><li class=""><a href="modules/27-capstone-molecular-dynamics.html" data-mod="27-capstone-molecular-dynamics"><span class="mnum">27</span><span class="mtitle">Capstone: Molecular Dynamics</span><span class="mprog" data-mod="27-capstone-molecular-dynamics"></span></a></li><li class=""><a href="modules/28-capstone-quantum-lattice-models.html" data-mod="28-capstone-quantum-lattice-models"><span class="mnum">28</span><span class="mtitle">Capstone: Quantum Lattice Models</span><span class="mprog" data-mod="28-capstone-quantum-lattice-models"></span></a></li><li class=""><a href="modules/29-julia-in-practice.html" data-mod="29-julia-in-practice"><span class="mnum">29</span><span class="mtitle">Julia in Practice</span><span class="mprog" data-mod="29-julia-in-practice"></span></a></li></ol><div class="side-foot"><a href="index.html#plan">Study plan</a> · <a href="cheatsheet.html">Cheat sheet</a></div></aside>
+  <main class="content" id="main"><article class="module"><h1>Cheat sheet</h1>
+<p>The essentials of the whole course on one page. Each section links back to its module.</p>
+<h2>Running Julia (<a href="modules/01-how-julia-works.html">Module 1</a>, <a href="modules/12-modules-packages-projects.html">Module 12</a>, <a href="modules/29-julia-in-practice.html">Module 29</a>)</h2>
+<table>
+<thead>
+<tr>
+<th>Purpose</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>run a script</td>
+<td><code>julia script.jl arg1 arg2</code> (arguments in <code>ARGS</code>)</td>
+</tr>
+<tr>
+<td>use a project environment</td>
+<td><code>julia --project=. script.jl</code></td>
+</tr>
+<tr>
+<td>threads</td>
+<td><code>julia -t auto</code> or <code>julia -t 4</code> (<code>Threads.nthreads()</code>)</td>
+</tr>
+<tr>
+<td>bounds checking everywhere</td>
+<td><code>julia --check-bounds=yes</code></td>
+</tr>
+<tr>
+<td>REPL modes</td>
+<td><code>?</code> help · <code>]</code> packages · <code>;</code> shell · Backspace returns</td>
+</tr>
+<tr>
+<td>package manager</td>
+<td><code>] activate .</code> · <code>add Pkg</code> · <code>rm Pkg</code> · <code>up</code> · <code>st</code> · <code>instantiate</code> · <code>test</code></td>
+</tr>
+<tr>
+<td>interactive development</td>
+<td><code>using Revise; includet("file.jl")</code></td>
+</tr>
+<tr>
+<td>introspection</td>
+<td><code>@which f(x)</code> · <code>methods(f)</code> · <code>@edit f(x)</code> · <code>@code_warntype f(x)</code> · <code>@code_llvm f(x)</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Values and types (<a href="modules/02-numbers-types-variables.html">Module 2</a>, <a href="modules/08-the-type-system.html">Module 8</a>)</h2>
+<div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">42</span><span class="w">              </span><span class="c"># Int64 (wraps on overflow!)        big(2)^100, widemul, Int128</span>
+</span><span class="ln"><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">3.0</span><span class="w">             </span><span class="c"># Float64                           1e-3, 2.5f0 (Float32), NaN, Inf</span>
+</span><span class="ln"><span class="n">z</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">3</span><span class="nb">im</span><span class="w">         </span><span class="c"># Complex{Int64}                     abs(z), angle(z), conj(z), cis(θ)</span>
+</span><span class="ln"><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="mi">4</span><span class="w">          </span><span class="c"># Rational{Int64}</span>
+</span><span class="ln"><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sc">'λ'</span><span class="p">;</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"αβγ"</span><span class="w">  </span><span class="c"># Char, String (UTF-8: use eachindex/nextind, not byte arithmetic)</span>
+</span><span class="ln"><span class="n">typeof</span><span class="p">(</span><span class="n">x</span><span class="p">),</span><span class="w"> </span><span class="n">sizeof</span><span class="p">(</span><span class="n">x</span><span class="p">),</span><span class="w"> </span><span class="n">typemax</span><span class="p">(</span><span class="kt">Int</span><span class="p">),</span><span class="w"> </span><span class="n">eps</span><span class="p">(</span><span class="mf">1.0</span><span class="p">),</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="k">isa</span><span class="w"> </span><span class="kt">Integer</span><span class="p">,</span><span class="w"> </span><span class="kt">Float64</span><span class="w"> </span><span class="o">&lt;:</span><span class="w"> </span><span class="kt">Real</span>
+</span><span class="ln"><span class="n">convert</span><span class="p">(</span><span class="kt">Float64</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="c"># 3.0      Int(3.0) # 3      round(Int, 2.7) # 3      parse(Int, "17")</span>
+</span><span class="ln"><span class="mi">3</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="c"># 1.5   3 ÷ 2 # 1   3 % 2 # 1   2^10   √2   x ≈ y   isapprox(a, b; atol=1e-12)</span>
+</span><span class="ln"><span class="k">const</span><span class="w"> </span><span class="n">C</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">299_792_458</span><span class="w">        </span><span class="c"># typed global constant</span>
+</span></code></pre><textarea class="raw" hidden>x = 42              # Int64 (wraps on overflow!)        big(2)^100, widemul, Int128
+y = 3.0             # Float64                           1e-3, 2.5f0 (Float32), NaN, Inf
+z = 2 + 3im         # Complex{Int64}                     abs(z), angle(z), conj(z), cis(θ)
+r = 3 // 4          # Rational{Int64}
+c = &#x27;λ&#x27;; s = &quot;αβγ&quot;  # Char, String (UTF-8: use eachindex/nextind, not byte arithmetic)
+typeof(x), sizeof(x), typemax(Int), eps(1.0), x isa Integer, Float64 &lt;: Real
+convert(Float64, 3) # 3.0      Int(3.0) # 3      round(Int, 2.7) # 3      parse(Int, &quot;17&quot;)
+3 / 2 # 1.5   3 ÷ 2 # 1   3 % 2 # 1   2^10   √2   x ≈ y   isapprox(a, b; atol=1e-12)
+const C = 299_792_458        # typed global constant</textarea></div>
+<h2>Control flow and functions (<a href="modules/03-control-flow-and-functions.html">Module 3</a>, <a href="modules/13-functional-programming.html">Module 13</a>)</h2>
+<div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">if</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">b</span><span class="p">;</span><span class="w"> </span><span class="o">…</span><span class="p">;</span><span class="w"> </span><span class="k">elseif</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">b</span><span class="p">;</span><span class="w"> </span><span class="o">…</span><span class="p">;</span><span class="w"> </span><span class="k">else</span><span class="p">;</span><span class="w"> </span><span class="o">…</span><span class="p">;</span><span class="w"> </span><span class="k">end</span><span class="w">         </span><span class="n">cond</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">y</span><span class="w">        </span><span class="n">a</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">f</span><span class="p">()</span><span class="w">    </span><span class="n">a</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">error</span><span class="p">(</span><span class="s">"…"</span><span class="p">)</span>
+</span><span class="ln"><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="n">m</span><span class="w"> </span><span class="o">…</span><span class="w"> </span><span class="k">end</span><span class="w">     </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">pairs</span><span class="p">(</span><span class="n">d</span><span class="p">)</span><span class="w">     </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">enumerate</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w">     </span><span class="k">while</span><span class="w"> </span><span class="o">…</span><span class="p">;</span><span class="w"> </span><span class="k">break</span><span class="p">;</span><span class="w"> </span><span class="k">continue</span>
+</span><span class="ln"><span class="n">f</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="o">=</span><span class="mi">1</span><span class="p">;</span><span class="w"> </span><span class="n">scale</span><span class="o">=</span><span class="mf">2.0</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">scale</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">y</span><span class="p">)</span><span class="w">                </span><span class="c"># positional default, keyword argument</span>
+</span><span class="ln"><span class="n">g</span><span class="p">(</span><span class="n">xs</span><span class="o">...</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">xs</span><span class="p">)</span><span class="w">                                     </span><span class="c"># varargs;  g(v...) splats</span>
+</span><span class="ln"><span class="n">h</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">x</span><span class="o">^</span><span class="mi">2</span><span class="w">                                           </span><span class="c"># anonymous function</span>
+</span><span class="ln"><span class="n">map</span><span class="p">(</span><span class="n">h</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">);</span><span class="w"> </span><span class="n">filter</span><span class="p">(</span><span class="n">iseven</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">);</span><span class="w"> </span><span class="n">reduce</span><span class="p">(</span><span class="o">+</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">);</span><span class="w"> </span><span class="n">mapreduce</span><span class="p">(</span><span class="n">abs2</span><span class="p">,</span><span class="w"> </span><span class="o">+</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">);</span><span class="w"> </span><span class="n">foldl</span><span class="p">(</span><span class="n">op</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">;</span><span class="w"> </span><span class="n">init</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+</span><span class="ln"><span class="n">sort</span><span class="p">(</span><span class="n">v</span><span class="p">;</span><span class="w"> </span><span class="n">by</span><span class="o">=</span><span class="n">abs</span><span class="p">,</span><span class="w"> </span><span class="n">rev</span><span class="o">=</span><span class="nb">true</span><span class="p">);</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">);</span><span class="w"> </span><span class="n">count</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">);</span><span class="w"> </span><span class="n">any</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">);</span><span class="w"> </span><span class="n">all</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">);</span><span class="w"> </span><span class="n">findfirst</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">)</span>
+</span><span class="ln"><span class="n">v</span><span class="w"> </span><span class="o">|&gt;</span><span class="w"> </span><span class="n">sort</span><span class="w"> </span><span class="o">|&gt;</span><span class="w"> </span><span class="n">unique</span><span class="p">;</span><span class="w">  </span><span class="p">(</span><span class="n">sqrt</span><span class="w"> </span><span class="o">∘</span><span class="w"> </span><span class="n">abs</span><span class="p">)(</span><span class="o">-</span><span class="mi">4</span><span class="p">);</span><span class="w">  </span><span class="n">f</span><span class="o">.</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w">  </span><span class="p">(</span><span class="n">broadcast</span><span class="p">);</span><span class="w">  </span><span class="k">do</span><span class="o">-</span><span class="n">blocks</span><span class="o">:</span><span class="w"> </span><span class="n">map</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">…</span><span class="w"> </span><span class="k">end</span>
+</span></code></pre><textarea class="raw" hidden>if a &lt; b; …; elseif a == b; …; else; …; end         cond ? x : y        a &amp;&amp; f()    a || error(&quot;…&quot;)
+for i in 1:n, j in 1:m … end     for (k, v) in pairs(d)     for (i, x) in enumerate(v)     while …; break; continue
+f(x, y=1; scale=2.0) = scale * (x + y)                # positional default, keyword argument
+g(xs...) = sum(xs)                                     # varargs;  g(v...) splats
+h = x -&gt; x^2                                           # anonymous function
+map(h, v); filter(iseven, v); reduce(+, v); mapreduce(abs2, +, v); foldl(op, v; init=0)
+sort(v; by=abs, rev=true); sum(f, v); count(p, v); any(p, v); all(p, v); findfirst(p, v)
+v |&gt; sort |&gt; unique;  (sqrt ∘ abs)(-4);  f.(v)  (broadcast);  do-blocks: map(v) do x … end</textarea></div>
+<h2>Collections and arrays (<a href="modules/05-collections.html">Module 5</a>, <a href="modules/06-arrays-in-depth.html">Module 6</a>, <a href="modules/16-memory-and-allocation.html">Module 16</a>)</h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>vector, matrix, range</td>
+<td><code>[1, 2, 3]</code>, <code>[1 2; 3 4]</code>, <code>zeros(n, m)</code>, <code>fill(0.0, n)</code>, <code>1:2:9</code>, <code>range(0, 1; length=11)</code></td>
+</tr>
+<tr>
+<td>comprehension</td>
+<td><code>[i^2 for i in 1:n if isodd(i)]</code>, <code>[f(i, j) for i in 1:n, j in 1:m]</code></td>
+</tr>
+<tr>
+<td>grow / shrink</td>
+<td><code>push!</code>, <code>append!</code>, <code>pop!</code>, <code>insert!</code>, <code>deleteat!</code>, <code>resize!</code>, <code>sizehint!</code></td>
+</tr>
+<tr>
+<td>size and shape</td>
+<td><code>length</code>, <code>size(A, 1)</code>, <code>ndims</code>, <code>axes</code>, <code>eachindex</code>, <code>reshape(A, m, :)</code>, <code>vec</code>, <code>permutedims</code></td>
+</tr>
+<tr>
+<td>slices copy, views don't</td>
+<td><code>A[:, j]</code> copies · <code>@view A[:, j]</code> / <code>@views</code> share memory</td>
+</tr>
+<tr>
+<td>fused broadcasting</td>
+<td><code>@. y = a * x + y</code> (in place, no temporaries)</td>
+</tr>
+<tr>
+<td>column-major order</td>
+<td>loop <code>for j in axes(A, 2), i in axes(A, 1)</code> (inner index first)</td>
+</tr>
+<tr>
+<td>dictionaries and sets</td>
+<td><code>Dict("a" =&gt; 1)</code>, <code>get(d, k, default)</code>, <code>get!(d, k, v)</code>, <code>haskey</code>, <code>keys</code>, <code>values</code>, <code>Set</code>, <code>∪ ∩ ⊆</code></td>
+</tr>
+<tr>
+<td>tuples and named tuples</td>
+<td><code>(1, "a")</code>, <code>(x=1, y=2)</code>, <code>t.x</code>, destructuring <code>a, b = t</code>, <code>(; x, y) = nt</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Types and dispatch (<a href="modules/07-composite-types.html">Module 7</a>, <a href="modules/09-multiple-dispatch.html">Module 9</a>, <a href="modules/10-interfaces-and-generic-programming.html">Module 10</a>)</h2>
+<div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span> <span class="kt">Point</span><span class="p">{</span><span class="kt">T</span><span class="o">&lt;:</span><span class="kt">Real</span><span class="p">}</span><span class="w">             </span><span class="c"># immutable, parametric, isbits if T is</span>
+</span><span class="ln"><span class="w">    </span><span class="n">x</span><span class="o">::</span><span class="kt">T</span>
+</span><span class="ln"><span class="w">    </span><span class="n">y</span><span class="o">::</span><span class="kt">T</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">mutable</span><span class="w"> </span><span class="k">struct</span> <span class="kt">Counter</span><span class="p">;</span><span class="w"> </span><span class="n">n</span><span class="o">::</span><span class="kt">Int</span><span class="p">;</span><span class="w"> </span><span class="k">end</span>
+</span><span class="ln"><span class="k">abstract</span><span class="w"> </span><span class="k">type</span> <span class="kt">Shape</span><span class="w"> </span><span class="k">end</span>
+</span><span class="ln"><span class="k">struct</span> <span class="kt">Circle</span><span class="w"> </span><span class="o">&lt;:</span><span class="w"> </span><span class="kt">Shape</span><span class="p">;</span><span class="w"> </span><span class="n">r</span><span class="o">::</span><span class="kt">Float64</span><span class="p">;</span><span class="w"> </span><span class="k">end</span>
+</span><span class="ln"><span class="n">area</span><span class="p">(</span><span class="n">c</span><span class="o">::</span><span class="kt">Circle</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">π</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">c</span><span class="o">.</span><span class="n">r</span><span class="o">^</span><span class="mi">2</span><span class="w">                          </span><span class="c"># a method for one type</span>
+</span><span class="ln"><span class="n">Base</span><span class="o">.:+</span><span class="p">(</span><span class="n">a</span><span class="o">::</span><span class="kt">Point</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="o">::</span><span class="kt">Point</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Point</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="o">.</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">y</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="o">.</span><span class="n">y</span><span class="p">)</span><span class="w">     </span><span class="c"># extend Base for your type</span>
+</span><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">io</span><span class="o">::</span><span class="kt">IO</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="o">::</span><span class="kt">Point</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">print</span><span class="p">(</span><span class="n">io</span><span class="p">,</span><span class="w"> </span><span class="s">"("</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="o">.</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="s">", "</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="o">.</span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="s">")"</span><span class="p">)</span>
+</span><span class="ln"><span class="p">(</span><span class="n">c</span><span class="o">::</span><span class="kt">Circle</span><span class="p">)(</span><span class="n">θ</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">r</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">cos</span><span class="p">(</span><span class="n">θ</span><span class="p">),</span><span class="w"> </span><span class="n">c</span><span class="o">.</span><span class="n">r</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sin</span><span class="p">(</span><span class="n">θ</span><span class="p">))</span><span class="w">          </span><span class="c"># callable struct</span>
+</span><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="n">iterate</span><span class="p">,</span><span class="w"> </span><span class="n">Base</span><span class="o">.</span><span class="n">length</span><span class="p">,</span><span class="w"> </span><span class="n">Base</span><span class="o">.</span><span class="n">getindex</span><span class="p">,</span><span class="w"> </span><span class="n">Base</span><span class="o">.</span><span class="n">size</span><span class="w">   </span><span class="c"># implement interfaces → generic code just works</span>
+</span><span class="ln"><span class="n">promote_rule</span><span class="p">(</span><span class="o">::</span><span class="kt">Type</span><span class="p">{</span><span class="kt">MyNum</span><span class="p">},</span><span class="w"> </span><span class="o">::</span><span class="kt">Type</span><span class="p">{</span><span class="o">&lt;:</span><span class="kt">Real</span><span class="p">})</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MyNum</span><span class="w">   </span><span class="c"># + convert: mixed arithmetic</span>
+</span></code></pre><textarea class="raw" hidden>struct Point{T&lt;:Real}             # immutable, parametric, isbits if T is
+    x::T
+    y::T
+end
+mutable struct Counter; n::Int; end
+abstract type Shape end
+struct Circle &lt;: Shape; r::Float64; end
+area(c::Circle) = π * c.r^2                          # a method for one type
+Base.:+(a::Point, b::Point) = Point(a.x + b.x, a.y + b.y)     # extend Base for your type
+Base.show(io::IO, p::Point) = print(io, &quot;(&quot;, p.x, &quot;, &quot;, p.y, &quot;)&quot;)
+(c::Circle)(θ) = (c.r * cos(θ), c.r * sin(θ))          # callable struct
+Base.iterate, Base.length, Base.getindex, Base.size   # implement interfaces → generic code just works
+promote_rule(::Type{MyNum}, ::Type{&lt;:Real}) = MyNum   # + convert: mixed arithmetic</textarea></div>
+<h2>Errors (<a href="modules/11-error-handling.html">Module 11</a>)</h2>
+<div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">throw</span><span class="p">(</span><span class="kt">ArgumentError</span><span class="p">(</span><span class="s">"n must be positive"</span><span class="p">))</span><span class="w">      </span><span class="n">error</span><span class="p">(</span><span class="s">"message"</span><span class="p">)</span><span class="w">      </span><span class="nd">@assert</span><span class="w"> </span><span class="n">cond</span><span class="w"> </span><span class="s">"message"</span>
+</span><span class="ln"><span class="k">try</span><span class="w"> </span><span class="o">…</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="n">err</span><span class="p">;</span><span class="w"> </span><span class="n">err</span><span class="w"> </span><span class="k">isa</span><span class="w"> </span><span class="kt">DomainError</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">…</span><span class="p">;</span><span class="w"> </span><span class="n">rethrow</span><span class="p">();</span><span class="w"> </span><span class="k">finally</span><span class="w"> </span><span class="o">…</span><span class="w"> </span><span class="k">end</span>
+</span><span class="ln"><span class="k">struct</span> <span class="kt">MyError</span><span class="w"> </span><span class="o">&lt;:</span><span class="w"> </span><span class="kt">Exception</span><span class="p">;</span><span class="w"> </span><span class="n">msg</span><span class="o">::</span><span class="kt">String</span><span class="p">;</span><span class="w"> </span><span class="k">end</span><span class="p">;</span><span class="w">  </span><span class="n">Base</span><span class="o">.</span><span class="n">showerror</span><span class="p">(</span><span class="n">io</span><span class="o">::</span><span class="kt">IO</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="o">::</span><span class="kt">MyError</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">print</span><span class="p">(</span><span class="n">io</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="o">.</span><span class="n">msg</span><span class="p">)</span>
+</span><span class="ln"><span class="n">tryparse</span><span class="p">(</span><span class="kt">Float64</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nb">nothing</span><span class="w">                  </span><span class="c"># no exception for expected failures</span>
+</span></code></pre><textarea class="raw" hidden>throw(ArgumentError(&quot;n must be positive&quot;))      error(&quot;message&quot;)      @assert cond &quot;message&quot;
+try … catch err; err isa DomainError &amp;&amp; …; rethrow(); finally … end
+struct MyError &lt;: Exception; msg::String; end;  Base.showerror(io::IO, e::MyError) = print(io, e.msg)
+tryparse(Float64, s) === nothing                  # no exception for expected failures</textarea></div>
+<h2>Performance (<a href="modules/14-how-julia-compiles.html">Module 14</a>, <a href="modules/15-writing-fast-julia.html">Module 15</a>, <a href="modules/16-memory-and-allocation.html">Module 16</a>)</h2>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>How to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>put hot code in functions; no non-<code>const</code> globals</td>
+<td>time inside vs outside a function</td>
+</tr>
+<tr>
+<td>type stability: one concrete return type, variables don't change type</td>
+<td><code>@code_warntype f(x)</code>, <code>@inferred f(x)</code> (Test)</td>
+</tr>
+<tr>
+<td>concrete containers and fields (<code>Vector{Float64}</code>, <code>struct S{T}; x::T; end</code>)</td>
+<td><code>isconcretetype(eltype(v))</code></td>
+</tr>
+<tr>
+<td>no allocation in inner loops: views, in-place <code>.=</code>, <code>mul!</code>, <code>ldiv!</code>, preallocated buffers</td>
+<td><code>@allocated</code>, <code>@time</code></td>
+</tr>
+<tr>
+<td>measure after compiling</td>
+<td>call once, then <code>@time</code> / <code>@elapsed</code>; BenchmarkTools <code>@btime</code></td>
+</tr>
+<tr>
+<td><code>@inbounds</code>, <code>@simd</code>, <code>@fastmath</code> only after correctness is proven</td>
+<td>compare results</td>
+</tr>
+<tr>
+<td>small fixed-size data: tuples / StaticArrays</td>
+<td>allocation count</td>
+</tr>
+<tr>
+<td>parallelise the outermost independent work</td>
+<td><code>Threads.@spawn</code>, chunk → compute → combine</td>
+</tr>
+</tbody>
+</table>
+<h2>Parallel computing (<a href="modules/18-parallel-and-concurrent-computing.html">Module 18</a>)</h2>
+<div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Threads</span><span class="o">.</span><span class="nd">@spawn</span><span class="w"> </span><span class="n">work</span><span class="p">(</span><span class="n">x</span><span class="p">);</span><span class="w"> </span><span class="n">fetch</span><span class="p">(</span><span class="n">t</span><span class="p">)</span><span class="w">                         </span><span class="c"># a task on any thread</span>
+</span><span class="ln"><span class="n">Threads</span><span class="o">.</span><span class="nd">@threads</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="n">n</span><span class="w"> </span><span class="o">…</span><span class="w"> </span><span class="k">end</span><span class="w">                           </span><span class="c"># split a loop (each i writes its own slot!)</span>
+</span><span class="ln"><span class="n">chunks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Iterators</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="n">xs</span><span class="p">,</span><span class="w"> </span><span class="n">cld</span><span class="p">(</span><span class="n">length</span><span class="p">(</span><span class="n">xs</span><span class="p">),</span><span class="w"> </span><span class="n">Threads</span><span class="o">.</span><span class="n">nthreads</span><span class="p">()))</span>
+</span><span class="ln"><span class="n">sum</span><span class="p">(</span><span class="n">fetch</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="n">Threads</span><span class="o">.</span><span class="nd">@spawn</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">chunks</span><span class="p">])</span><span class="w">        </span><span class="c"># race-free parallel reduction</span>
+</span><span class="ln"><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Threads</span><span class="o">.</span><span class="kt">Atomic</span><span class="p">{</span><span class="kt">Int</span><span class="p">}(</span><span class="mi">0</span><span class="p">);</span><span class="w"> </span><span class="n">Threads</span><span class="o">.</span><span class="n">atomic_add!</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w">         </span><span class="c"># atomics;  lock(lk) do … end</span>
+</span><span class="ln"><span class="n">ch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">Channel</span><span class="p">{</span><span class="kt">Int</span><span class="p">}(</span><span class="mi">32</span><span class="p">);</span><span class="w"> </span><span class="n">put!</span><span class="p">(</span><span class="n">ch</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">);</span><span class="w"> </span><span class="n">take!</span><span class="p">(</span><span class="n">ch</span><span class="p">);</span><span class="w"> </span><span class="nd">@sync</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="o">…</span><span class="p">;</span><span class="w"> </span><span class="nd">@async</span><span class="w"> </span><span class="o">…</span><span class="p">;</span><span class="w"> </span><span class="k">end</span>
+</span><span class="ln"><span class="n">rng</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Xoshiro</span><span class="p">(</span><span class="n">seed</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">chunk</span><span class="p">)</span><span class="w">                                    </span><span class="c"># reproducible per-chunk random streams</span>
+</span></code></pre><textarea class="raw" hidden>t = Threads.@spawn work(x); fetch(t)                         # a task on any thread
+Threads.@threads for i in 1:n … end                           # split a loop (each i writes its own slot!)
+chunks = Iterators.partition(xs, cld(length(xs), Threads.nthreads()))
+sum(fetch, [Threads.@spawn sum(f, c) for c in chunks])        # race-free parallel reduction
+a = Threads.Atomic{Int}(0); Threads.atomic_add!(a, 1)         # atomics;  lock(lk) do … end
+ch = Channel{Int}(32); put!(ch, x); take!(ch); @sync for …; @async …; end
+rng = Xoshiro(seed + chunk)                                    # reproducible per-chunk random streams</textarea></div>
+<h2>Scientific computing (<a href="modules/19-linear-algebra.html">Modules 19–24</a>)</h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>linear system</td>
+<td><code>A \ b</code> (never <code>inv(A) * b</code>); reuse <code>F = lu(A)</code> / <code>cholesky(A)</code> / <code>qr(A)</code>, then <code>F \ b</code></td>
+</tr>
+<tr>
+<td>structure</td>
+<td><code>Diagonal</code>, <code>Tridiagonal</code>, <code>SymTridiagonal</code>, <code>Symmetric</code>, <code>Hermitian</code>, <code>UpperTriangular</code>, <code>I</code></td>
+</tr>
+<tr>
+<td>eigen, SVD</td>
+<td><code>eigen(Hermitian(H))</code>, <code>eigvals(T, 1:k)</code>, <code>svd(A)</code>, <code>svdvals</code>, <code>cond(A)</code>, <code>opnorm(A)</code></td>
+</tr>
+<tr>
+<td>least squares</td>
+<td><code>A \ y</code> with a tall <code>A</code> (QR)</td>
+</tr>
+<tr>
+<td>in place</td>
+<td><code>mul!(C, A, B, α, β)</code>, <code>ldiv!(F, b)</code>, <code>lu!</code>, <code>cholesky!</code></td>
+</tr>
+<tr>
+<td>sparse</td>
+<td><code>sparse(I, J, V, m, n)</code>, <code>spdiagm(0 =&gt; d, 1 =&gt; e)</code>, <code>kron</code>, <code>nnz</code>, <code>findnz</code>, <code>cholesky(A)</code> (CHOLMOD)</td>
+</tr>
+<tr>
+<td>iterative</td>
+<td>CG / GMRES with Krylov.jl; Lanczos / ARPACK / KrylovKit for a few eigenvalues</td>
+</tr>
+<tr>
+<td>random numbers</td>
+<td><code>rng = Xoshiro(seed)</code>, <code>rand(rng)</code>, <code>randn(rng, n)</code>, <code>randexp</code>, <code>shuffle</code>, <code>randperm</code></td>
+</tr>
+<tr>
+<td>statistics</td>
+<td><code>mean</code>, <code>median</code>, <code>std</code>, <code>var</code>, <code>quantile(x, p)</code>, <code>cov</code>, <code>cor</code>, <code>skipmissing</code></td>
+</tr>
+<tr>
+<td>error bars</td>
+<td><code>std(x)/sqrt(n)</code> for independent samples; binning for correlated (MCMC, MD) data</td>
+</tr>
+<tr>
+<td>ODEs</td>
+<td>RK4 / adaptive RK, implicit for stiff, Verlet for Hamiltonian; DifferentialEquations.jl in practice</td>
+</tr>
+<tr>
+<td>derivatives</td>
+<td>dual numbers / ForwardDiff (few inputs), reverse mode / Enzyme, Zygote (many inputs); complex step</td>
+</tr>
+<tr>
+<td>optimisation</td>
+<td>BFGS, Levenberg–Marquardt; Optim.jl, LsqFit.jl, JuMP</td>
+</tr>
+</tbody>
+</table>
+<h2>Data and files (<a href="modules/25-data-files-and-dates.html">Module 25</a>)</h2>
+<div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span><span class="w"> </span><span class="s">"w"</span><span class="p">)</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="n">io</span><span class="p">;</span><span class="w"> </span><span class="n">println</span><span class="p">(</span><span class="n">io</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">);</span><span class="w"> </span><span class="k">end</span><span class="w">          </span><span class="n">read</span><span class="p">(</span><span class="n">path</span><span class="p">,</span><span class="w"> </span><span class="kt">String</span><span class="p">)</span><span class="w">      </span><span class="k">for</span><span class="w"> </span><span class="n">line</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">eachline</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="w"> </span><span class="o">…</span><span class="w"> </span><span class="k">end</span>
+</span><span class="ln"><span class="n">readdlm</span><span class="p">(</span><span class="n">path</span><span class="p">,</span><span class="w"> </span><span class="sc">','</span><span class="p">;</span><span class="w"> </span><span class="n">header</span><span class="o">=</span><span class="nb">true</span><span class="p">);</span><span class="w"> </span><span class="n">writedlm</span><span class="p">(</span><span class="n">path</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="sc">','</span><span class="p">)</span><span class="w">              </span><span class="c"># DelimitedFiles</span>
+</span><span class="ln"><span class="n">TOML</span><span class="o">.</span><span class="n">parsefile</span><span class="p">(</span><span class="s">"config.toml"</span><span class="p">);</span><span class="w"> </span><span class="n">TOML</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="n">io</span><span class="p">,</span><span class="w"> </span><span class="n">dict</span><span class="p">)</span><span class="w">                  </span><span class="c"># configuration</span>
+</span><span class="ln"><span class="n">write</span><span class="p">(</span><span class="n">io</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">);</span><span class="w"> </span><span class="n">read!</span><span class="p">(</span><span class="n">io</span><span class="p">,</span><span class="w"> </span><span class="n">B</span><span class="p">);</span><span class="w"> </span><span class="n">Mmap</span><span class="o">.</span><span class="n">mmap</span><span class="p">(</span><span class="n">io</span><span class="p">,</span><span class="w"> </span><span class="kt">Matrix</span><span class="p">{</span><span class="kt">Float64</span><span class="p">},</span><span class="w"> </span><span class="n">dims</span><span class="p">)</span><span class="w">     </span><span class="c"># raw binary, exact</span>
+</span><span class="ln"><span class="n">serialize</span><span class="p">(</span><span class="n">path</span><span class="p">,</span><span class="w"> </span><span class="n">obj</span><span class="p">);</span><span class="w"> </span><span class="n">deserialize</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="w">                              </span><span class="c"># same-project checkpoints only</span>
+</span><span class="ln"><span class="n">bytes2hex</span><span class="p">(</span><span class="n">open</span><span class="p">(</span><span class="n">sha256</span><span class="p">,</span><span class="w"> </span><span class="n">path</span><span class="p">))</span><span class="w">                                        </span><span class="c"># SHA, integrity</span>
+</span><span class="ln"><span class="nb">missing</span><span class="p">,</span><span class="w"> </span><span class="n">ismissing</span><span class="p">,</span><span class="w"> </span><span class="n">skipmissing</span><span class="p">,</span><span class="w"> </span><span class="n">coalesce</span><span class="o">.</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">)</span>
+</span><span class="ln"><span class="n">Date</span><span class="p">(</span><span class="mi">2026</span><span class="p">,</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">Month</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span><span class="w"> </span><span class="n">DateTime</span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="sa">dateformat</span><span class="s">"yyyy-mm-dd HH:MM"</span><span class="p">);</span><span class="w"> </span><span class="n">floor</span><span class="p">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">Hour</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>open(path, &quot;w&quot;) do io; println(io, x); end          read(path, String)      for line in eachline(path) … end
+readdlm(path, &#x27;,&#x27;; header=true); writedlm(path, A, &#x27;,&#x27;)              # DelimitedFiles
+TOML.parsefile(&quot;config.toml&quot;); TOML.print(io, dict)                  # configuration
+write(io, A); read!(io, B); Mmap.mmap(io, Matrix{Float64}, dims)     # raw binary, exact
+serialize(path, obj); deserialize(path)                              # same-project checkpoints only
+bytes2hex(open(sha256, path))                                        # SHA, integrity
+missing, ismissing, skipmissing, coalesce.(x, 0.0)
+Date(2026, 12, 20) + Month(1); DateTime(s, dateformat&quot;yyyy-mm-dd HH:MM&quot;); floor(t, Hour)</textarea></div>
+<h2>Calling other languages (<a href="modules/26-interoperability.html">Module 26</a>)</h2>
+<div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">ccall</span><span class="p">(</span><span class="ss">:strlen</span><span class="p">,</span><span class="w"> </span><span class="kt">Csize_t</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">Cstring</span><span class="p">,),</span><span class="w"> </span><span class="s">"hi"</span><span class="p">)</span><span class="w">                  </span><span class="nd">@ccall</span><span class="w"> </span><span class="n">lib</span><span class="o">.</span><span class="n">f</span><span class="p">(</span><span class="n">x</span><span class="o">::</span><span class="kt">Cdouble</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="o">::</span><span class="kt">Ptr</span><span class="p">{</span><span class="kt">Cdouble</span><span class="p">})</span><span class="o">::</span><span class="kt">Cint</span>
+</span><span class="ln"><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">Ref</span><span class="p">{</span><span class="kt">Cint</span><span class="p">}(</span><span class="mi">0</span><span class="p">)</span><span class="w">  </span><span class="c"># output argument   GC.@preserve obj …   unsafe_wrap(Array, ptr, n; own=true)</span>
+</span><span class="ln"><span class="nd">@cfunction</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="kt">Cint</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">Ptr</span><span class="p">{</span><span class="kt">Cdouble</span><span class="p">},</span><span class="w"> </span><span class="kt">Ptr</span><span class="p">{</span><span class="kt">Cdouble</span><span class="p">}))</span><span class="w">          </span><span class="c"># Julia callback for C</span>
+</span><span class="ln"><span class="n">Fortran</span><span class="o">:</span><span class="w"> </span><span class="n">pass</span><span class="w"> </span><span class="n">everything</span><span class="w"> </span><span class="n">by</span><span class="w"> </span><span class="n">reference</span><span class="w"> </span><span class="p">(</span><span class="kt">Ref</span><span class="p">{</span><span class="kt">T</span><span class="p">}),</span><span class="w"> </span><span class="n">symbol</span><span class="w"> </span><span class="n">names</span><span class="w"> </span><span class="n">like</span><span class="w"> </span><span class="o">:</span><span class="n">dgemv_</span><span class="p">,</span><span class="w"> </span><span class="n">hidden</span><span class="w"> </span><span class="n">CHARACTER</span><span class="w"> </span><span class="n">lengths</span>
+</span><span class="ln"><span class="n">run</span><span class="p">(</span><span class="sb">`cmd </span><span class="si">$arg</span><span class="sb">`</span><span class="p">);</span><span class="w"> </span><span class="n">read</span><span class="p">(</span><span class="sb">`cmd`</span><span class="p">,</span><span class="w"> </span><span class="kt">String</span><span class="p">);</span><span class="w"> </span><span class="n">pipeline</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w">       </span><span class="c"># external programs, no shell</span>
+</span><span class="ln"><span class="n">PythonCall</span><span class="o">.</span><span class="n">jl</span><span class="w"> </span><span class="n">·</span><span class="w"> </span><span class="n">RCall</span><span class="o">.</span><span class="n">jl</span><span class="w"> </span><span class="n">·</span><span class="w"> </span><span class="n">CxxWrap</span><span class="o">.</span><span class="n">jl</span>
+</span></code></pre><textarea class="raw" hidden>ccall(:strlen, Csize_t, (Cstring,), &quot;hi&quot;)                  @ccall lib.f(x::Cdouble, v::Ptr{Cdouble})::Cint
+r = Ref{Cint}(0)  # output argument   GC.@preserve obj …   unsafe_wrap(Array, ptr, n; own=true)
+@cfunction(f, Cint, (Ptr{Cdouble}, Ptr{Cdouble}))          # Julia callback for C
+Fortran: pass everything by reference (Ref{T}), symbol names like :dgemv_, hidden CHARACTER lengths
+run(`cmd $arg`); read(`cmd`, String); pipeline(a, b)       # external programs, no shell
+PythonCall.jl · RCall.jl · CxxWrap.jl</textarea></div>
+<h2>Testing and practice (<a href="modules/29-julia-in-practice.html">Module 29</a>)</h2>
+<div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">Test</span>
+</span><span class="ln"><span class="nd">@testset</span><span class="w"> </span><span class="s">"name"</span><span class="w"> </span><span class="k">begin</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@test</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">2</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@test</span><span class="w"> </span><span class="n">g</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">≈</span><span class="w"> </span><span class="mf">1.0</span><span class="w"> </span><span class="n">atol</span><span class="o">=</span><span class="mf">1e-10</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@test_throws</span><span class="w"> </span><span class="kt">ArgumentError</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@test</span><span class="w"> </span><span class="nd">@inferred</span><span class="p">(</span><span class="n">f</span><span class="p">(</span><span class="mf">1.0</span><span class="p">))</span><span class="w"> </span><span class="k">isa</span><span class="w"> </span><span class="kt">Float64</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@test_logs</span><span class="w"> </span><span class="p">(</span><span class="ss">:warn</span><span class="p">,</span><span class="w"> </span><span class="sa">r</span><span class="sr">"pattern"</span><span class="p">)</span><span class="w"> </span><span class="n">h</span><span class="p">()</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="nd">@debug</span><span class="w"> </span><span class="s">"details"</span><span class="w"> </span><span class="n">x</span><span class="p">;</span><span class="w"> </span><span class="nd">@info</span><span class="w"> </span><span class="s">"progress"</span><span class="w"> </span><span class="n">k</span><span class="p">;</span><span class="w"> </span><span class="nd">@warn</span><span class="w"> </span><span class="s">"suspicious"</span><span class="w"> </span><span class="n">value</span>
+</span></code></pre><textarea class="raw" hidden>using Test
+@testset &quot;name&quot; begin
+    @test f(1) == 2
+    @test g(x) ≈ 1.0 atol=1e-10
+    @test_throws ArgumentError f(-1)
+    @test @inferred(f(1.0)) isa Float64
+    @test_logs (:warn, r&quot;pattern&quot;) h()
+end
+@debug &quot;details&quot; x; @info &quot;progress&quot; k; @warn &quot;suspicious&quot; value</textarea></div></article></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="assets/search-index.js" defer></script>
+<script src="assets/memviz.js" defer></script>
+<script src="assets/widgets.js" defer></script>
+<script src="assets/app.js" defer></script>
+</body>
+</html>
