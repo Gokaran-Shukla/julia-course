@@ -448,7 +448,7 @@ Not necessarily. In floating-point arithmetic, plain Lanczos loses orthogonality
 4. Compute the lowest vibration modes of a square drum (eigenvalues of −∇² with the same boundary conditions) with shift-and-invert Lanczos, and compare with the exact continuum values π²(m² + k²), paying attention to degeneracies.
 
 :::answer Full solution with line-by-line explanation
-```julia
+```julia heavy
 using SparseArrays, LinearAlgebra, Random
 
 fix(x, d) = round(x; digits=d)
