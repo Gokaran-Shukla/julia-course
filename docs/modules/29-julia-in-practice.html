@@ -216,7 +216,7 @@ println(&quot;which method: &quot;, @which mean_of_squares([1.0]))</textarea></d
 </span><span class="ln"><span class="n">work</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="w">                                    </span><span class="c"># compile first</span>
 </span><span class="ln"><span class="n">Profile</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="o">^</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="n">delay</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.001</span><span class="p">)</span><span class="w">       </span><span class="c"># a small sample buffer (the default one takes ~80 MB)</span>
 </span><span class="ln"><span class="n">Profile</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
-</span><span class="ln"><span class="nd">@profile</span><span class="w"> </span><span class="n">work</span><span class="p">(</span><span class="mi">300_000</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@profile</span><span class="w"> </span><span class="n">work</span><span class="p">(</span><span class="mi">100_000</span><span class="p">)</span>
 </span><span class="ln"><span class="n">Profile</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="n">format</span><span class="o">=</span><span class="ss">:flat</span><span class="p">,</span><span class="w"> </span><span class="n">sortedby</span><span class="o">=</span><span class="ss">:count</span><span class="p">,</span><span class="w"> </span><span class="n">mincount</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span><span class="w"> </span><span class="n">noisefloor</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 </span></code></pre><textarea class="raw" hidden>using Profile
 function slow_part(n)
@@ -237,7 +237,7 @@ work(n) = slow_part(n) + fast_part(10n)
 work(10)                                    # compile first
 Profile.init(n = 10^5, delay = 0.001)       # a small sample buffer (the default one takes ~80 MB)
 Profile.clear()
-@profile work(300_000)
+@profile work(100_000)
 Profile.print(format=:flat, sortedby=:count, mincount=50, noisefloor=2)</textarea></div>
 <p>In the flat report, the <code>Count</code> column is the number of samples in each function (including its callees), so <code>slow_part</code> and the array operations inside it dominate. <strong>Allocation profiling</strong> (<code>Profile.Allocs.@profile</code>, visualised with PProf.jl) finds where memory is allocated, and <code>@time</code>/<code>@allocated</code> (Module 15) confirm improvements. For reliable micro-benchmarks use <strong>BenchmarkTools.jl</strong> (<code>@btime</code>, <code>@benchmark</code>), which runs code many times and reports minimum and median times.</p>
 <h2 id="29-6-documentation-and-reproducibility"><a class="anchor" href="#29-6-documentation-and-reproducibility">#</a>29.6 Documentation and reproducibility</h2>
@@ -469,11 +469,11 @@ function euler(f, u0, t0, t1, n)
 end
 outer = Test.DefaultTestSet(&quot;course checks&quot;)   # run inside a parent testset: failures are recorded, not thrown
 Test.push_testset(outer)
+Test.TESTSET_PRINT_ENABLE[] = false            # and not printed
 ts2 = try
-    redirect_stdout(devnull) do
-        rk2_tests(euler)
-    end
+    rk2_tests(euler)
 finally
+    Test.TESTSET_PRINT_ENABLE[] = true
     Test.pop_testset()
 end
 @check counts(ts2)[2] &gt; 0
@@ -494,11 +494,11 @@ check_done()</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"
 </span><span class="ln"><span class="k">end</span>
 </span><span class="ln"><span class="n">outer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Test</span><span class="o">.</span><span class="n">DefaultTestSet</span><span class="p">(</span><span class="s">"course checks"</span><span class="p">)</span><span class="w">   </span><span class="c"># run inside a parent testset: failures are recorded, not thrown</span>
 </span><span class="ln"><span class="n">Test</span><span class="o">.</span><span class="n">push_testset</span><span class="p">(</span><span class="n">outer</span><span class="p">)</span>
+</span><span class="ln"><span class="n">Test</span><span class="o">.</span><span class="n">TESTSET_PRINT_ENABLE</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="w">            </span><span class="c"># and not printed</span>
 </span><span class="ln"><span class="n">ts2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">try</span>
-</span><span class="ln"><span class="w">    </span><span class="n">redirect_stdout</span><span class="p">(</span><span class="nb">devnull</span><span class="p">)</span><span class="w"> </span><span class="k">do</span>
-</span><span class="ln"><span class="w">        </span><span class="n">rk2_tests</span><span class="p">(</span><span class="n">euler</span><span class="p">)</span>
-</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="n">rk2_tests</span><span class="p">(</span><span class="n">euler</span><span class="p">)</span>
 </span><span class="ln"><span class="k">finally</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Test</span><span class="o">.</span><span class="n">TESTSET_PRINT_ENABLE</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span>
 </span><span class="ln"><span class="w">    </span><span class="n">Test</span><span class="o">.</span><span class="n">pop_testset</span><span class="p">()</span>
 </span><span class="ln"><span class="k">end</span>
 </span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="n">counts</span><span class="p">(</span><span class="n">ts2</span><span class="p">)[</span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span>
@@ -520,11 +520,11 @@ function euler(f, u0, t0, t1, n)
 end
 outer = Test.DefaultTestSet(&quot;course checks&quot;)   # run inside a parent testset: failures are recorded, not thrown
 Test.push_testset(outer)
+Test.TESTSET_PRINT_ENABLE[] = false            # and not printed
 ts2 = try
-    redirect_stdout(devnull) do
-        rk2_tests(euler)
-    end
+    rk2_tests(euler)
 finally
+    Test.TESTSET_PRINT_ENABLE[] = true
     Test.pop_testset()
 end
 @check counts(ts2)[2] &gt; 0

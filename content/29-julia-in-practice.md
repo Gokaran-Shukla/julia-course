@@ -155,7 +155,7 @@ work(n) = slow_part(n) + fast_part(10n)
 work(10)                                    # compile first
 Profile.init(n = 10^5, delay = 0.001)       # a small sample buffer (the default one takes ~80 MB)
 Profile.clear()
-@profile work(300_000)
+@profile work(100_000)
 Profile.print(format=:flat, sortedby=:count, mincount=50, noisefloor=2)
 ```
 
@@ -355,11 +355,11 @@ function euler(f, u0, t0, t1, n)
 end
 outer = Test.DefaultTestSet("course checks")   # run inside a parent testset: failures are recorded, not thrown
 Test.push_testset(outer)
+Test.TESTSET_PRINT_ENABLE[] = false            # and not printed
 ts2 = try
-    redirect_stdout(devnull) do
-        rk2_tests(euler)
-    end
+    rk2_tests(euler)
 finally
+    Test.TESTSET_PRINT_ENABLE[] = true
     Test.pop_testset()
 end
 @check counts(ts2)[2] > 0
