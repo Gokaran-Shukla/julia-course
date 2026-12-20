@@ -1,5 +1,5 @@
 <!DOCTYPE html><html><body><pre id="o">running…</pre><script>
-const src = `using LinearAlgebra, Printf, Statistics, Random, Test
+const src0 = `using LinearAlgebra, Printf, Statistics, Random, Test
 println("hello ", VERSION)
 A = [1.0 2; 3 4]
 @printf("det = %.3f\\n", det(A))
@@ -10,10 +10,20 @@ println(stderr, "to stderr")
 @test 1 + 1 == 2
 println("threads ", Threads.nthreads())
 x = [1,2,3]; x[5]`;
+const SRCS = {
+ hello: 'println("hello ", VERSION)',
+ la: 'using LinearAlgebra, Printf\nA=[1.0 2;3 4]\n@printf("det = %.3f\\n", det(A))\nf(x)=x^2\n@show f(3)',
+ err: 'x=[1,2,3]\nprintln(x[5])',
+ test: 'using Test\n@testset "t" begin @test 1+1==2 end',
+ loop: 'function s(n) t=0.0; for i in 1:n t+=sqrt(i) end; t end\nprintln(@elapsed s(10^8)); println(s(10^8))',
+};
+const which = (new URLSearchParams(location.search).get("src")||"").split(",").filter(Boolean);
 const ids = (new URLSearchParams(location.search).get("id") || "julia_1_12_7").split(",");
 (async () => {
   let out = "";
-  for (const id of ids) {
+  const jobs = [];
+  for (const id of ids) for (const k of (which.length?which:["full"])) jobs.push([id,k]);
+  for (const [id,k] of jobs) { const src = k==="full"?src0:SRCS[k];
     const t0 = performance.now();
     try {
       const r = await fetch(`https://godbolt.org/api/compiler/${id}/compile`, {method:"POST",
@@ -22,8 +32,8 @@ const ids = (new URLSearchParams(location.search).get("id") || "julia_1_12_7").s
           compilerOptions:{executorRequest:true, skipAsm:true}, filters:{execute:true}, tools:[], libraries:[]}})});
       const j = await r.json();
       const L = a => (a||[]).map(x=>x.text).join("\n");
-      out += `=== ${id} ${Math.round(performance.now()-t0)} ms didExecute=${j.didExecute} code=${j.code}\nSTDOUT:\n${L(j.stdout)}\nSTDERR:\n${L(j.stderr)}\nBUILD:\n${L((j.buildResult||{}).stderr)}\n${L((j.buildResult||{}).stdout)}\nKEYS ${Object.keys(j)}\n`;
-    } catch (e) { out += `=== ${id} ERROR ${e}\n`; }
+      out += `=== ${id} ${k} ${Math.round(performance.now()-t0)} ms didExecute=${j.didExecute} code=${j.code}\nSTDOUT:\n${L(j.stdout)}\nSTDERR:\n${L(j.stderr)}\nBUILD:\n${L((j.buildResult||{}).stderr)}\n${L((j.buildResult||{}).stdout)}\nKEYS ${Object.keys(j)}\n`;
+    } catch (e) { out += `=== ${id} ${k} ERROR ${e}\n`; }
     document.getElementById("o").textContent = out;
   }
   document.title = "DONE";
