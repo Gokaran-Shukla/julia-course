@@ -171,11 +171,14 @@ A float stores a binary fraction times a power of two. Most decimal fractions, i
 println(0.1 + 0.2)
 println(0.1 + 0.2 == 0.3)
 println(big(0.1))                 # the exact value of the Float64 nearest to 0.1
-s = 0.0
-for i in 1:10
-    s += 0.1
+function add_tenths(n)
+    s = 0.0
+    for i in 1:n
+        s += 0.1
+    end
+    return s
 end
-println(s, "  ", s == 1.0)
+println(add_tenths(10), "  ", add_tenths(10) == 1.0)
 println(eps(1.0))                 # the gap between 1.0 and the next Float64
 println(nextfloat(1.0))
 println(eps(1e16))                # the gap grows with the magnitude
@@ -612,19 +615,23 @@ s64 = plain_harmonic(Float64, n)
 
 # ---- when would Float64 stall? ----
 # The sum stalls when 1/n < eps(s)/2, and s ≈ ln(n) + γ.  Solve n·eps(ln n + γ)/2 > 1 by doubling n.
-γ = Base.MathConstants.eulergamma
-N = 1.0
-while N * eps(log(N) + γ) / 2 < 1
-    N *= 2
+function float64_stall_estimate()
+    γ = Base.MathConstants.eulergamma
+    N = 1.0
+    while N * eps(log(N) + γ) / 2 < 1
+        N *= 2
+    end
+    return N, log(N) + γ
 end
+N, S = float64_stall_estimate()
 days = N / 1e9 / 86400
 @printf("\nFloat64 would stall after about %.1e terms (sum ≈ %.1f): %.1f days at 10⁹ terms/s\n",
-        N, log(N) + γ, days)
+        N, S, days)
 ```
 
 **Generic code.** Each function takes the floating-point type itself as an argument, written `::Type{T}` with a type parameter `where {T}` (Module 8), and uses `one(T)`, `zero(T)` and `T(n)` to build values of that type. The *same* source code is therefore compiled separately for `Float16`, `Float32`, `Float64` and `BigFloat`, each version using that type's arithmetic: this is the specialisation of Module 1 at work, and it is how Julia libraries support any number type without duplicating code.
 
-**Epsilon by halving.** The loop keeps halving `e` while adding *half* of it to 1 still changes 1; it stops at the smallest power of two that does, which is exactly `eps(T)`. The digits column shows the familiar 3.3, 7.2 and 15.7 significant digits.
+**Epsilon by halving.** The loop keeps halving `e` while adding *half* of it to 1 still changes 1; it stops at the smallest power of two that does, which is exactly `eps(T)`. The digits column shows the familiar figures of about 3, 7 and 16 significant decimal digits.
 
 **Largest finite value.** Doubling finds the largest power of two below the overflow threshold; the second loop then adds the halves of that power, one bit at a time from the most significant fraction bit down, as long as the result stays finite, which fills in all the fraction bits of `floatmax`.
 

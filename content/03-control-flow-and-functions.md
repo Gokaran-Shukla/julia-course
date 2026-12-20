@@ -444,7 +444,7 @@ Closures are how you create a function "configured" with some data: an integrand
 
 :::quiz single
 In a file (not the REPL), what happens when this runs?
-```julia
+```julia norun
 total = 0
 for x in [1, 2, 3]
     total = total + x
@@ -540,8 +540,9 @@ function fib_fast(n)
 end
 
 fib_slow(5); fib_fast(5)          # compile both before timing
-println(fib_slow(30), " in ", @elapsed(fib_slow(30)), " s")
-println(fib_fast(30), " in ", @elapsed(fib_fast(30)), " s")
+n = 30                            # a variable, so that the compiler can't precompute the answer
+println(fib_slow(n), " in ", @elapsed(fib_slow(n)), " s")
+println(fib_fast(n), " in ", @elapsed(fib_fast(n)), " s")
 println(fib_fast(90))
 ```
 

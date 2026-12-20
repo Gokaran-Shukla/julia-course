@@ -29,7 +29,7 @@
   <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
 </header>
 <div class="layout">
-  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="../modules/01-how-julia-works.html" data-mod="01-how-julia-works"><span class="mnum">1</span><span class="mtitle">How Julia Works</span><span class="mprog" data-mod="01-how-julia-works"></span></a></li><li class="active"><a href="../modules/02-numbers-types-variables.html" data-mod="02-numbers-types-variables"><span class="mnum">2</span><span class="mtitle">Numbers, Types and Variables</span><span class="mprog" data-mod="02-numbers-types-variables"></span></a></li><li class=""><a href="../modules/03-control-flow-and-functions.html" data-mod="03-control-flow-and-functions"><span class="mnum">3</span><span class="mtitle">Control Flow and Functions</span><span class="mprog" data-mod="03-control-flow-and-functions"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a></div></aside>
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="../modules/01-how-julia-works.html" data-mod="01-how-julia-works"><span class="mnum">1</span><span class="mtitle">How Julia Works</span><span class="mprog" data-mod="01-how-julia-works"></span></a></li><li class="active"><a href="../modules/02-numbers-types-variables.html" data-mod="02-numbers-types-variables"><span class="mnum">2</span><span class="mtitle">Numbers, Types and Variables</span><span class="mprog" data-mod="02-numbers-types-variables"></span></a></li><li class=""><a href="../modules/03-control-flow-and-functions.html" data-mod="03-control-flow-and-functions"><span class="mnum">3</span><span class="mtitle">Control Flow and Functions</span><span class="mprog" data-mod="03-control-flow-and-functions"></span></a></li><li class=""><a href="../modules/04-strings-and-text.html" data-mod="04-strings-and-text"><span class="mnum">4</span><span class="mtitle">Strings and Text</span><span class="mprog" data-mod="04-strings-and-text"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a></div></aside>
   <main class="content" id="main">
 <article class="module" data-module="02-numbers-types-variables">
   <div class="module-hero">
@@ -183,11 +183,14 @@ println(mod1(12, 12))     # mod1 returns 1…n instead of 0…n-1: handy with 1-
 <div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">println</span><span class="p">(</span><span class="mf">0.1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">0.2</span><span class="p">)</span>
 </span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="mf">0.1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">0.2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mf">0.3</span><span class="p">)</span>
 </span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">big</span><span class="p">(</span><span class="mf">0.1</span><span class="p">))</span><span class="w">                 </span><span class="c"># the exact value of the Float64 nearest to 0.1</span>
-</span><span class="ln"><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span>
-</span><span class="ln"><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="mi">10</span>
-</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mf">0.1</span>
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">add_tenths</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="n">n</span>
+</span><span class="ln"><span class="w">        </span><span class="n">s</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mf">0.1</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">s</span>
 </span><span class="ln"><span class="k">end</span>
-</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="s">"  "</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mf">1.0</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">add_tenths</span><span class="p">(</span><span class="mi">10</span><span class="p">),</span><span class="w"> </span><span class="s">"  "</span><span class="p">,</span><span class="w"> </span><span class="n">add_tenths</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mf">1.0</span><span class="p">)</span>
 </span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">eps</span><span class="p">(</span><span class="mf">1.0</span><span class="p">))</span><span class="w">                 </span><span class="c"># the gap between 1.0 and the next Float64</span>
 </span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">nextfloat</span><span class="p">(</span><span class="mf">1.0</span><span class="p">))</span>
 </span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">eps</span><span class="p">(</span><span class="mf">1e16</span><span class="p">))</span><span class="w">                </span><span class="c"># the gap grows with the magnitude</span>
@@ -196,11 +199,14 @@ println(mod1(12, 12))     # mod1 returns 1…n instead of 0…n-1: handy with 1-
 </span></code></pre><textarea class="raw" hidden>println(0.1 + 0.2)
 println(0.1 + 0.2 == 0.3)
 println(big(0.1))                 # the exact value of the Float64 nearest to 0.1
-s = 0.0
-for i in 1:10
-    s += 0.1
+function add_tenths(n)
+    s = 0.0
+    for i in 1:n
+        s += 0.1
+    end
+    return s
 end
-println(s, &quot;  &quot;, s == 1.0)
+println(add_tenths(10), &quot;  &quot;, add_tenths(10) == 1.0)
 println(eps(1.0))                 # the gap between 1.0 and the next Float64
 println(nextfloat(1.0))
 println(eps(1e16))                # the gap grows with the magnitude
@@ -654,14 +660,18 @@ rel_error(approx, exact) = abs(approx - exact) / abs(exact)</textarea></div><p><
 </span><span class="ln">
 </span><span class="ln"><span class="c"># ---- when would Float64 stall? ----</span>
 </span><span class="ln"><span class="c"># The sum stalls when 1/n &lt; eps(s)/2, and s ≈ ln(n) + γ.  Solve n·eps(ln n + γ)/2 &gt; 1 by doubling n.</span>
-</span><span class="ln"><span class="n">γ</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Base</span><span class="o">.</span><span class="n">MathConstants</span><span class="o">.</span><span class="n">eulergamma</span>
-</span><span class="ln"><span class="n">N</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.0</span>
-</span><span class="ln"><span class="k">while</span><span class="w"> </span><span class="n">N</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">eps</span><span class="p">(</span><span class="n">log</span><span class="p">(</span><span class="n">N</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">γ</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">1</span>
-</span><span class="ln"><span class="w">    </span><span class="n">N</span><span class="w"> </span><span class="o">*=</span><span class="w"> </span><span class="mi">2</span>
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">float64_stall_estimate</span><span class="p">()</span>
+</span><span class="ln"><span class="w">    </span><span class="n">γ</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Base</span><span class="o">.</span><span class="n">MathConstants</span><span class="o">.</span><span class="n">eulergamma</span>
+</span><span class="ln"><span class="w">    </span><span class="n">N</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.0</span>
+</span><span class="ln"><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="n">N</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">eps</span><span class="p">(</span><span class="n">log</span><span class="p">(</span><span class="n">N</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">γ</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">1</span>
+</span><span class="ln"><span class="w">        </span><span class="n">N</span><span class="w"> </span><span class="o">*=</span><span class="w"> </span><span class="mi">2</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">N</span><span class="p">,</span><span class="w"> </span><span class="n">log</span><span class="p">(</span><span class="n">N</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">γ</span>
 </span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">N</span><span class="p">,</span><span class="w"> </span><span class="n">S</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">float64_stall_estimate</span><span class="p">()</span>
 </span><span class="ln"><span class="n">days</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">N</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1e9</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">86400</span>
 </span><span class="ln"><span class="nd">@printf</span><span class="p">(</span><span class="s">"</span><span class="se">\n</span><span class="s">Float64 would stall after about </span><span class="si">%.1e</span><span class="s"> terms (sum ≈ </span><span class="si">%.1f</span><span class="s">): </span><span class="si">%.1f</span><span class="s"> days at 10⁹ terms/s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span>
-</span><span class="ln"><span class="w">        </span><span class="n">N</span><span class="p">,</span><span class="w"> </span><span class="n">log</span><span class="p">(</span><span class="n">N</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">γ</span><span class="p">,</span><span class="w"> </span><span class="n">days</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">N</span><span class="p">,</span><span class="w"> </span><span class="n">S</span><span class="p">,</span><span class="w"> </span><span class="n">days</span><span class="p">)</span>
 </span></code></pre><textarea class="raw" hidden>using Printf
 
 function epsilon_by_halving(::Type{T}) where {T}
@@ -749,16 +759,20 @@ s64 = plain_harmonic(Float64, n)
 
 # ---- when would Float64 stall? ----
 # The sum stalls when 1/n &lt; eps(s)/2, and s ≈ ln(n) + γ.  Solve n·eps(ln n + γ)/2 &gt; 1 by doubling n.
-γ = Base.MathConstants.eulergamma
-N = 1.0
-while N * eps(log(N) + γ) / 2 &lt; 1
-    N *= 2
+function float64_stall_estimate()
+    γ = Base.MathConstants.eulergamma
+    N = 1.0
+    while N * eps(log(N) + γ) / 2 &lt; 1
+        N *= 2
+    end
+    return N, log(N) + γ
 end
+N, S = float64_stall_estimate()
 days = N / 1e9 / 86400
 @printf(&quot;\nFloat64 would stall after about %.1e terms (sum ≈ %.1f): %.1f days at 10⁹ terms/s\n&quot;,
-        N, log(N) + γ, days)</textarea></div>
+        N, S, days)</textarea></div>
 <p><strong>Generic code.</strong> Each function takes the floating-point type itself as an argument, written <code>::Type{T}</code> with a type parameter <code>where {T}</code> (Module 8), and uses <code>one(T)</code>, <code>zero(T)</code> and <code>T(n)</code> to build values of that type. The <em>same</em> source code is therefore compiled separately for <code>Float16</code>, <code>Float32</code>, <code>Float64</code> and <code>BigFloat</code>, each version using that type's arithmetic: this is the specialisation of Module 1 at work, and it is how Julia libraries support any number type without duplicating code.</p>
-<p><strong>Epsilon by halving.</strong> The loop keeps halving <code>e</code> while adding <em>half</em> of it to 1 still changes 1; it stops at the smallest power of two that does, which is exactly <code>eps(T)</code>. The digits column shows the familiar 3.3, 7.2 and 15.7 significant digits.</p>
+<p><strong>Epsilon by halving.</strong> The loop keeps halving <code>e</code> while adding <em>half</em> of it to 1 still changes 1; it stops at the smallest power of two that does, which is exactly <code>eps(T)</code>. The digits column shows the familiar figures of about 3, 7 and 16 significant decimal digits.</p>
 <p><strong>Largest finite value.</strong> Doubling finds the largest power of two below the overflow threshold; the second loop then adds the halves of that power, one bit at a time from the most significant fraction bit down, as long as the result stays finite, which fills in all the fraction bits of <code>floatmax</code>.</p>
 <p><strong>Smallest positive value.</strong> Halving continues below <code>floatmin</code> (the smallest <em>normal</em> number) into the <strong>subnormal</strong> range, where precision is gradually lost, down to <code>nextfloat(0)</code>, which has a single significant bit: 6.0e-8 for Float16, 1.4e-45 for Float32, 4.9e-324 for Float64.</p>
 <p><strong>The harmonic series.</strong> <code>harmonic_stall</code> adds terms until <code>s + 1/n == s</code>; in <code>Float32</code> that happens after about two million terms, at a sum a little above 15.4. The true sum of that many terms is about 15.13, so the plain <code>Float32</code> sum has an absolute error of about 0.27 (it overshoots because once <code>s</code> exceeds 8, every 1/n is rounded to a multiple of the coarse spacing of floats near <code>s</code>, and these roundings were biased upward). <strong>Kahan summation</strong> keeps a correction <code>c</code> holding the low-order bits lost in each addition and feeds them back into the next term; with the same <code>Float32</code> arithmetic it gets the sum right to about one unit in the last place. It costs four operations per term instead of one; Julia's built-in <code>sum</code> uses <em>pairwise</em> summation, which gets most of the same benefit almost for free.</p>

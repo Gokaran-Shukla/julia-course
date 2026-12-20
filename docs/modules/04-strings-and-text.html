@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strings and Text · Julia Mastery</title>
+<meta name="description" content="An interactive Julia course for science and engineering, from beginner to expert, with tutorials, diagrams and step-by-step memory visualizations, single- and multiple-answer quizzes and an auto-graded exercise for every concept, and an ambitious project after every module, all with line-by-line solutions. Readers run Julia in the browser. Similar to an online textbook or tutorial site.">
+<meta name="description" content="Julia for science and engineering, from first program to expert: multiple dispatch, types, performance, numerics and parallel computing">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232856b6'/><text x='50' y='72' font-size='44' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>jl</text></svg>">
+<script>try{var t=localStorage.getItem('cxx-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+
+</head>
+<body data-page="module" data-root="../">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">jl</span> <span>Julia Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="../playground.html">Playground</a>
+    <a href="../arena.html">Practice Arena</a>
+    <a href="../progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="../modules/01-how-julia-works.html" data-mod="01-how-julia-works"><span class="mnum">1</span><span class="mtitle">How Julia Works</span><span class="mprog" data-mod="01-how-julia-works"></span></a></li><li class=""><a href="../modules/02-numbers-types-variables.html" data-mod="02-numbers-types-variables"><span class="mnum">2</span><span class="mtitle">Numbers, Types and Variables</span><span class="mprog" data-mod="02-numbers-types-variables"></span></a></li><li class=""><a href="../modules/03-control-flow-and-functions.html" data-mod="03-control-flow-and-functions"><span class="mnum">3</span><span class="mtitle">Control Flow and Functions</span><span class="mprog" data-mod="03-control-flow-and-functions"></span></a></li><li class="active"><a href="../modules/04-strings-and-text.html" data-mod="04-strings-and-text"><span class="mnum">4</span><span class="mtitle">Strings and Text</span><span class="mprog" data-mod="04-strings-and-text"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a></div></aside>
+  <main class="content" id="main">
+<article class="module" data-module="04-strings-and-text">
+  <div class="module-hero">
+    <div class="kicker">Module 04 <span class="pill focus">★★ Important</span><span class="pill">⏱ 7 h</span><span class="pill">2 quizzes</span><span class="pill">2 exercises</span></div>
+    <h1>Strings and Text</h1>
+    <p class="lede">String literals, escapes, triple-quoted and raw strings; concatenation, repetition and interpolation; characters and Unicode; UTF-8 and why string indices are byte positions (StringIndexError, eachindex, nextind, length vs ncodeunits); substrings as views; the everyday toolbox (split, join, strip, replace, occursin, findfirst, startswith, lpad, parse, tryparse); formatted output with Printf; regular expressions with captures and named groups; building strings efficiently with IOBuffer, sprint and join; bytes and encodings. Project: a reader for XYZ molecule files that reports the chemical formula, molar mass, centre of mass and bonds.</p>
+    <div class="mod-score" data-mod="04-strings-and-text"></div>
+  </div>
+  <details class="toc" open><summary>In this module</summary><ol><li><a href="#4-1-string-basics">4.1 String basics</a></li><li><a href="#4-2-characters-unicode-and-utf-8">4.2 Characters, Unicode and UTF-8</a></li><li><a href="#4-3-the-everyday-toolbox">4.3 The everyday toolbox</a></li><li><a href="#4-4-formatted-output">4.4 Formatted output</a></li><li><a href="#4-5-regular-expressions">4.5 Regular expressions</a></li><li><a href="#4-6-building-strings-efficiently">4.6 Building strings efficiently</a></li><li><a href="#exercises">Exercises</a></li><li><a href="#challenge-questions">Challenge questions</a></li><li><a href="#module-project-reading-xyz-molecule-files">Module project: reading XYZ molecule files</a></li></ol></details>
+  <p>Scientific programs spend a surprising amount of their code on text: parsing input files and command lines, writing results and reports, naming files, handling units. Julia's strings are <strong>Unicode</strong> throughout (stored as UTF-8), immutable, and come with a complete toolbox including regular expressions and C-style formatted output. The one thing that surprises everyone coming from Python or C is that <strong>string indices are byte positions</strong>, not character positions; this module explains why and how to work with it.</p>
+<h2 id="4-1-string-basics"><a class="anchor" href="#4-1-string-basics">#</a>4.1 String basics</h2>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Hello"</span>
+</span><span class="ln"><span class="n">t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"world"</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">s</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="s">", "</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="s">"!"</span><span class="p">)</span><span class="w">          </span><span class="c"># * concatenates strings (it is the "product" of strings)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"ab"</span><span class="o">^</span><span class="mi">3</span><span class="p">)</span><span class="w">                      </span><span class="c"># ^ repeats: "ababab"</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"</span><span class="si">$s</span><span class="s">, </span><span class="si">$t!</span><span class="s"> 2 + 2 = </span><span class="si">$</span><span class="p">(</span><span class="mi">2</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="s">"</span><span class="p">)</span><span class="w">  </span><span class="c"># interpolation</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">string</span><span class="p">(</span><span class="s">"x = "</span><span class="p">,</span><span class="w"> </span><span class="mf">1.5</span><span class="p">,</span><span class="w"> </span><span class="s">", n = "</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">))</span><span class="w">   </span><span class="c"># string() converts and concatenates anything</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">length</span><span class="p">(</span><span class="n">s</span><span class="p">),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">uppercase</span><span class="p">(</span><span class="n">s</span><span class="p">),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">reverse</span><span class="p">(</span><span class="n">s</span><span class="p">))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">[</span><span class="k">end</span><span class="p">],</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">[</span><span class="mi">2</span><span class="o">:</span><span class="mi">4</span><span class="p">])</span><span class="w">     </span><span class="c"># a Char, a Char, and a String</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">typeof</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">typeof</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="mi">2</span><span class="o">:</span><span class="mi">4</span><span class="p">]))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"tab:</span><span class="se">\t</span><span class="s">| newline escaped: </span><span class="se">\\</span><span class="s">n | quote: </span><span class="se">\"</span><span class="s"> | dollar: </span><span class="se">\$</span><span class="s"> | unicode: </span><span class="se">\u03b1</span><span class="s">"</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>s = &quot;Hello&quot;
+t = &quot;world&quot;
+println(s * &quot;, &quot; * t * &quot;!&quot;)          # * concatenates strings (it is the &quot;product&quot; of strings)
+println(&quot;ab&quot;^3)                      # ^ repeats: &quot;ababab&quot;
+println(&quot;$s, $t! 2 + 2 = $(2 + 2)&quot;)  # interpolation
+println(string(&quot;x = &quot;, 1.5, &quot;, n = &quot;, 3))   # string() converts and concatenates anything
+println(length(s), &quot; &quot;, uppercase(s), &quot; &quot;, reverse(s))
+println(s[1], &quot; &quot;, s[end], &quot; &quot;, s[2:4])     # a Char, a Char, and a String
+println(typeof(s[1]), &quot; &quot;, typeof(s[2:4]))
+println(&quot;tab:\t| newline escaped: \\n | quote: \&quot; | dollar: \$ | unicode: \u03b1&quot;)</textarea></div>
+<ul>
+<li>Julia uses <code>*</code> for concatenation, because string concatenation is non-commutative like multiplication (and <code>+</code> would suggest commutativity). <code>^</code> repeats.</li>
+<li><code>s[i]</code> is a <strong><code>Char</code></strong> (a single Unicode character, written <code>'a'</code>); <code>s[i:j]</code> is a <code>String</code>. <code>s[end]</code> is the last character.</li>
+<li>Escapes are as in C: <code>\n</code>, <code>\t</code>, <code>\\</code>, <code>\"</code>, plus <code>\$</code> for a literal dollar sign and <code>\u03b1</code> for a Unicode code point.</li>
+</ul>
+<p>Two other literal forms are useful for longer text:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">poem</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"""</span>
+</span><span class="ln"><span class="s">    Triple-quoted strings can span lines.</span>
+</span><span class="ln"><span class="s">      Common indentation is removed,</span>
+</span><span class="ln"><span class="s">    and "quotes" need no escaping.</span>
+</span><span class="ln"><span class="s">    """</span>
+</span><span class="ln"><span class="n">print</span><span class="p">(</span><span class="n">poem</span><span class="p">)</span>
+</span><span class="ln"><span class="n">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sa">raw</span><span class="s">"C:\data\new\table.csv"</span><span class="w">     </span><span class="c"># raw string: no escapes, no interpolation</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="sa">raw</span><span class="s">"$x is not interpolated here"</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>poem = &quot;&quot;&quot;
+    Triple-quoted strings can span lines.
+      Common indentation is removed,
+    and &quot;quotes&quot; need no escaping.
+    &quot;&quot;&quot;
+print(poem)
+path = raw&quot;C:\data\new\table.csv&quot;     # raw string: no escapes, no interpolation
+println(path)
+println(raw&quot;$x is not interpolated here&quot;)</textarea></div>
+<p>Triple-quoted strings remove the indentation shared by all lines, so they can be indented along with the surrounding code. Raw strings <code>raw"…"</code> are handy for Windows paths, LaTeX and regular expressions full of backslashes.</p>
+<h2 id="4-2-characters-unicode-and-utf-8"><a class="anchor" href="#4-2-characters-unicode-and-utf-8">#</a>4.2 Characters, Unicode and UTF-8</h2>
+<p>A <code>Char</code> is a Unicode <strong>code point</strong>: <code>'A'</code> is U+0041, <code>'α'</code> is U+03B1, <code>'😀'</code> is U+1F600. Strings are stored in <strong>UTF-8</strong>, which encodes each code point in 1 to 4 bytes: ASCII characters take one byte, Greek and accented Latin letters two, most CJK characters three, and emoji four.</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">for</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">[</span><span class="sc">'A'</span><span class="p">,</span><span class="w"> </span><span class="sc">'é'</span><span class="p">,</span><span class="w"> </span><span class="sc">'α'</span><span class="p">,</span><span class="w"> </span><span class="sc">'中'</span><span class="p">,</span><span class="w"> </span><span class="sc">'😀'</span><span class="p">]</span>
+</span><span class="ln"><span class="w">    </span><span class="n">println</span><span class="p">(</span><span class="n">c</span><span class="p">,</span><span class="w"> </span><span class="s">"  U+"</span><span class="p">,</span><span class="w"> </span><span class="n">string</span><span class="p">(</span><span class="kt">Int</span><span class="p">(</span><span class="n">c</span><span class="p">),</span><span class="w"> </span><span class="n">base</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span><span class="w"> </span><span class="n">pad</span><span class="o">=</span><span class="mi">4</span><span class="p">),</span><span class="w"> </span><span class="s">"  "</span><span class="p">,</span><span class="w"> </span><span class="n">ncodeunits</span><span class="p">(</span><span class="n">string</span><span class="p">(</span><span class="n">c</span><span class="p">)),</span><span class="w"> </span><span class="s">" byte(s)  "</span><span class="p">,</span>
+</span><span class="ln"><span class="w">            </span><span class="n">codeunits</span><span class="p">(</span><span class="n">string</span><span class="p">(</span><span class="n">c</span><span class="p">)))</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"αβγ = π/2"</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">length</span><span class="p">(</span><span class="n">s</span><span class="p">),</span><span class="w"> </span><span class="s">" characters, "</span><span class="p">,</span><span class="w"> </span><span class="n">ncodeunits</span><span class="p">(</span><span class="n">s</span><span class="p">),</span><span class="w"> </span><span class="s">" bytes"</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">isletter</span><span class="p">(</span><span class="sc">'α'</span><span class="p">),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">isdigit</span><span class="p">(</span><span class="sc">'7'</span><span class="p">),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">isspace</span><span class="p">(</span><span class="sc">'\t'</span><span class="p">),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">uppercase</span><span class="p">(</span><span class="sc">'ß'</span><span class="p">),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="sc">'a'</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>for c in [&#x27;A&#x27;, &#x27;é&#x27;, &#x27;α&#x27;, &#x27;中&#x27;, &#x27;😀&#x27;]
+    println(c, &quot;  U+&quot;, string(Int(c), base=16, pad=4), &quot;  &quot;, ncodeunits(string(c)), &quot; byte(s)  &quot;,
+            codeunits(string(c)))
+end
+s = &quot;αβγ = π/2&quot;
+println(length(s), &quot; characters, &quot;, ncodeunits(s), &quot; bytes&quot;)
+println(isletter(&#x27;α&#x27;), &quot; &quot;, isdigit(&#x27;7&#x27;), &quot; &quot;, isspace(&#x27;\t&#x27;), &quot; &quot;, uppercase(&#x27;ß&#x27;), &quot; &quot;, &#x27;a&#x27; + 1)</textarea></div>
+<p>UTF-8 is compact for mostly-ASCII text and is the encoding of almost every file and web page, which is why Julia stores strings this way. The price: since characters have different widths, finding the 100th character requires scanning from the start. Julia therefore <strong>indexes strings by byte position</strong> (code unit), which is O(1), and refuses to index into the middle of a character:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"αβγ"</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span><span class="w">        </span><span class="c"># α occupies bytes 1-2</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span><span class="w">        </span><span class="c"># β starts at byte 3</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">collect</span><span class="p">(</span><span class="n">eachindex</span><span class="p">(</span><span class="n">s</span><span class="p">)))</span><span class="w">   </span><span class="c"># the valid indices: 1, 3, 5</span>
+</span></code></pre><textarea class="raw" hidden>s = &quot;αβγ&quot;
+println(s[1])        # α occupies bytes 1-2
+println(s[3])        # β starts at byte 3
+println(collect(eachindex(s)))   # the valid indices: 1, 3, 5</textarea></div>
+<div class="code runnable" data-lang="julia" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">Julia · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"αβγ"</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span><span class="w">        </span><span class="c"># byte 2 is inside α</span>
+</span></code></pre><textarea class="raw" hidden>s = &quot;αβγ&quot;
+println(s[2])        # byte 2 is inside α</textarea></div>
+<p>The rules for working with Unicode strings correctly are short:</p>
+<ul>
+<li><strong>Iterate</strong> instead of indexing: <code>for c in s</code> visits characters, whatever their width.</li>
+<li>When you need positions, get them from the string: <code>eachindex(s)</code>, <code>firstindex(s)</code>, <code>lastindex(s)</code>, <code>nextind(s, i)</code>, <code>prevind(s, i)</code>, <code>findfirst(…)</code>. Never compute <code>i + 1</code>.</li>
+<li><code>length(s)</code> counts characters (O(n)); <code>ncodeunits(s)</code> or <code>sizeof(s)</code> counts bytes (O(1)).</li>
+<li><code>collect(s)</code> gives a <code>Vector{Char}</code>, which <em>can</em> be indexed by character number, at the cost of 4 bytes per character.</li>
+<li>For ASCII-only data (most numeric files), byte index and character index coincide, so <code>s[i]</code> is safe.</li>
+</ul>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"naïve café"</span>
+</span><span class="ln"><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">pairs</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="w">                  </span><span class="c"># pairs gives (byte index, Char)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">print</span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="s">":"</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">,</span><span class="w"> </span><span class="s">" "</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">println</span><span class="p">()</span>
+</span><span class="ln"><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">findfirst</span><span class="p">(</span><span class="sc">'c'</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"c at byte "</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="s">"; next character starts at "</span><span class="p">,</span><span class="w"> </span><span class="n">nextind</span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">))</span>
+</span><span class="ln"><span class="n">chars</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">collect</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">chars</span><span class="p">[</span><span class="mi">3</span><span class="p">],</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">chars</span><span class="p">))</span><span class="w">   </span><span class="c"># the 3rd character, by character position</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">first</span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">),</span><span class="w"> </span><span class="s">"|"</span><span class="p">,</span><span class="w"> </span><span class="n">last</span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">))</span><span class="w">   </span><span class="c"># first/last n characters (Unicode-safe)</span>
+</span></code></pre><textarea class="raw" hidden>s = &quot;naïve café&quot;
+for (i, c) in pairs(s)                  # pairs gives (byte index, Char)
+    print(i, &quot;:&quot;, c, &quot; &quot;)
+end
+println()
+i = findfirst(&#x27;c&#x27;, s)
+println(&quot;c at byte &quot;, i, &quot;; next character starts at &quot;, nextind(s, i))
+chars = collect(s)
+println(chars[3], &quot; &quot;, length(chars))   # the 3rd character, by character position
+println(first(s, 5), &quot;|&quot;, last(s, 4))   # first/last n characters (Unicode-safe)</textarea></div>
+<div class="quiz" data-qid="04-strings-and-text-q1" data-type="single"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge single">Single answer</span></div><div class="quiz-q"><p>What do <code>length("Größe")</code> and <code>ncodeunits("Größe")</code> return?</p></div><div class="opts"><label class="opt" data-correct="0"><input type="radio" name="04-strings-and-text-q1"><span class="opt-text">5 and 5</span></label><label class="opt" data-correct="1"><input type="radio" name="04-strings-and-text-q1"><span class="opt-text">5 and 7</span></label><label class="opt" data-correct="0"><input type="radio" name="04-strings-and-text-q1"><span class="opt-text">7 and 5</span></label><label class="opt" data-correct="0"><input type="radio" name="04-strings-and-text-q1"><span class="opt-text">6 and 7</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>"Größe" has five characters. In UTF-8, <code>ö</code> and <code>ß</code> take two bytes each, so the string occupies 7 bytes. <code>length</code> counts characters (by scanning); <code>ncodeunits</code> counts bytes, which is also the range of valid byte indices <code>1:7</code> (not all of which start a character).</p></div></div>
+<h2 id="4-3-the-everyday-toolbox"><a class="anchor" href="#4-3-the-everyday-toolbox">#</a>4.3 The everyday toolbox</h2>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">line</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"  temperature = 23.5 , pressure=1013.25  "</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">repr</span><span class="p">(</span><span class="n">strip</span><span class="p">(</span><span class="n">line</span><span class="p">)))</span><span class="w">                     </span><span class="c"># remove leading/trailing whitespace</span>
+</span><span class="ln"><span class="n">parts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">split</span><span class="p">(</span><span class="n">strip</span><span class="p">(</span><span class="n">line</span><span class="p">),</span><span class="w"> </span><span class="sc">','</span><span class="p">)</span><span class="w">                </span><span class="c"># split at commas</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span>
+</span><span class="ln"><span class="k">for</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">parts</span>
+</span><span class="ln"><span class="w">    </span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">strip</span><span class="o">.</span><span class="p">(</span><span class="n">split</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="sc">'='</span><span class="p">))</span><span class="w">         </span><span class="c"># strip. applies strip to each piece</span>
+</span><span class="ln"><span class="w">    </span><span class="n">println</span><span class="p">(</span><span class="n">rpad</span><span class="p">(</span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="mi">12</span><span class="p">),</span><span class="w"> </span><span class="s">"→ "</span><span class="p">,</span><span class="w"> </span><span class="n">parse</span><span class="p">(</span><span class="kt">Float64</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">))</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">join</span><span class="p">([</span><span class="s">"a"</span><span class="p">,</span><span class="w"> </span><span class="s">"b"</span><span class="p">,</span><span class="w"> </span><span class="s">"c"</span><span class="p">],</span><span class="w"> </span><span class="s">", "</span><span class="p">,</span><span class="w"> </span><span class="s">" and "</span><span class="p">))</span><span class="w"> </span><span class="c"># join with a separator (and a last separator)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">replace</span><span class="p">(</span><span class="s">"2023-11-05"</span><span class="p">,</span><span class="w"> </span><span class="s">"-"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">"/"</span><span class="p">))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">replace</span><span class="p">(</span><span class="s">"x1 y2 z3"</span><span class="p">,</span><span class="w"> </span><span class="s">"1"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">"one"</span><span class="p">,</span><span class="w"> </span><span class="s">"2"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">"two"</span><span class="p">))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">occursin</span><span class="p">(</span><span class="s">"pres"</span><span class="p">,</span><span class="w"> </span><span class="n">line</span><span class="p">),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">startswith</span><span class="p">(</span><span class="s">"data.csv"</span><span class="p">,</span><span class="w"> </span><span class="s">"data"</span><span class="p">),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">endswith</span><span class="p">(</span><span class="s">"data.csv"</span><span class="p">,</span><span class="w"> </span><span class="s">".csv"</span><span class="p">))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">findfirst</span><span class="p">(</span><span class="s">"="</span><span class="p">,</span><span class="w"> </span><span class="n">line</span><span class="p">),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">findlast</span><span class="p">(</span><span class="sc">'e'</span><span class="p">,</span><span class="w"> </span><span class="n">line</span><span class="p">))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">lpad</span><span class="p">(</span><span class="s">"7"</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="sc">'0'</span><span class="p">),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">rpad</span><span class="p">(</span><span class="s">"ok"</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="sc">'.'</span><span class="p">),</span><span class="w"> </span><span class="s">"|"</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">split</span><span class="p">(</span><span class="s">"a  b   c"</span><span class="p">),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">split</span><span class="p">(</span><span class="s">"a,,b"</span><span class="p">,</span><span class="w"> </span><span class="s">","</span><span class="p">),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">split</span><span class="p">(</span><span class="s">"one two three"</span><span class="p">,</span><span class="w"> </span><span class="n">limit</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">chomp</span><span class="p">(</span><span class="s">"line</span><span class="se">\n</span><span class="s">"</span><span class="p">),</span><span class="w"> </span><span class="s">"|"</span><span class="p">,</span><span class="w"> </span><span class="n">lowercase</span><span class="p">(</span><span class="s">"ÉCOLE"</span><span class="p">),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">titlecase</span><span class="p">(</span><span class="s">"the julia language"</span><span class="p">))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">tryparse</span><span class="p">(</span><span class="kt">Int</span><span class="p">,</span><span class="w"> </span><span class="s">"12x"</span><span class="p">),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">tryparse</span><span class="p">(</span><span class="kt">Float64</span><span class="p">,</span><span class="w"> </span><span class="s">"1e3"</span><span class="p">),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">parse</span><span class="p">(</span><span class="kt">Int</span><span class="p">,</span><span class="w"> </span><span class="s">"ff"</span><span class="p">,</span><span class="w"> </span><span class="n">base</span><span class="o">=</span><span class="mi">16</span><span class="p">))</span>
+</span></code></pre><textarea class="raw" hidden>line = &quot;  temperature = 23.5 , pressure=1013.25  &quot;
+println(repr(strip(line)))                     # remove leading/trailing whitespace
+parts = split(strip(line), &#x27;,&#x27;)                # split at commas
+println(parts)
+for p in parts
+    key, value = strip.(split(p, &#x27;=&#x27;))         # strip. applies strip to each piece
+    println(rpad(key, 12), &quot;→ &quot;, parse(Float64, value))
+end
+println(join([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;], &quot;, &quot;, &quot; and &quot;)) # join with a separator (and a last separator)
+println(replace(&quot;2023-11-05&quot;, &quot;-&quot; =&gt; &quot;/&quot;))
+println(replace(&quot;x1 y2 z3&quot;, &quot;1&quot; =&gt; &quot;one&quot;, &quot;2&quot; =&gt; &quot;two&quot;))
+println(occursin(&quot;pres&quot;, line), &quot; &quot;, startswith(&quot;data.csv&quot;, &quot;data&quot;), &quot; &quot;, endswith(&quot;data.csv&quot;, &quot;.csv&quot;))
+println(findfirst(&quot;=&quot;, line), &quot; &quot;, findlast(&#x27;e&#x27;, line))
+println(lpad(&quot;7&quot;, 3, &#x27;0&#x27;), &quot; &quot;, rpad(&quot;ok&quot;, 6, &#x27;.&#x27;), &quot;|&quot;)
+println(split(&quot;a  b   c&quot;), &quot; &quot;, split(&quot;a,,b&quot;, &quot;,&quot;), &quot; &quot;, split(&quot;one two three&quot;, limit=2))
+println(chomp(&quot;line\n&quot;), &quot;|&quot;, lowercase(&quot;ÉCOLE&quot;), &quot; &quot;, titlecase(&quot;the julia language&quot;))
+println(tryparse(Int, &quot;12x&quot;), &quot; &quot;, tryparse(Float64, &quot;1e3&quot;), &quot; &quot;, parse(Int, &quot;ff&quot;, base=16))</textarea></div>
+<p>A few details worth knowing:</p>
+<ul>
+<li><code>split</code> with no separator splits on runs of whitespace and drops empty pieces; with an explicit separator, consecutive separators produce empty strings.</li>
+<li><code>split</code> returns <strong><code>SubString</code>s</strong>: views into the original string that share its memory (no copying). They behave like strings everywhere; call <code>String(sub)</code> if you need an independent copy.</li>
+<li><code>parse(T, s)</code> throws on bad input; <code>tryparse(T, s)</code> returns <code>nothing</code>, which is the better choice when bad input is expected.</li>
+<li><code>findfirst(pattern, s)</code> returns a range of byte indices for a string pattern and a single index for a <code>Char</code>, or <code>nothing</code> if not found.</li>
+</ul>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"The quick brown fox"</span>
+</span><span class="ln"><span class="n">w</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">split</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">typeof</span><span class="p">(</span><span class="n">w</span><span class="p">[</span><span class="mi">2</span><span class="p">]),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">w</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">w</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">string</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w">         </span><span class="c"># a SubString keeps a reference to its parent string</span>
+</span><span class="ln"><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">findfirst</span><span class="p">(</span><span class="s">"brown"</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">[</span><span class="n">r</span><span class="p">])</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">findfirst</span><span class="p">(</span><span class="s">"purple"</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nb">nothing</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">count</span><span class="p">(</span><span class="sc">'o'</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">(</span><span class="n">isuppercase</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">sort</span><span class="p">(</span><span class="n">collect</span><span class="p">(</span><span class="kt">Set</span><span class="p">(</span><span class="n">lowercase</span><span class="p">(</span><span class="n">filter</span><span class="p">(</span><span class="n">isletter</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">))))))</span>
+</span></code></pre><textarea class="raw" hidden>s = &quot;The quick brown fox&quot;
+w = split(s)
+println(typeof(w[2]), &quot; &quot;, w[2])
+println(w[2].string === s)         # a SubString keeps a reference to its parent string
+r = findfirst(&quot;brown&quot;, s)
+println(r, &quot; &quot;, s[r])
+println(findfirst(&quot;purple&quot;, s) === nothing)
+println(count(&#x27;o&#x27;, s), &quot; &quot;, count(isuppercase, s))
+println(sort(collect(Set(lowercase(filter(isletter, s))))))</textarea></div>
+<h2 id="4-4-formatted-output"><a class="anchor" href="#4-4-formatted-output">#</a>4.4 Formatted output</h2>
+<p>String interpolation prints numbers in full precision. For tables and reports you want control over width and digits, which the <strong>Printf</strong> standard library provides with C's format language:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">Printf</span>
+</span><span class="ln">
+</span><span class="ln"><span class="nd">@printf</span><span class="p">(</span><span class="s">"</span><span class="si">%d</span><span class="s"> items at </span><span class="si">%.2f</span><span class="s"> each = </span><span class="si">%8.3f</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mf">1.5</span><span class="p">,</span><span class="w"> </span><span class="mf">4.5</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@printf</span><span class="p">(</span><span class="s">"</span><span class="si">%-10s</span><span class="s">|</span><span class="si">%10s</span><span class="s">|</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="s">"left"</span><span class="p">,</span><span class="w"> </span><span class="s">"right"</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@printf</span><span class="p">(</span><span class="s">"</span><span class="si">%e</span><span class="s">  </span><span class="si">%.3e</span><span class="s">  </span><span class="si">%g</span><span class="s">  </span><span class="si">%g</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="mf">12345.678</span><span class="p">,</span><span class="w"> </span><span class="mf">0.000123</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0001</span><span class="p">,</span><span class="w"> </span><span class="mf">1e20</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@printf</span><span class="p">(</span><span class="s">"</span><span class="si">%5.1f%%</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="mf">93.456</span><span class="p">)</span><span class="w">                  </span><span class="c"># %% prints a percent sign</span>
+</span><span class="ln"><span class="nd">@printf</span><span class="p">(</span><span class="s">"</span><span class="si">%x</span><span class="s"> </span><span class="si">%X</span><span class="s"> </span><span class="si">%o</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="mi">255</span><span class="p">,</span><span class="w"> </span><span class="mi">255</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">)</span><span class="w">            </span><span class="c"># hexadecimal and octal</span>
+</span><span class="ln"><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nd">@sprintf</span><span class="p">(</span><span class="s">"</span><span class="si">%06.2f</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="mf">3.14159</span><span class="p">)</span><span class="w">               </span><span class="c"># format into a string instead of printing</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"Element   Z       mass"</span><span class="p">)</span>
+</span><span class="ln"><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">Z</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">[(</span><span class="s">"H"</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mf">1.008</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="s">"C"</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span><span class="w"> </span><span class="mf">12.011</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="s">"Fe"</span><span class="p">,</span><span class="w"> </span><span class="mi">26</span><span class="p">,</span><span class="w"> </span><span class="mf">55.845</span><span class="p">)]</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@printf</span><span class="p">(</span><span class="s">"</span><span class="si">%-8s</span><span class="s"> </span><span class="si">%3d</span><span class="s">  </span><span class="si">%9.4f</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">Z</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre><textarea class="raw" hidden>using Printf
+
+@printf(&quot;%d items at %.2f each = %8.3f\n&quot;, 3, 1.5, 4.5)
+@printf(&quot;%-10s|%10s|\n&quot;, &quot;left&quot;, &quot;right&quot;)
+@printf(&quot;%e  %.3e  %g  %g\n&quot;, 12345.678, 0.000123, 0.0001, 1e20)
+@printf(&quot;%5.1f%%\n&quot;, 93.456)                  # %% prints a percent sign
+@printf(&quot;%x %X %o\n&quot;, 255, 255, 8)            # hexadecimal and octal
+s = @sprintf(&quot;%06.2f&quot;, 3.14159)               # format into a string instead of printing
+println(s)
+
+println(&quot;Element   Z       mass&quot;)
+for (name, Z, m) in [(&quot;H&quot;, 1, 1.008), (&quot;C&quot;, 6, 12.011), (&quot;Fe&quot;, 26, 55.845)]
+    @printf(&quot;%-8s %3d  %9.4f\n&quot;, name, Z, m)
+end</textarea></div>
+<table>
+<thead>
+<tr>
+<th>Spec</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>%d</code></td>
+<td>integer</td>
+<td><code>%5d</code> → <code>42</code></td>
+</tr>
+<tr>
+<td><code>%f</code></td>
+<td>fixed point</td>
+<td><code>%.3f</code> → <code>3.142</code></td>
+</tr>
+<tr>
+<td><code>%e</code></td>
+<td>scientific</td>
+<td><code>%.2e</code> → <code>3.14e+00</code></td>
+</tr>
+<tr>
+<td><code>%g</code></td>
+<td>shortest of <code>%f</code> and <code>%e</code></td>
+<td><code>%g</code> → <code>3.14159</code></td>
+</tr>
+<tr>
+<td><code>%s</code></td>
+<td>anything, via <code>print</code></td>
+<td><code>%-6s</code> → <code>ab</code></td>
+</tr>
+<tr>
+<td>width, <code>-</code>, <code>0</code></td>
+<td>minimum width, left-align, zero-pad</td>
+<td><code>%-8.2f</code>, <code>%08.3f</code></td>
+</tr>
+</tbody>
+</table>
+<p>For quick rounding without Printf, use <code>round(x; digits=3)</code> or <code>round(x; sigdigits=4)</code>.</p>
+<h2 id="4-5-regular-expressions"><a class="anchor" href="#4-5-regular-expressions">#</a>4.5 Regular expressions</h2>
+<p>A <strong>regular expression</strong> describes a pattern of text. Julia uses PCRE (Perl-compatible) syntax, written as <code>r"…"</code> literals:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">text</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Run 12 finished at T = 300.5 K with E = -1.234e-2 eV; run 13 at T = 310 K."</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">occursin</span><span class="p">(</span><span class="sa">r</span><span class="sr">"\d+"</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p">))</span><span class="w">                         </span><span class="c"># contains a digit?</span>
+</span><span class="ln"><span class="n">m</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">match</span><span class="p">(</span><span class="sa">r</span><span class="sr">"T = (\d+(?:\.\d+)?) K"</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p">)</span><span class="w">               </span><span class="c"># first match, with a capture group</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">match</span><span class="p">,</span><span class="w"> </span><span class="s">" → captured "</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="o">.</span><span class="n">captures</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+</span><span class="ln"><span class="n">println</span><span class="p">([</span><span class="n">parse</span><span class="p">(</span><span class="kt">Float64</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">eachmatch</span><span class="p">(</span><span class="sa">r</span><span class="sr">"T = ([\d.]+) K"</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p">)])</span>
+</span><span class="ln"><span class="n">numbers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">m</span><span class="o">.</span><span class="n">match</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">eachmatch</span><span class="p">(</span><span class="sa">r</span><span class="sr">"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?"</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p">)]</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">numbers</span><span class="p">)</span>
+</span><span class="ln"><span class="n">m</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">match</span><span class="p">(</span><span class="sa">r</span><span class="sr">"(?&lt;key&gt;\w+) = (?&lt;value&gt;[-\d.e]+) (?&lt;unit&gt;\w+)"</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p">)</span><span class="w">   </span><span class="c"># named groups</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="ss">:key</span><span class="p">],</span><span class="w"> </span><span class="s">" | "</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">[</span><span class="ss">:value</span><span class="p">],</span><span class="w"> </span><span class="s">" | "</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">[</span><span class="ss">:unit</span><span class="p">])</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">replace</span><span class="p">(</span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="sa">r</span><span class="sr">"\s+"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">" "</span><span class="p">))</span><span class="w">                  </span><span class="c"># collapse whitespace</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">replace</span><span class="p">(</span><span class="s">"2023-11-05"</span><span class="p">,</span><span class="w"> </span><span class="sa">r</span><span class="sr">"(\d+)-(\d+)-(\d+)"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="sa">s</span><span class="s">"</span><span class="se">\3</span><span class="s">.</span><span class="se">\2</span><span class="s">.</span><span class="se">\1</span><span class="s">"</span><span class="p">))</span><span class="w">   </span><span class="c"># s"…" refers to groups</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">match</span><span class="p">(</span><span class="sa">r</span><span class="sr">"^\s*#"</span><span class="p">,</span><span class="w"> </span><span class="s">"   # a comment"</span><span class="p">)</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="nb">nothing</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>text = &quot;Run 12 finished at T = 300.5 K with E = -1.234e-2 eV; run 13 at T = 310 K.&quot;
+println(occursin(r&quot;\d+&quot;, text))                         # contains a digit?
+m = match(r&quot;T = (\d+(?:\.\d+)?) K&quot;, text)               # first match, with a capture group
+println(m.match, &quot; → captured &quot;, m.captures[1])
+println([parse(Float64, m[1]) for m in eachmatch(r&quot;T = ([\d.]+) K&quot;, text)])
+numbers = [m.match for m in eachmatch(r&quot;[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?&quot;, text)]
+println(numbers)
+m = match(r&quot;(?&lt;key&gt;\w+) = (?&lt;value&gt;[-\d.e]+) (?&lt;unit&gt;\w+)&quot;, text)   # named groups
+println(m[:key], &quot; | &quot;, m[:value], &quot; | &quot;, m[:unit])
+println(replace(text, r&quot;\s+&quot; =&gt; &quot; &quot;))                  # collapse whitespace
+println(replace(&quot;2023-11-05&quot;, r&quot;(\d+)-(\d+)-(\d+)&quot; =&gt; s&quot;\3.\2.\1&quot;))   # s&quot;…&quot; refers to groups
+println(match(r&quot;^\s*#&quot;, &quot;   # a comment&quot;) !== nothing)</textarea></div>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Matches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>\d</code>, <code>\w</code>, <code>\s</code></td>
+<td>a digit, a word character, whitespace (<code>\D</code>, <code>\W</code>, <code>\S</code>: the opposite)</td>
+</tr>
+<tr>
+<td><code>.</code></td>
+<td>any character except newline</td>
+</tr>
+<tr>
+<td><code>[abc]</code>, <code>[a-z]</code>, <code>[^0-9]</code></td>
+<td>one of a set, a range, not in a set</td>
+</tr>
+<tr>
+<td><code>*</code>, <code>+</code>, <code>?</code>, <code>{2,4}</code></td>
+<td>0 or more, 1 or more, optional, 2 to 4 repetitions</td>
+</tr>
+<tr>
+<td><code>^</code>, <code>$</code></td>
+<td>start and end of the string (or line, with the <code>m</code> flag)</td>
+</tr>
+<tr>
+<td><code>( … )</code>, <code>(?: … )</code>, <code>(?&lt;name&gt; … )</code></td>
+<td>capture group, non-capturing group, named group</td>
+</tr>
+<tr>
+<td><code>a\|b</code></td>
+<td>either <code>a</code> or <code>b</code></td>
+</tr>
+</tbody>
+</table>
+<p>Flags follow the closing quote: <code>r"hello"i</code> ignores case, <code>r"…"x</code> allows whitespace and comments inside the pattern for readability. Regular expressions are compiled once, when the literal is parsed, so using them in a loop is cheap.</p>
+<div class="quiz" data-qid="04-strings-and-text-q2" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Which statements about Julia strings are true? (Select all that apply.)</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="04-strings-and-text-q2"><span class="opt-text"><code>s[i]</code> with a byte index in the middle of a multi-byte character throws a <code>StringIndexError</code></span></label><label class="opt" data-correct="0"><input type="checkbox" name="04-strings-and-text-q2"><span class="opt-text"><code>length(s)</code> is O(1) for every string</span></label><label class="opt" data-correct="1"><input type="checkbox" name="04-strings-and-text-q2"><span class="opt-text"><code>split</code> returns <code>SubString</code>s that share memory with the original string</span></label><label class="opt" data-correct="1"><input type="checkbox" name="04-strings-and-text-q2"><span class="opt-text"><code>tryparse(Int, "abc")</code> returns <code>nothing</code> instead of throwing</span></label><label class="opt" data-correct="0"><input type="checkbox" name="04-strings-and-text-q2"><span class="opt-text">strings are mutable, so <code>s[1] = 'H'</code> changes the first character</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>Indices are byte positions, and only those that start a character are valid. <code>length</code> must scan the UTF-8 bytes, so it is O(n); <code>ncodeunits</code> is O(1). <code>split</code> produces views. Strings are immutable: build a new one (<code>"H" * s[nextind(s, 1):end]</code>) or work with a <code>Vector{Char}</code> or an <code>IOBuffer</code>.</p></div></div>
+<h2 id="4-6-building-strings-efficiently"><a class="anchor" href="#4-6-building-strings-efficiently">#</a>4.6 Building strings efficiently</h2>
+<p>Strings are <strong>immutable</strong>: every <code>*</code> creates a new string and copies both operands. Building a long string by repeated concatenation in a loop therefore copies the growing result again and again, which is O(n²):</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">build_concat</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">""</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="n">n</span>
+</span><span class="ln"><span class="w">        </span><span class="n">s</span><span class="w"> </span><span class="o">*=</span><span class="w"> </span><span class="n">string</span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="s">","</span><span class="p">)</span><span class="w">           </span><span class="c"># copies everything built so far, every time</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">s</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">build_iobuffer</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">io</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">IOBuffer</span><span class="p">()</span><span class="w">                   </span><span class="c"># an in-memory stream that grows efficiently</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="n">n</span>
+</span><span class="ln"><span class="w">        </span><span class="n">print</span><span class="p">(</span><span class="n">io</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="s">","</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kt">String</span><span class="p">(</span><span class="n">take!</span><span class="p">(</span><span class="n">io</span><span class="p">))</span><span class="w">          </span><span class="c"># take the accumulated bytes as a String</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">build_join</span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">join</span><span class="p">(</span><span class="mi">1</span><span class="o">:</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="s">","</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="s">","</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">build_concat</span><span class="p">(</span><span class="mi">10</span><span class="p">);</span><span class="w"> </span><span class="n">build_iobuffer</span><span class="p">(</span><span class="mi">10</span><span class="p">);</span><span class="w"> </span><span class="n">build_join</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="w">      </span><span class="c"># compile first</span>
+</span><span class="ln"><span class="k">for</span><span class="w"> </span><span class="n">f</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">(</span><span class="n">build_concat</span><span class="p">,</span><span class="w"> </span><span class="n">build_iobuffer</span><span class="p">,</span><span class="w"> </span><span class="n">build_join</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nd">@elapsed</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="mi">10_000</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">println</span><span class="p">(</span><span class="n">rpad</span><span class="p">(</span><span class="n">string</span><span class="p">(</span><span class="n">f</span><span class="p">),</span><span class="w"> </span><span class="mi">15</span><span class="p">),</span><span class="w"> </span><span class="n">round</span><span class="p">(</span><span class="n">t</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1000</span><span class="p">;</span><span class="w"> </span><span class="n">digits</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="s">" ms, "</span><span class="p">,</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">s</span><span class="p">),</span><span class="w"> </span><span class="s">" characters"</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">build_concat</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">build_iobuffer</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">build_join</span><span class="p">(</span><span class="mi">5</span><span class="p">))</span>
+</span></code></pre><textarea class="raw" hidden>function build_concat(n)
+    s = &quot;&quot;
+    for i in 1:n
+        s *= string(i, &quot;,&quot;)           # copies everything built so far, every time
+    end
+    return s
+end
+
+function build_iobuffer(n)
+    io = IOBuffer()                   # an in-memory stream that grows efficiently
+    for i in 1:n
+        print(io, i, &quot;,&quot;)
+    end
+    return String(take!(io))          # take the accumulated bytes as a String
+end
+
+build_join(n) = join(1:n, &quot;,&quot;) * &quot;,&quot;
+
+build_concat(10); build_iobuffer(10); build_join(10)      # compile first
+for f in (build_concat, build_iobuffer, build_join)
+    t = @elapsed s = f(10_000)
+    println(rpad(string(f), 15), round(t * 1000; digits=2), &quot; ms, &quot;, length(s), &quot; characters&quot;)
+end
+println(build_concat(5) == build_iobuffer(5) == build_join(5))</textarea></div>
+<p><code>IOBuffer</code> is a growable byte buffer that you can <code>print</code> and <code>write</code> into like a file; <code>take!</code> hands its contents over without copying. <code>sprint(f, args...)</code> is a shortcut that creates the buffer, calls <code>f(io, args...)</code> and returns the string. <code>join</code> builds directly from a collection. All three are linear.</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sprint</span><span class="p">()</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="n">io</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="mi">3</span>
+</span><span class="ln"><span class="w">        </span><span class="n">println</span><span class="p">(</span><span class="n">io</span><span class="p">,</span><span class="w"> </span><span class="s">"line "</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">print</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">sprint</span><span class="p">(</span><span class="n">show</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">2.0</span><span class="p">]),</span><span class="w"> </span><span class="s">"  "</span><span class="p">,</span><span class="w"> </span><span class="n">repr</span><span class="p">(</span><span class="mi">1</span><span class="o">//</span><span class="mi">3</span><span class="p">),</span><span class="w"> </span><span class="s">"  "</span><span class="p">,</span><span class="w"> </span><span class="n">string</span><span class="p">(</span><span class="ss">:symbol</span><span class="p">))</span>
+</span></code></pre><textarea class="raw" hidden>s = sprint() do io
+    for k in 1:3
+        println(io, &quot;line &quot;, k)
+    end
+end
+print(s)
+println(sprint(show, [1.0, 2.0]), &quot;  &quot;, repr(1//3), &quot;  &quot;, string(:symbol))</textarea></div>
+<h3 id="bytes"><a class="anchor" href="#bytes">#</a>Bytes</h3>
+<p>When you need to process raw bytes (binary formats, checksums, fast ASCII parsing), view a string as its code units:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Julia ♥"</span>
+</span><span class="ln"><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">codeunits</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="w">                 </span><span class="c"># a read-only view of the bytes, no copy</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">b</span><span class="p">))</span>
+</span><span class="ln"><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">Vector</span><span class="p">{</span><span class="kt">UInt8</span><span class="p">}(</span><span class="n">s</span><span class="p">)</span><span class="w">             </span><span class="c"># a mutable copy of the bytes</span>
+</span><span class="ln"><span class="n">v</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">UInt8</span><span class="p">(</span><span class="sc">'j'</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="kt">String</span><span class="p">(</span><span class="n">v</span><span class="p">))</span><span class="w">               </span><span class="c"># bytes → String (takes ownership of v)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">isvalid</span><span class="p">(</span><span class="kt">String</span><span class="p">,</span><span class="w"> </span><span class="kt">UInt8</span><span class="p">[</span><span class="mh">0xff</span><span class="p">,</span><span class="w"> </span><span class="mh">0x41</span><span class="p">]))</span><span class="w">   </span><span class="c"># 0xff can never appear in UTF-8</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">sum</span><span class="p">(</span><span class="n">b</span><span class="p">),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">bitstring</span><span class="p">(</span><span class="n">b</span><span class="p">[</span><span class="k">end</span><span class="p">]))</span>
+</span></code></pre><textarea class="raw" hidden>s = &quot;Julia ♥&quot;
+b = codeunits(s)                 # a read-only view of the bytes, no copy
+println(b, &quot; &quot;, length(b))
+v = Vector{UInt8}(s)             # a mutable copy of the bytes
+v[1] = UInt8(&#x27;j&#x27;)
+println(String(v))               # bytes → String (takes ownership of v)
+println(isvalid(String, UInt8[0xff, 0x41]))   # 0xff can never appear in UTF-8
+println(sum(b), &quot; &quot;, bitstring(b[end]))</textarea></div>
+<h2 id="exercises"><a class="anchor" href="#exercises">#</a>Exercises</h2>
+<div class="exercise" data-eid="04-strings-and-text-ex1" data-flags=""><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Caesar cipher and palindromes</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write two functions:</p>
+<ul>
+<li><code>caesar(s, k)</code> shifts every ASCII letter of <code>s</code> forward by <code>k</code> places in the alphabet, wrapping around (<code>'z'</code> + 1 = <code>'a'</code>), preserving case, and leaving every other character unchanged (including non-ASCII letters). <code>k</code> may be negative or larger than 26.</li>
+<li><code>is_palindrome(s)</code> returns <code>true</code> if <code>s</code> reads the same backwards after removing everything that isn't a letter or a digit and ignoring case. It must work for Unicode text: compare the letters as they are after <code>lowercase</code>, without removing accents, so that <code>"Ésope reste ici et se reposé"</code> is a palindrome but <code>"Ésope reste ici et se repose"</code> is not.</li>
+</ul></div><textarea class="ex-starter" hidden>function caesar(s, k)
+    return s
+end
+
+is_palindrome(s) = s == reverse(s)</textarea><textarea class="ex-tests" hidden>@check_eq caesar(&quot;abc&quot;, 1) &quot;bcd&quot;
+@check_eq caesar(&quot;xyz&quot;, 3) &quot;abc&quot;
+@check_eq caesar(&quot;Hello, World!&quot;, 13) &quot;Uryyb, Jbeyq!&quot;
+@check_eq caesar(caesar(&quot;Julia 1.11&quot;, 7), -7) &quot;Julia 1.11&quot;
+@check_eq caesar(&quot;Zebra&quot;, 26 * 4 + 1) &quot;Afcsb&quot;
+@check_eq caesar(&quot;café ñ&quot;, 1) &quot;dbgé ñ&quot;
+@check is_palindrome(&quot;A man, a plan, a canal: Panama!&quot;)
+@check is_palindrome(&quot;No &#x27;x&#x27; in Nixon&quot;)
+@check !is_palindrome(&quot;Julia&quot;)
+@check is_palindrome(&quot;Ésope reste ici et se reposé&quot;)
+@check !is_palindrome(&quot;Ésope reste ici et se repose&quot;)
+@check is_palindrome(&quot;&quot;)
+check_done()</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · Julia 1.11 on Compiler Explorer · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 12 checks your code must pass</summary><div class="answer-body"><ul><li><code>@check_eq caesar(&quot;abc&quot;, 1) &quot;bcd&quot;</code></li><li><code>@check_eq caesar(&quot;xyz&quot;, 3) &quot;abc&quot;</code></li><li><code>@check_eq caesar(&quot;Hello, World!&quot;, 13) &quot;Uryyb, Jbeyq!&quot;</code></li><li><code>@check_eq caesar(caesar(&quot;Julia 1.11&quot;, 7), -7) &quot;Julia 1.11&quot;</code></li><li><code>@check_eq caesar(&quot;Zebra&quot;, 26 * 4 + 1) &quot;Afcsb&quot;</code></li><li><code>@check_eq caesar(&quot;café ñ&quot;, 1) &quot;dbgé ñ&quot;</code></li><li><code>@check is_palindrome(&quot;A man, a plan, a canal: Panama!&quot;)</code></li><li><code>@check is_palindrome(&quot;No &#x27;x&#x27; in Nixon&quot;)</code></li><li><code>@check !is_palindrome(&quot;Julia&quot;)</code></li><li><code>@check is_palindrome(&quot;Ésope reste ici et se reposé&quot;)</code></li><li><code>@check !is_palindrome(&quot;Ésope reste ici et se repose&quot;)</code></li><li><code>@check is_palindrome(&quot;&quot;)</code></li></ul><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">caesar</span><span class="p">(</span><span class="s">"abc"</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="s">"bcd"</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">caesar</span><span class="p">(</span><span class="s">"xyz"</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="s">"abc"</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">caesar</span><span class="p">(</span><span class="s">"Hello, World!"</span><span class="p">,</span><span class="w"> </span><span class="mi">13</span><span class="p">)</span><span class="w"> </span><span class="s">"Uryyb, Jbeyq!"</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">caesar</span><span class="p">(</span><span class="n">caesar</span><span class="p">(</span><span class="s">"Julia 1.11"</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">),</span><span class="w"> </span><span class="o">-</span><span class="mi">7</span><span class="p">)</span><span class="w"> </span><span class="s">"Julia 1.11"</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">caesar</span><span class="p">(</span><span class="s">"Zebra"</span><span class="p">,</span><span class="w"> </span><span class="mi">26</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="s">"Afcsb"</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">caesar</span><span class="p">(</span><span class="s">"café ñ"</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="s">"dbgé ñ"</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="n">is_palindrome</span><span class="p">(</span><span class="s">"A man, a plan, a canal: Panama!"</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="n">is_palindrome</span><span class="p">(</span><span class="s">"No 'x' in Nixon"</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="o">!</span><span class="n">is_palindrome</span><span class="p">(</span><span class="s">"Julia"</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="n">is_palindrome</span><span class="p">(</span><span class="s">"Ésope reste ici et se reposé"</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="o">!</span><span class="n">is_palindrome</span><span class="p">(</span><span class="s">"Ésope reste ici et se repose"</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="n">is_palindrome</span><span class="p">(</span><span class="s">""</span><span class="p">)</span>
+</span><span class="ln"><span class="n">check_done</span><span class="p">()</span>
+</span></code></pre><textarea class="raw" hidden>@check_eq caesar(&quot;abc&quot;, 1) &quot;bcd&quot;
+@check_eq caesar(&quot;xyz&quot;, 3) &quot;abc&quot;
+@check_eq caesar(&quot;Hello, World!&quot;, 13) &quot;Uryyb, Jbeyq!&quot;
+@check_eq caesar(caesar(&quot;Julia 1.11&quot;, 7), -7) &quot;Julia 1.11&quot;
+@check_eq caesar(&quot;Zebra&quot;, 26 * 4 + 1) &quot;Afcsb&quot;
+@check_eq caesar(&quot;café ñ&quot;, 1) &quot;dbgé ñ&quot;
+@check is_palindrome(&quot;A man, a plan, a canal: Panama!&quot;)
+@check is_palindrome(&quot;No &#x27;x&#x27; in Nixon&quot;)
+@check !is_palindrome(&quot;Julia&quot;)
+@check is_palindrome(&quot;Ésope reste ici et se reposé&quot;)
+@check !is_palindrome(&quot;Ésope reste ici et se repose&quot;)
+@check is_palindrome(&quot;&quot;)
+check_done()</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">shift_letter</span><span class="p">(</span><span class="n">c</span><span class="o">::</span><span class="kt">Char</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">base</span><span class="o">::</span><span class="kt">Char</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kt">Char</span><span class="p">(</span><span class="n">base</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">mod</span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">base</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="mi">26</span><span class="p">))</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">caesar</span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">map</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="n">c</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="sc">'a'</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="sc">'z'</span>
+</span><span class="ln"><span class="w">            </span><span class="n">shift_letter</span><span class="p">(</span><span class="n">c</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="sc">'a'</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="k">elseif</span><span class="w"> </span><span class="sc">'A'</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="sc">'Z'</span>
+</span><span class="ln"><span class="w">            </span><span class="n">shift_letter</span><span class="p">(</span><span class="n">c</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="sc">'A'</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="k">else</span>
+</span><span class="ln"><span class="w">            </span><span class="n">c</span>
+</span><span class="ln"><span class="w">        </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">is_palindrome</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">chars</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">lowercase</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">isletter</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">isdigit</span><span class="p">(</span><span class="n">c</span><span class="p">)]</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">chars</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">reverse</span><span class="p">(</span><span class="n">chars</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre><textarea class="raw" hidden>function shift_letter(c::Char, k, base::Char)
+    return Char(base + mod(c - base + k, 26))
+end
+
+function caesar(s, k)
+    return map(s) do c
+        if &#x27;a&#x27; &lt;= c &lt;= &#x27;z&#x27;
+            shift_letter(c, k, &#x27;a&#x27;)
+        elseif &#x27;A&#x27; &lt;= c &lt;= &#x27;Z&#x27;
+            shift_letter(c, k, &#x27;A&#x27;)
+        else
+            c
+        end
+    end
+end
+
+function is_palindrome(s)
+    chars = [lowercase(c) for c in s if isletter(c) || isdigit(c)]
+    return chars == reverse(chars)
+end</textarea></div><p><strong>Line by line.</strong> Characters support arithmetic with integers: <code>c - 'a'</code> is the offset of <code>c</code> in the alphabet (an <code>Int</code>), and <code>'a' + n</code> is the character <code>n</code> places after <code>'a'</code>. <code>mod(…, 26)</code> wraps around and, unlike <code>%</code>, always returns a value in <code>0:25</code>, so negative shifts work. <code>map(f, s)</code> applied to a string maps each character and builds a new string from the results (a do-block supplies <code>f</code>). The range tests <code>'a' &lt;= c &lt;= 'z'</code> restrict the cipher to ASCII letters, so <code>é</code> and <code>ñ</code> pass through unchanged. For the palindrome, a comprehension with a filter (<code>for c in s if …</code>, Module 5) collects the lowercased letters and digits into a <code>Vector{Char}</code>, which is compared with its reverse: working with characters rather than byte indices makes this correct for any Unicode text. The two "Ésope" sentences differ only in the accent of the last letter, and only the one with matching accents is a palindrome.</p></div></details></div>
+<div class="exercise" data-eid="04-strings-and-text-ex2" data-flags=""><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">Parsing physical quantities</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Write <code>parse_quantity(s)</code> that recognises a number followed by an optional unit, such as <code>"12.5 kg"</code>, <code>"-3e-3 m"</code>, <code>"6.02E23"</code>, <code>"+0.5µs"</code> or <code>"  42 Ω "</code>, and returns a tuple <code>(value::Float64, unit::String)</code> with the unit <code>""</code> if there is none. Leading and trailing whitespace is allowed, the space between number and unit is optional, and the unit consists of letters (including Unicode letters such as <code>µ</code> and <code>Ω</code>), optionally followed by <code>^</code> and an integer exponent (<code>"9.81 m/s^2"</code> is <em>not</em> required, but <code>"3 m^2"</code> and <code>"1 s^-1"</code> are). Return <code>nothing</code> if the string doesn't match. Use a regular expression with captures.</p></div><textarea class="ex-starter" hidden>function parse_quantity(s)
+    parts = split(s)
+    return (parse(Float64, parts[1]), parts[2])
+end</textarea><textarea class="ex-tests" hidden>@check_eq parse_quantity(&quot;12.5 kg&quot;) (12.5, &quot;kg&quot;)
+@check_eq parse_quantity(&quot;-3e-3 m&quot;) (-0.003, &quot;m&quot;)
+@check_eq parse_quantity(&quot;6.02E23&quot;) (6.02e23, &quot;&quot;)
+@check_eq parse_quantity(&quot;+0.5µs&quot;) (0.5, &quot;µs&quot;)
+@check_eq parse_quantity(&quot;  42 Ω &quot;) (42.0, &quot;Ω&quot;)
+@check_eq parse_quantity(&quot;3 m^2&quot;) (3.0, &quot;m^2&quot;)
+@check_eq parse_quantity(&quot;1 s^-1&quot;) (1.0, &quot;s^-1&quot;)
+@check_eq parse_quantity(&quot;.25 eV&quot;) (0.25, &quot;eV&quot;)
+@check_eq parse_quantity(&quot;kg 12&quot;) nothing
+@check_eq parse_quantity(&quot;12.5 kg m&quot;) nothing
+@check_eq parse_quantity(&quot;&quot;) nothing
+@check parse_quantity(&quot;7 K&quot;)[2] isa String
+check_done()</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · Julia 1.11 on Compiler Explorer · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 12 checks your code must pass</summary><div class="answer-body"><ul><li><code>@check_eq parse_quantity(&quot;12.5 kg&quot;) (12.5, &quot;kg&quot;)</code></li><li><code>@check_eq parse_quantity(&quot;-3e-3 m&quot;) (-0.003, &quot;m&quot;)</code></li><li><code>@check_eq parse_quantity(&quot;6.02E23&quot;) (6.02e23, &quot;&quot;)</code></li><li><code>@check_eq parse_quantity(&quot;+0.5µs&quot;) (0.5, &quot;µs&quot;)</code></li><li><code>@check_eq parse_quantity(&quot;  42 Ω &quot;) (42.0, &quot;Ω&quot;)</code></li><li><code>@check_eq parse_quantity(&quot;3 m^2&quot;) (3.0, &quot;m^2&quot;)</code></li><li><code>@check_eq parse_quantity(&quot;1 s^-1&quot;) (1.0, &quot;s^-1&quot;)</code></li><li><code>@check_eq parse_quantity(&quot;.25 eV&quot;) (0.25, &quot;eV&quot;)</code></li><li><code>@check_eq parse_quantity(&quot;kg 12&quot;) nothing</code></li><li><code>@check_eq parse_quantity(&quot;12.5 kg m&quot;) nothing</code></li><li><code>@check_eq parse_quantity(&quot;&quot;) nothing</code></li><li><code>@check parse_quantity(&quot;7 K&quot;)[2] isa String</code></li></ul><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">parse_quantity</span><span class="p">(</span><span class="s">"12.5 kg"</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="mf">12.5</span><span class="p">,</span><span class="w"> </span><span class="s">"kg"</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">parse_quantity</span><span class="p">(</span><span class="s">"-3e-3 m"</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="o">-</span><span class="mf">0.003</span><span class="p">,</span><span class="w"> </span><span class="s">"m"</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">parse_quantity</span><span class="p">(</span><span class="s">"6.02E23"</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="mf">6.02e23</span><span class="p">,</span><span class="w"> </span><span class="s">""</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">parse_quantity</span><span class="p">(</span><span class="s">"+0.5µs"</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span><span class="w"> </span><span class="s">"µs"</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">parse_quantity</span><span class="p">(</span><span class="s">"  42 Ω "</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="mf">42.0</span><span class="p">,</span><span class="w"> </span><span class="s">"Ω"</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">parse_quantity</span><span class="p">(</span><span class="s">"3 m^2"</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="mf">3.0</span><span class="p">,</span><span class="w"> </span><span class="s">"m^2"</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">parse_quantity</span><span class="p">(</span><span class="s">"1 s^-1"</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="s">"s^-1"</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">parse_quantity</span><span class="p">(</span><span class="s">".25 eV"</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="mf">0.25</span><span class="p">,</span><span class="w"> </span><span class="s">"eV"</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">parse_quantity</span><span class="p">(</span><span class="s">"kg 12"</span><span class="p">)</span><span class="w"> </span><span class="nb">nothing</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">parse_quantity</span><span class="p">(</span><span class="s">"12.5 kg m"</span><span class="p">)</span><span class="w"> </span><span class="nb">nothing</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">parse_quantity</span><span class="p">(</span><span class="s">""</span><span class="p">)</span><span class="w"> </span><span class="nb">nothing</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="n">parse_quantity</span><span class="p">(</span><span class="s">"7 K"</span><span class="p">)[</span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="k">isa</span><span class="w"> </span><span class="kt">String</span>
+</span><span class="ln"><span class="n">check_done</span><span class="p">()</span>
+</span></code></pre><textarea class="raw" hidden>@check_eq parse_quantity(&quot;12.5 kg&quot;) (12.5, &quot;kg&quot;)
+@check_eq parse_quantity(&quot;-3e-3 m&quot;) (-0.003, &quot;m&quot;)
+@check_eq parse_quantity(&quot;6.02E23&quot;) (6.02e23, &quot;&quot;)
+@check_eq parse_quantity(&quot;+0.5µs&quot;) (0.5, &quot;µs&quot;)
+@check_eq parse_quantity(&quot;  42 Ω &quot;) (42.0, &quot;Ω&quot;)
+@check_eq parse_quantity(&quot;3 m^2&quot;) (3.0, &quot;m^2&quot;)
+@check_eq parse_quantity(&quot;1 s^-1&quot;) (1.0, &quot;s^-1&quot;)
+@check_eq parse_quantity(&quot;.25 eV&quot;) (0.25, &quot;eV&quot;)
+@check_eq parse_quantity(&quot;kg 12&quot;) nothing
+@check_eq parse_quantity(&quot;12.5 kg m&quot;) nothing
+@check_eq parse_quantity(&quot;&quot;) nothing
+@check parse_quantity(&quot;7 K&quot;)[2] isa String
+check_done()</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">const</span><span class="w"> </span><span class="n">QUANTITY</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sa">r</span><span class="sr">"^\s*([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)\s*(</span><span class="err">\</span><span class="sr">p{L}+(?:\^[-+]?\d+)?)?\s*$"</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">parse_quantity</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">m</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">match</span><span class="p">(</span><span class="n">QUANTITY</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">m</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nb">nothing</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">nothing</span>
+</span><span class="ln"><span class="w">    </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">parse</span><span class="p">(</span><span class="kt">Float64</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+</span><span class="ln"><span class="w">    </span><span class="n">unit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">m</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nb">nothing</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">""</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="kt">String</span><span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="n">value</span><span class="p">,</span><span class="w"> </span><span class="n">unit</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre><textarea class="raw" hidden>const QUANTITY = r&quot;^\s*([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)\s*(\p{L}+(?:\^[-+]?\d+)?)?\s*$&quot;
+
+function parse_quantity(s)
+    m = match(QUANTITY, s)
+    m === nothing &amp;&amp; return nothing
+    value = parse(Float64, m[1])
+    unit = m[2] === nothing ? &quot;&quot; : String(m[2])
+    return (value, unit)
+end</textarea></div><p><strong>Line by line.</strong> The pattern is anchored with <code>^…$</code> so that the whole string must match, not just a piece of it. The number is <code>[-+]?</code> (optional sign), then either digits with an optional decimal point and fraction (<code>\d+\.?\d*</code>) or a leading-dot fraction (<code>\.\d+</code>), then an optional exponent <code>(?:[eE][-+]?\d+)?</code>; <code>(?: … )</code> groups without capturing, so only the whole number is capture 1. <code>\p{L}+</code> matches one or more Unicode <strong>letters</strong> (<code>\w</code> would also accept digits and underscores), and the unit, with its optional <code>^exponent</code>, is capture 2, itself optional, so <code>m[2]</code> is <code>nothing</code> when there's no unit. <code>parse(Float64, …)</code> accepts exactly the number syntax the pattern allows. The capture is a <code>SubString</code>, converted with <code>String(…)</code> so the result doesn't keep the whole input alive. Defining the regex as a <code>const</code> global compiles it once.</p></div></details></div>
+<h2 id="challenge-questions"><a class="anchor" href="#challenge-questions">#</a>Challenge questions</h2>
+<p><strong>1.</strong> Why does Julia use byte indices for strings when Python uses character indices? What does Python do differently internally?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>With variable-width UTF-8, character indexing would be O(n): to find character 1000 you must decode the 999 before it. Julia keeps UTF-8 (compact, the universal file and network encoding, no conversion when reading or writing) and exposes the O(1) byte positions, with <code>nextind</code>, <code>eachindex</code> and iteration to move between characters correctly. Python 3 instead stores each string in a fixed-width encoding chosen per string (1, 2 or 4 bytes per character, PEP 393), so indexing is O(1) by character, at the price of converting to and from UTF-8 on every I/O operation and of using up to 4 bytes per character for a string containing a single emoji.</p></div></details>
+<p><strong>2.</strong> A program builds a 50 MB report by <code>report *= line</code> inside a loop over a million lines, and takes minutes. Explain the cost and give two fixes.</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>Strings are immutable, so each <code>*=</code> allocates a new string and copies the entire report built so far. Over a million lines the total copying is about n²/2 line-lengths: terabytes of memory traffic for a 50 MB result. Fixes: write the lines into an <code>IOBuffer</code> (or directly to the output file) with <code>print(io, line)</code>, then <code>String(take!(io))</code> once at the end; or collect the lines in a <code>Vector{String}</code> and call <code>join(lines, "\n")</code>, which computes the total size and copies each line exactly once.</p></div></details>
+<p><strong>3.</strong> <code>split("a,b,,c", ",")</code> returns four pieces, one of them empty, while <code>split("a b  c")</code> returns three. Why the difference, and when does each behaviour matter?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>With an explicit separator, <code>split</code> treats each occurrence as a field boundary, so two consecutive commas delimit an empty field, which is what CSV-like data needs: an empty field is a missing value and must keep the columns aligned. With no separator, <code>split</code> uses whitespace runs as separators and drops empty pieces (<code>keepempty=false</code>), which is what you want for human-formatted text where the amount of spacing is not meaningful. The behaviour can be chosen explicitly with the <code>keepempty</code> keyword.</p></div></details>
+<h2 id="module-project-reading-xyz-molecule-files"><a class="anchor" href="#module-project-reading-xyz-molecule-files">#</a>Module project: reading XYZ molecule files</h2>
+<p><strong>Goal.</strong> The <strong>XYZ format</strong> is the simplest and most widespread file format for molecular geometries: the first line is the number of atoms, the second a free-text comment, then one line per atom with the element symbol and the x, y, z coordinates in ångström. Write a program that reads an XYZ file from standard input and prints:</p>
+<ol>
+<li>the comment and the number of atoms (checking that it matches the header);</li>
+<li>the <strong>chemical formula</strong> in Hill order (C first, then H, then the other elements alphabetically; counts of 1 omitted), e.g. <code>C2H6O</code>;</li>
+<li>the <strong>molar mass</strong> in g/mol, from a table of standard atomic weights;</li>
+<li>the <strong>centre of mass</strong>;</li>
+<li>the list of <strong>bonds</strong>: pairs of atoms closer than 1.15 times the sum of their covalent radii, with their lengths;</li>
+<li>a clear error message with the line number for malformed lines.</li>
+</ol>
+<details class="answer"><summary>Full solution with line-by-line explanation</summary><div class="answer-body"><div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">Printf</span>
+</span><span class="ln">
+</span><span class="ln"><span class="c"># standard atomic weights (g/mol) and covalent radii (Å) for common elements</span>
+</span><span class="ln"><span class="k">const</span><span class="w"> </span><span class="n">MASS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">Dict</span><span class="p">(</span><span class="s">"H"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mf">1.008</span><span class="p">,</span><span class="w"> </span><span class="s">"C"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mf">12.011</span><span class="p">,</span><span class="w"> </span><span class="s">"N"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mf">14.007</span><span class="p">,</span><span class="w"> </span><span class="s">"O"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mf">15.999</span><span class="p">,</span><span class="w"> </span><span class="s">"F"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mf">18.998</span><span class="p">,</span>
+</span><span class="ln"><span class="w">                  </span><span class="s">"P"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mf">30.974</span><span class="p">,</span><span class="w"> </span><span class="s">"S"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mf">32.06</span><span class="p">,</span><span class="w"> </span><span class="s">"Cl"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mf">35.45</span><span class="p">,</span><span class="w"> </span><span class="s">"Br"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mf">79.904</span><span class="p">,</span><span class="w"> </span><span class="s">"Si"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mf">28.085</span><span class="p">)</span>
+</span><span class="ln"><span class="k">const</span><span class="w"> </span><span class="n">RADIUS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">Dict</span><span class="p">(</span><span class="s">"H"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mf">0.31</span><span class="p">,</span><span class="w"> </span><span class="s">"C"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mf">0.76</span><span class="p">,</span><span class="w"> </span><span class="s">"N"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mf">0.71</span><span class="p">,</span><span class="w"> </span><span class="s">"O"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mf">0.66</span><span class="p">,</span><span class="w"> </span><span class="s">"F"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mf">0.57</span><span class="p">,</span>
+</span><span class="ln"><span class="w">                    </span><span class="s">"P"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mf">1.07</span><span class="p">,</span><span class="w"> </span><span class="s">"S"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mf">1.05</span><span class="p">,</span><span class="w"> </span><span class="s">"Cl"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mf">1.02</span><span class="p">,</span><span class="w"> </span><span class="s">"Br"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mf">1.20</span><span class="p">,</span><span class="w"> </span><span class="s">"Si"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mf">1.11</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span> <span class="kt">Atom</span>
+</span><span class="ln"><span class="w">    </span><span class="n">element</span><span class="o">::</span><span class="kt">String</span>
+</span><span class="ln"><span class="w">    </span><span class="n">x</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="w">    </span><span class="n">y</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="w">    </span><span class="n">z</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">parse_atom</span><span class="p">(</span><span class="n">line</span><span class="p">,</span><span class="w"> </span><span class="n">lineno</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">fields</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">split</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">length</span><span class="p">(</span><span class="n">fields</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">error</span><span class="p">(</span><span class="s">"line </span><span class="si">$lineno</span><span class="s">: expected 'Element x y z', got </span><span class="si">$</span><span class="p">(</span><span class="n">repr</span><span class="p">(</span><span class="n">line</span><span class="p">))</span><span class="s">"</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">el</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">titlecase</span><span class="p">(</span><span class="n">fields</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span><span class="w">                       </span><span class="c"># accept "cl" or "CL" as "Cl"</span>
+</span><span class="ln"><span class="w">    </span><span class="n">haskey</span><span class="p">(</span><span class="n">MASS</span><span class="p">,</span><span class="w"> </span><span class="n">el</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">error</span><span class="p">(</span><span class="s">"line </span><span class="si">$lineno</span><span class="s">: unknown element </span><span class="si">$</span><span class="p">(</span><span class="n">repr</span><span class="p">(</span><span class="n">fields</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span><span class="s">"</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">coords</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tryparse</span><span class="o">.</span><span class="p">(</span><span class="kt">Float64</span><span class="p">,</span><span class="w"> </span><span class="n">fields</span><span class="p">[</span><span class="mi">2</span><span class="o">:</span><span class="mi">4</span><span class="p">])</span>
+</span><span class="ln"><span class="w">    </span><span class="n">any</span><span class="p">(</span><span class="n">isnothing</span><span class="p">,</span><span class="w"> </span><span class="n">coords</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">error</span><span class="p">(</span><span class="s">"line </span><span class="si">$lineno</span><span class="s">: bad coordinate in </span><span class="si">$</span><span class="p">(</span><span class="n">repr</span><span class="p">(</span><span class="n">line</span><span class="p">))</span><span class="s">"</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">Atom</span><span class="p">(</span><span class="n">el</span><span class="p">,</span><span class="w"> </span><span class="n">coords</span><span class="o">...</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">read_xyz</span><span class="p">(</span><span class="n">io</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">lines</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">readlines</span><span class="p">(</span><span class="n">io</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">length</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">error</span><span class="p">(</span><span class="s">"file too short: need a count line and a comment line"</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tryparse</span><span class="p">(</span><span class="kt">Int</span><span class="p">,</span><span class="w"> </span><span class="n">strip</span><span class="p">(</span><span class="n">lines</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
+</span><span class="ln"><span class="w">    </span><span class="n">n</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nb">nothing</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">error</span><span class="p">(</span><span class="s">"line 1: expected the number of atoms, got </span><span class="si">$</span><span class="p">(</span><span class="n">repr</span><span class="p">(</span><span class="n">lines</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span><span class="s">"</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">comment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">strip</span><span class="p">(</span><span class="n">lines</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+</span><span class="ln"><span class="w">    </span><span class="n">body</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">filter</span><span class="p">(</span><span class="o">!</span><span class="n">isempty</span><span class="w"> </span><span class="o">∘</span><span class="w"> </span><span class="n">strip</span><span class="p">,</span><span class="w"> </span><span class="n">lines</span><span class="p">[</span><span class="mi">3</span><span class="o">:</span><span class="k">end</span><span class="p">])</span>
+</span><span class="ln"><span class="w">    </span><span class="n">length</span><span class="p">(</span><span class="n">body</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">error</span><span class="p">(</span><span class="s">"header says </span><span class="si">$n</span><span class="s"> atoms but the file has </span><span class="si">$</span><span class="p">(</span><span class="n">length</span><span class="p">(</span><span class="n">body</span><span class="p">))</span><span class="s"> atom lines"</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">atoms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">parse_atom</span><span class="p">(</span><span class="n">l</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">l</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">enumerate</span><span class="p">(</span><span class="n">body</span><span class="p">)]</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">comment</span><span class="p">,</span><span class="w"> </span><span class="n">atoms</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">hill_formula</span><span class="p">(</span><span class="n">atoms</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">counts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">Dict</span><span class="p">{</span><span class="kt">String</span><span class="p">,</span><span class="kt">Int</span><span class="p">}()</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">atoms</span>
+</span><span class="ln"><span class="w">        </span><span class="n">counts</span><span class="p">[</span><span class="n">a</span><span class="o">.</span><span class="n">element</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get</span><span class="p">(</span><span class="n">counts</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">element</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="n">order</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">String</span><span class="p">[]</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">haskey</span><span class="p">(</span><span class="n">counts</span><span class="p">,</span><span class="w"> </span><span class="s">"C"</span><span class="p">)</span><span class="w">                          </span><span class="c"># Hill order: C, H, then alphabetical</span>
+</span><span class="ln"><span class="w">        </span><span class="n">push!</span><span class="p">(</span><span class="n">order</span><span class="p">,</span><span class="w"> </span><span class="s">"C"</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">haskey</span><span class="p">(</span><span class="n">counts</span><span class="p">,</span><span class="w"> </span><span class="s">"H"</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">push!</span><span class="p">(</span><span class="n">order</span><span class="p">,</span><span class="w"> </span><span class="s">"H"</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="n">append!</span><span class="p">(</span><span class="n">order</span><span class="p">,</span><span class="w"> </span><span class="n">sort</span><span class="p">([</span><span class="n">e</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">keys</span><span class="p">(</span><span class="n">counts</span><span class="p">)</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="p">(</span><span class="n">e</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">order</span><span class="p">)]))</span>
+</span><span class="ln"><span class="w">    </span><span class="n">io</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">IOBuffer</span><span class="p">()</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">order</span>
+</span><span class="ln"><span class="w">        </span><span class="n">print</span><span class="p">(</span><span class="n">io</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="n">counts</span><span class="p">[</span><span class="n">e</span><span class="p">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">""</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">counts</span><span class="p">[</span><span class="n">e</span><span class="p">])</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kt">String</span><span class="p">(</span><span class="n">take!</span><span class="p">(</span><span class="n">io</span><span class="p">))</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">molar_mass</span><span class="p">(</span><span class="n">atoms</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">MASS</span><span class="p">[</span><span class="n">a</span><span class="o">.</span><span class="n">element</span><span class="p">]</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">atoms</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">centre_of_mass</span><span class="p">(</span><span class="n">atoms</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">M</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">molar_mass</span><span class="p">(</span><span class="n">atoms</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">MASS</span><span class="p">[</span><span class="n">a</span><span class="o">.</span><span class="n">element</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">x</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">atoms</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">M</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">MASS</span><span class="p">[</span><span class="n">a</span><span class="o">.</span><span class="n">element</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">y</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">atoms</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">M</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cz</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">MASS</span><span class="p">[</span><span class="n">a</span><span class="o">.</span><span class="n">element</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">z</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">atoms</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">M</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="n">cx</span><span class="p">,</span><span class="w"> </span><span class="n">cy</span><span class="p">,</span><span class="w"> </span><span class="n">cz</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">distance</span><span class="p">(</span><span class="n">a</span><span class="o">::</span><span class="kt">Atom</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="o">::</span><span class="kt">Atom</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sqrt</span><span class="p">((</span><span class="n">a</span><span class="o">.</span><span class="n">x</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="o">.</span><span class="n">x</span><span class="p">)</span><span class="o">^</span><span class="mi">2</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">y</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="o">.</span><span class="n">y</span><span class="p">)</span><span class="o">^</span><span class="mi">2</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">z</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="o">.</span><span class="n">z</span><span class="p">)</span><span class="o">^</span><span class="mi">2</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">bonds</span><span class="p">(</span><span class="n">atoms</span><span class="p">;</span><span class="w"> </span><span class="n">tolerance</span><span class="o">=</span><span class="mf">1.15</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">Tuple</span><span class="p">{</span><span class="kt">Int</span><span class="p">,</span><span class="kt">Int</span><span class="p">,</span><span class="kt">Float64</span><span class="p">}[]</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="n">length</span><span class="p">(</span><span class="n">atoms</span><span class="p">),</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="o">:</span><span class="n">length</span><span class="p">(</span><span class="n">atoms</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">distance</span><span class="p">(</span><span class="n">atoms</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="w"> </span><span class="n">atoms</span><span class="p">[</span><span class="n">j</span><span class="p">])</span>
+</span><span class="ln"><span class="w">        </span><span class="n">limit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tolerance</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">RADIUS</span><span class="p">[</span><span class="n">atoms</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">element</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">RADIUS</span><span class="p">[</span><span class="n">atoms</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">element</span><span class="p">])</span>
+</span><span class="ln"><span class="w">        </span><span class="n">d</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">limit</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">push!</span><span class="p">(</span><span class="n">result</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">result</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">report</span><span class="p">(</span><span class="n">io</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">comment</span><span class="p">,</span><span class="w"> </span><span class="n">atoms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">read_xyz</span><span class="p">(</span><span class="n">io</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">println</span><span class="p">(</span><span class="s">"Molecule:   "</span><span class="p">,</span><span class="w"> </span><span class="n">comment</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">println</span><span class="p">(</span><span class="s">"Atoms:      "</span><span class="p">,</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">atoms</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="n">println</span><span class="p">(</span><span class="s">"Formula:    "</span><span class="p">,</span><span class="w"> </span><span class="n">hill_formula</span><span class="p">(</span><span class="n">atoms</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@printf</span><span class="p">(</span><span class="s">"Molar mass: </span><span class="si">%.3f</span><span class="s"> g/mol</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">molar_mass</span><span class="p">(</span><span class="n">atoms</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@printf</span><span class="p">(</span><span class="s">"Centre of mass: (</span><span class="si">%.4f</span><span class="s">, </span><span class="si">%.4f</span><span class="s">, </span><span class="si">%.4f</span><span class="s">) Å</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">centre_of_mass</span><span class="p">(</span><span class="n">atoms</span><span class="p">)</span><span class="o">...</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">bs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bonds</span><span class="p">(</span><span class="n">atoms</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">println</span><span class="p">(</span><span class="s">"Bonds ("</span><span class="p">,</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">bs</span><span class="p">),</span><span class="w"> </span><span class="s">"):"</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">bs</span>
+</span><span class="ln"><span class="w">        </span><span class="n">label</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">string</span><span class="p">(</span><span class="n">atoms</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">element</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="s">"–"</span><span class="p">,</span><span class="w"> </span><span class="n">atoms</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">element</span><span class="p">,</span><span class="w"> </span><span class="n">j</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="nd">@printf</span><span class="p">(</span><span class="s">"  </span><span class="si">%-10s</span><span class="s"> </span><span class="si">%6.3f</span><span class="s"> Å</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">label</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">report</span><span class="p">(</span><span class="nb">stdin</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>using Printf
+
+# standard atomic weights (g/mol) and covalent radii (Å) for common elements
+const MASS = Dict(&quot;H&quot; =&gt; 1.008, &quot;C&quot; =&gt; 12.011, &quot;N&quot; =&gt; 14.007, &quot;O&quot; =&gt; 15.999, &quot;F&quot; =&gt; 18.998,
+                  &quot;P&quot; =&gt; 30.974, &quot;S&quot; =&gt; 32.06, &quot;Cl&quot; =&gt; 35.45, &quot;Br&quot; =&gt; 79.904, &quot;Si&quot; =&gt; 28.085)
+const RADIUS = Dict(&quot;H&quot; =&gt; 0.31, &quot;C&quot; =&gt; 0.76, &quot;N&quot; =&gt; 0.71, &quot;O&quot; =&gt; 0.66, &quot;F&quot; =&gt; 0.57,
+                    &quot;P&quot; =&gt; 1.07, &quot;S&quot; =&gt; 1.05, &quot;Cl&quot; =&gt; 1.02, &quot;Br&quot; =&gt; 1.20, &quot;Si&quot; =&gt; 1.11)
+
+struct Atom
+    element::String
+    x::Float64
+    y::Float64
+    z::Float64
+end
+
+function parse_atom(line, lineno)
+    fields = split(line)
+    length(fields) == 4 || error(&quot;line $lineno: expected &#x27;Element x y z&#x27;, got $(repr(line))&quot;)
+    el = titlecase(fields[1])                       # accept &quot;cl&quot; or &quot;CL&quot; as &quot;Cl&quot;
+    haskey(MASS, el) || error(&quot;line $lineno: unknown element $(repr(fields[1]))&quot;)
+    coords = tryparse.(Float64, fields[2:4])
+    any(isnothing, coords) &amp;&amp; error(&quot;line $lineno: bad coordinate in $(repr(line))&quot;)
+    return Atom(el, coords...)
+end
+
+function read_xyz(io)
+    lines = readlines(io)
+    length(lines) &gt;= 2 || error(&quot;file too short: need a count line and a comment line&quot;)
+    n = tryparse(Int, strip(lines[1]))
+    n === nothing &amp;&amp; error(&quot;line 1: expected the number of atoms, got $(repr(lines[1]))&quot;)
+    comment = strip(lines[2])
+    body = filter(!isempty ∘ strip, lines[3:end])
+    length(body) == n || error(&quot;header says $n atoms but the file has $(length(body)) atom lines&quot;)
+    atoms = [parse_atom(l, k + 2) for (k, l) in enumerate(body)]
+    return comment, atoms
+end
+
+function hill_formula(atoms)
+    counts = Dict{String,Int}()
+    for a in atoms
+        counts[a.element] = get(counts, a.element, 0) + 1
+    end
+    order = String[]
+    if haskey(counts, &quot;C&quot;)                          # Hill order: C, H, then alphabetical
+        push!(order, &quot;C&quot;)
+        haskey(counts, &quot;H&quot;) &amp;&amp; push!(order, &quot;H&quot;)
+    end
+    append!(order, sort([e for e in keys(counts) if !(e in order)]))
+    io = IOBuffer()
+    for e in order
+        print(io, e, counts[e] == 1 ? &quot;&quot; : counts[e])
+    end
+    return String(take!(io))
+end
+
+molar_mass(atoms) = sum(MASS[a.element] for a in atoms)
+
+function centre_of_mass(atoms)
+    M = molar_mass(atoms)
+    cx = sum(MASS[a.element] * a.x for a in atoms) / M
+    cy = sum(MASS[a.element] * a.y for a in atoms) / M
+    cz = sum(MASS[a.element] * a.z for a in atoms) / M
+    return (cx, cy, cz)
+end
+
+distance(a::Atom, b::Atom) = sqrt((a.x - b.x)^2 + (a.y - b.y)^2 + (a.z - b.z)^2)
+
+function bonds(atoms; tolerance=1.15)
+    result = Tuple{Int,Int,Float64}[]
+    for i in 1:length(atoms), j in i+1:length(atoms)
+        d = distance(atoms[i], atoms[j])
+        limit = tolerance * (RADIUS[atoms[i].element] + RADIUS[atoms[j].element])
+        d &lt;= limit &amp;&amp; push!(result, (i, j, d))
+    end
+    return result
+end
+
+function report(io)
+    comment, atoms = read_xyz(io)
+    println(&quot;Molecule:   &quot;, comment)
+    println(&quot;Atoms:      &quot;, length(atoms))
+    println(&quot;Formula:    &quot;, hill_formula(atoms))
+    @printf(&quot;Molar mass: %.3f g/mol\n&quot;, molar_mass(atoms))
+    @printf(&quot;Centre of mass: (%.4f, %.4f, %.4f) Å\n&quot;, centre_of_mass(atoms)...)
+    bs = bonds(atoms)
+    println(&quot;Bonds (&quot;, length(bs), &quot;):&quot;)
+    for (i, j, d) in bs
+        label = string(atoms[i].element, i, &quot;–&quot;, atoms[j].element, j)
+        @printf(&quot;  %-10s %6.3f Å\n&quot;, label, d)
+    end
+end
+
+report(stdin)</textarea><textarea class="stdin-default" hidden>9
+ethanol, CH3-CH2-OH (approximate geometry)
+C   -0.0011   -0.0094    0.0000
+C    1.5131   -0.0094    0.0000
+O    2.0014    1.3365    0.0000
+H   -0.3965   -1.0310    0.0000
+H   -0.3961    0.5023    0.8890
+H   -0.3961    0.5023   -0.8890
+H    1.8936   -0.5268    0.8888
+H    1.8936   -0.5268   -0.8888
+H    2.9614    1.3010    0.0000
+</textarea></div>
+<p><strong>Data tables.</strong> Atomic masses and covalent radii are <code>Dict</code>s from symbol to value (Module 5), declared <code>const</code> because they never change.</p>
+<p><strong>A small type.</strong> <code>struct Atom</code> groups an element symbol and three coordinates into one value (Module 7 covers structs). <code>Atom(el, coords...)</code> calls its constructor, splatting the three parsed coordinates as separate arguments.</p>
+<p><strong>Parsing with errors that help.</strong> <code>parse_atom</code> receives the line <em>and</em> its line number so every error names the place to fix. <code>titlecase</code> normalises the element symbol. <code>tryparse.(Float64, fields[2:4])</code> applies <code>tryparse</code> to each of the three fields (the dot is broadcasting, Module 6) and <code>any(isnothing, coords)</code> detects a bad one. <code>read_xyz</code> checks the header count against the atom lines, skipping blank lines with <code>filter(!isempty ∘ strip, …)</code>: <code>∘</code> composes functions, so <code>!isempty ∘ strip</code> means "strip, then test non-empty" (Module 13).</p>
+<p><strong>The Hill formula.</strong> Element counts are accumulated with <code>get(counts, key, 0) + 1</code>, the standard counting idiom. Carbon and hydrogen go first when carbon is present, then the remaining elements in alphabetical order; the formula is built in an <code>IOBuffer</code>, printing each count only if it is greater than 1.</p>
+<p><strong>Physics.</strong> The molar mass is a sum over atoms; the centre of mass weights each coordinate by the atomic mass. Bonds use a common heuristic: two atoms are bonded if their distance is within 15 % of the sum of their covalent radii. For ethanol this finds the C–C (1.51 Å), C–O (1.43 Å), O–H and five C–H bonds: eight bonds for nine atoms, a tree, as expected for an acyclic molecule.</p>
+<p><strong>Output.</strong> <code>@printf</code> aligns the report; <code>centre_of_mass(atoms)...</code> splats the returned tuple into three arguments. Try breaking the input (delete a coordinate, change the count to 10, write <code>Xx</code> as an element) to see each error message.</p></div></details>
+  <div class="module-done"><button class="btn" id="mark-done" data-mod="04-strings-and-text">Mark module as completed ✓</button></div>
+  <nav class="prevnext"><a class="prev" href="03-control-flow-and-functions.html">← 03. Control Flow and Functions</a><a class="next" href="../progress.html">See your progress →</a></nav>
+</article></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/memviz.js" defer></script>
+<script src="../assets/widgets.js" defer></script>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

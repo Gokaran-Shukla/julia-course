@@ -207,7 +207,7 @@ n = 10_000_000
 println(harmonic(n))
 ```
 
-The first call reports a noticeable time, almost all of it "compilation time"; the second takes a few microseconds or less. Ten million loop iterations then run in a few tens of milliseconds: the loop has been compiled to a handful of machine instructions per iteration, as in C. (`10_000_000` is just `10000000`: underscores in number literals are ignored and make big numbers readable.)
+The first call reports a noticeable time, almost all of it "compilation time"; the second takes a few microseconds or less. Ten million loop iterations then run in well under a second (the shared server behind this page is slower than a typical laptop): the loop has been compiled to a handful of machine instructions per iteration, as in C. (`10_000_000` is just `10000000`: underscores in number literals are ignored and make big numbers readable.)
 
 This is the **time-to-first-X** problem: interactive work pays a compilation cost the first time each function (and each package) is used. Julia 1.9+ caches compiled package code on disk, which removed most of it, and keeping a long-running REPL session (with Revise.jl) removes the rest. It is also why, throughout this course, timing examples **call a function once before measuring it**.
 
