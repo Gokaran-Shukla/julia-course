@@ -451,7 +451,9 @@ Halving Δx doubles the number of grid points (2× work per step) and quarters t
 
 :::answer Full solution with line-by-line explanation
 ```julia
-using LinearAlgebra, Printf
+using LinearAlgebra
+fix(x, d) = round(x; digits=d)          # fixed decimals, for printing
+sig(x, d) = round(x; sigdigits=d)       # significant digits
 
 # State as a tuple (x, y, vx, vy): no allocation, everything in registers.
 accel(x, y, k) = (r2 = x^2 + y^2; r = sqrt(r2); s = -(1 + k / r2) / (r2 * r); (s * x, s * y))
@@ -493,7 +495,7 @@ u0 = perihelion(0.5)
 E0, L0 = energy(u0...), angmom(u0...)
 steps_per_orbit_verlet = 400
 println("e = 0.5, 400 force evaluations per orbit")
-@printf("%8s %14s %14s %14s %14s\n", "orbits", "RK4 |ΔE|", "Verlet |ΔE|", "RK4 |ΔL|", "Verlet |ΔL|")
+println("  orbits   RK4 |ΔE|     Verlet |ΔE|   RK4 |ΔL|     Verlet |ΔL|")
 ur, uv = u0, u0
 done = 0
 for orbits in (1, 10, 100, 1000)
@@ -502,8 +504,8 @@ for orbits in (1, 10, 100, 1000)
     ur = rk4_kepler(ur, 2π / (steps_per_orbit_verlet ÷ 4), nv ÷ 4)
     uv = verlet_kepler(uv, 2π / steps_per_orbit_verlet, nv)
     done = orbits
-    @printf("%8d %14.2e %14.2e %14.2e %14.2e\n", orbits, abs(energy(ur...) - E0), abs(energy(uv...) - E0),
-            abs(angmom(ur...) - L0), abs(angmom(uv...) - L0))
+    println(lpad(orbits, 8), "   ", join(rpad.(sig.((abs(energy(ur...) - E0), abs(energy(uv...) - E0),
+            abs(angmom(ur...) - L0), abs(angmom(uv...) - L0)), 3), 12), " "))
 end
 
 # ---- 2. adaptive Dormand–Prince 5(4) ----
@@ -542,12 +544,12 @@ e = 0.95
 u0 = perihelion(e)
 E0 = energy(u0...)
 ua, nf, nacc, nrej = dopri(u0, 10 * 2π)
-@printf("\ne = 0.95, 10 orbits\nDormand–Prince: %d steps (%d rejected), %d evaluations, |ΔE| = %.2e, position error %.2e\n",
-        nacc, nrej, nf, abs(energy(ua...) - E0), hypot(ua[1] - u0[1], ua[2] - u0[2]))
+println("\ne = 0.95, 10 orbits\nDormand–Prince: ", nacc, " steps (", nrej, " rejected), ", nf, " evaluations, |ΔE| = ",
+        sig(abs(energy(ua...) - E0), 3), ", position error ", sig(hypot(ua[1] - u0[1], ua[2] - u0[2]), 3))
 for n_per_orbit in (500, 2000, 8000)
     ufix = rk4_kepler(u0, 2π / n_per_orbit, 10n_per_orbit)
-    @printf("RK4, %5d steps/orbit: %6d evaluations, |ΔE| = %.2e, position error %.2e\n",
-            n_per_orbit, 40n_per_orbit, abs(energy(ufix...) - E0), hypot(ufix[1] - u0[1], ufix[2] - u0[2]))
+    println("RK4, ", lpad(n_per_orbit, 4), " steps/orbit: ", lpad(40n_per_orbit, 6), " evaluations, |ΔE| = ",
+            sig(abs(energy(ufix...) - E0), 3), ", position error ", sig(hypot(ufix[1] - u0[1], ufix[2] - u0[2]), 3))
 end
 
 # ---- 3. perihelion precession with a 1/r³-type correction ----
@@ -577,7 +579,7 @@ L = angmom(u0...)
 k = 3 * L^2 * inv_c2
 ang = perihelion_angles(u0, 2π / 20000, 10; k)
 Δφ = (ang[end] - ang[1]) / (length(ang) - 1)
-@printf("\nprecession per orbit: measured %.5f rad, predicted 6π/(c²a(1-e²)) = %.5f rad\n", Δφ, 6π * inv_c2 / (1 - e^2))
+println("\nprecession per orbit: measured ", fix(Δφ, 5), " rad, predicted 6π/(c²a(1-e²)) = ", fix(6π * inv_c2 / (1 - e^2), 5), " rad")
 ```
 
 **Results.**

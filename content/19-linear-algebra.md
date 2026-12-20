@@ -181,11 +181,11 @@ How much does it matter? Here is the same tridiagonal system solved four ways:
 
 ```julia
 using LinearAlgebra
-n = 2000
+n = 1000
 d = fill(2.0, n); e = fill(-1.0, n - 1)
 T = SymTridiagonal(d, e)
 Td = Tridiagonal(e, d, e)
-M = Matrix(T)                         # dense copy: 32 MB
+M = Matrix(T)                         # dense copy: 8 MB
 b = ones(n)
 T \ b; Td \ b; M \ b; Symmetric(M) \ b
 for (name, A) in (("SymTridiagonal", T), ("Tridiagonal", Td), ("dense Matrix", M), ("Symmetric dense", Symmetric(M)))
@@ -243,7 +243,7 @@ for k in (1, 3, 5, 10)
     println("rank ", lpad(k, 2), " approximation: relative error ", round(norm(A - Ak) / norm(A); sigdigits=3),
             ", storage ", k * (m + n + 1), " numbers instead of ", m * n)
 end
-println("numerical rank (tol 1e-2): ", rank(A; rtol=1e-2))
+println("numerical rank (singular values above 1 % of the largest): ", count(>(1e-2 * F.S[1]), F.S))
 ```
 
 The singular values drop by nearly four orders of magnitude after the fifth, revealing the true rank, and the rank-5 approximation captures the matrix up to the noise level with a fifth of the storage. This is the mathematics behind image compression, principal component analysis and model reduction.
@@ -264,7 +264,8 @@ r = y - A * c
 println("residual norm: ", round(norm(r); digits=4), "   residual ⟂ columns: ", round(norm(A' * r); sigdigits=2))
 # the normal equations give the same answer here, but square the condition number:
 c2 = (A' * A) \ (A' * y)
-println("normal equations agree: ", c ≈ c2, "   cond(A) = ", round(cond(A); sigdigits=3), ", cond(A'A) = ", round(cond(A' * A); sigdigits=3))
+κ(M) = (s = svdvals(M); s[1] / s[end])                # the 2-norm condition number, as cond(M) computes it
+println("normal equations agree: ", c ≈ c2, "   cond(A) = ", round(κ(A); sigdigits=3), ", cond(A'A) = ", round(κ(A' * A); sigdigits=3))
 ```
 
 The residual is orthogonal to every column of A, which is the defining property of the least-squares solution. Solving the normal equations AᵀAc = Aᵀy is tempting but squares the condition number, so it loses twice as many digits; prefer `A \ y` (QR) or, for rank-deficient problems, `pinv(A) * y` or the SVD.
@@ -363,7 +364,7 @@ Q, R = mgs(A)
 # an ill-conditioned matrix: classical Gram–Schmidt loses orthogonality here, modified much less so
 V = [1 / (i + j - 1) for i in 1:12, j in 1:6]
 Qv, Rv = mgs(V)
-@check opnorm(Qv' * Qv - I) < 1e-6
+@check norm(Qv' * Qv - I) < 1e-6
 @check_close mgs([3 0; 4 5])[1] [0.6 -0.8; 0.8 0.6] tol=1e-12
 check_done()
 ```
@@ -464,7 +465,9 @@ On a grid x_i = x₀ + i·h, the second derivative becomes (ψ_{i−1} − 2ψ_i
 
 :::answer Full solution with line-by-line explanation
 ```julia
-using LinearAlgebra, Printf
+using LinearAlgebra
+fix(x, d) = round(x; digits=d)          # fixed decimals, for printing
+sig(x, d) = round(x; sigdigits=d)       # significant digits
 
 "Finite-difference Hamiltonian on N interior points of (a, b), ψ = 0 at both ends."
 function hamiltonian(V, a, b, N)
@@ -482,7 +485,7 @@ E = eigvals(H, 1:5)
 println("particle in a box, N = 400 (h = ", round(h; sigdigits=3), ")")
 for n in 1:5
     exact = n^2 * π^2 / (2L^2)
-    @printf("  n = %d   E = %10.6f   exact %10.6f   rel. error %.2e\n", n, E[n], exact, abs(E[n] - exact) / exact)
+    println("  n = ", n, "   E = ", rpad(fix(E[n], 6), 11), " exact ", rpad(fix(exact, 6), 11), " rel. error ", sig(abs(E[n] - exact) / exact, 3))
 end
 
 # ---- 2. harmonic oscillator on (-10, 10) ----
@@ -490,7 +493,7 @@ H, x, h = hamiltonian(x -> x^2 / 2, -10.0, 10.0, 2000)
 E = eigvals(H, 1:6)
 println("\nharmonic oscillator, N = 2000")
 for n in 0:5
-    @printf("  n = %d   E = %.6f   exact %.1f\n", n, E[n+1], n + 0.5)
+    println("  n = ", n, "   E = ", rpad(fix(E[n+1], 6), 9), "  exact ", n + 0.5)
 end
 
 # ---- 3. convergence: error of the ground state vs h ----
@@ -499,8 +502,8 @@ prev = NaN
 for N in (100, 200, 400, 800, 1600)
     Hn, _, hn = hamiltonian(x -> x^2 / 2, -10.0, 10.0, N)
     err = abs(eigvals(Hn, 1:1)[1] - 0.5)
-    @printf("  N = %5d   h = %.4f   error %.3e   %s\n", N, hn, err,
-            isnan(prev) ? "" : @sprintf("ratio %.2f", prev / err))
+    println("  N = ", lpad(N, 4), "   h = ", rpad(fix(hn, 4), 7), "  error ", rpad(sig(err, 4), 11),
+            isnan(prev) ? "" : "ratio $(fix(prev / err, 2))")
     global prev = err
 end
 
@@ -523,24 +526,22 @@ function shift_invert(H::SymTridiagonal, σ; tol=1e-12, maxiter=100)
 end
 
 λ, ψ, its = shift_invert(H, 3.3)
-@printf("\nshift-and-invert near σ = 3.3: E = %.8f after %d iterations (expected 3.5)\n", λ, its)
+println("\nshift-and-invert near σ = 3.3: E = ", fix(λ, 8), " after ", its, " iterations (expected 3.5)")
 nodes = count(i -> sign(ψ[i]) != sign(ψ[i+1]) && abs(ψ[i]) + abs(ψ[i+1]) > 1e-8, 1:length(ψ)-1)
 println("nodes in the wavefunction: ", nodes, "  (the n = 3 state has 3)")
 ψn = ψ / sqrt(h)                            # normalise so that Σ |ψ|² h = 1
-@printf("⟨x²⟩ = %.6f   (exact for n = 3: n + ½ = 3.5)\n", sum(@. x^2 * ψn^2) * h)
+println("⟨x²⟩ = ", fix(sum(@. x^2 * ψn^2) * h, 6), "   (exact for n = 3: n + ½ = 3.5)")
 
 # ---- 5. dense vs structured eigensolvers ----
 Hs, _, _ = hamiltonian(x -> x^2 / 2, -10.0, 10.0, 800)
-Hd = Matrix(Hs)
-eigvals(Hs, 1:6); eigvals(Symmetric(Hd)); eigvals(Hd)
+Hd = Symmetric(Matrix(Hs))                  # the same matrix stored densely
+eigvals(Hs, 1:6); eigvals(Hd)
 t1 = @elapsed eigvals(Hs, 1:6)
-t2 = @elapsed eigvals(Symmetric(Hd))
-t3 = @elapsed eigvals(Hd)
-@printf("\nN = 800: SymTridiagonal, 6 levels %.2f ms; Symmetric dense, all %.1f ms; plain Matrix, all %.1f ms\n",
-        t1 * 1e3, t2 * 1e3, t3 * 1e3)
+t2 = @elapsed eigvals(Hd)
+println("\nN = 800: SymTridiagonal, 6 levels ", fix(t1 * 1e3, 2), " ms;  dense Symmetric, all levels ", fix(t2 * 1e3, 1), " ms")
 ```
 
-**Results.** For the box the lowest levels agree with n²π²/2 to a relative error of 5·10⁻⁶ for n = 1, growing as n² (10⁻⁴ by n = 5) because higher states oscillate faster and are resolved by fewer grid points per wavelength. The oscillator levels come out as 0.5, 1.5, 2.5, … to four or five decimal places. Each doubling of N divides the error by four (ratio ≈ 4.00), the signature of a second-order method: the three-point formula's truncation error is (h²/12)ψ⁗. Shift-and-invert locks onto the level nearest 3.3, which is E = 3.5, in about thirty iterations, and its wavefunction has three nodes and ⟨x²⟩ = 3.5, both as theory predicts for n = 3. The structured solver asked for six levels is about thirty times faster than the dense ones. The plain `Matrix` is as fast as `Symmetric` here only because `eigvals` checks `issymmetric` first and this matrix is exactly symmetric.
+**Results.** For the box the lowest levels agree with n²π²/2 to a relative error of 5·10⁻⁶ for n = 1, growing as n² (10⁻⁴ by n = 5) because higher states oscillate faster and are resolved by fewer grid points per wavelength. The oscillator levels come out as 0.5, 1.5, 2.5, … to four or five decimal places. Each doubling of N divides the error by four (ratio ≈ 4.00), the signature of a second-order method: the three-point formula's truncation error is (h²/12)ψ⁗. Shift-and-invert locks onto the level nearest 3.3, which is E = 3.5, in about thirty iterations, and its wavefunction has three nodes and ⟨x²⟩ = 3.5, both as theory predicts for n = 3. The structured solver asked for six levels is about thirty times faster than the dense symmetric solver computing all of them.
 
 **Line by line.**
 
@@ -550,5 +551,5 @@ t3 = @elapsed eigvals(Hd)
 - `shift_invert` factors H − σI once with `ldlt`, the LDLᵀ factorization for symmetric tridiagonal matrices, which handles the indefinite shifted matrix. Each iteration multiplies by (H − σI)⁻¹, whose largest eigenvalue is 1/(E_k − σ) for the level E_k nearest σ, so that component grows fastest; the Rayleigh quotient vᵀHv estimates the eigenvalue with an error proportional to the square of the eigenvector error. The convergence rate is |E_k − σ|/|E_j − σ| for the next-nearest level E_j, here 0.2/0.8 = 0.25 per iteration, so reaching a 10⁻¹² tolerance takes a few dozen iterations. A shift closer to the target converges faster.
 - The node count is a physical check: the n-th excited state has n nodes. Values that are both nearly zero (the far tails) are skipped so that rounding noise isn't counted.
 - The eigenvector is normalised as a vector (Σψ² = 1); dividing by √h turns it into a sampled wavefunction with ∫|ψ|² dx = 1, so sums times h approximate integrals.
-- The final comparison shows the three levels of what you tell Julia: a plain matrix (checked for exact symmetry, otherwise the general nonsymmetric eigensolver), a `Symmetric` wrapper (dense symmetric solver, all levels) and the `SymTridiagonal` type (tridiagonal solver, only the levels you ask for).
+- The final comparison shows the value of telling Julia what you know: a dense `Symmetric` matrix uses the dense symmetric solver for all levels, while the `SymTridiagonal` type uses the tridiagonal solver for only the levels you ask for. (A plain `Matrix` would first be checked for exact symmetry, then handled like the `Symmetric` one, or by the slower general solver if a rounding error broke the symmetry.)
 :::

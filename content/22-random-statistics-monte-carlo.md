@@ -80,8 +80,8 @@ y = 2 .* x .+ 0.5 .* randn(rng, 1000)
 println("mean ", round(mean(x); digits=3), "  median ", round(median(x); digits=3),
         "  std ", round(std(x); digits=3), "  quartiles ", round.(quantile(x, [0.25, 0.75]); digits=3))
 println("cov(x, y) = ", round(cov(x, y); digits=3), "   cor(x, y) = ", round(cor(x, y); digits=3))
-M = [x y]
-println("column means: ", round.(mean(M; dims=1); digits=3), "   correlation matrix:\n", round.(cor(M); digits=3))
+M = [x y]                                     # one variable per column
+println("column means: ", round.(vec(mean(M; dims=1)); digits=3), "   cor(M)[1, 2] = ", round(cor(M)[1, 2]; digits=3))
 ```
 
 Computing a variance as mean(x²) − mean(x)² in one pass is a numerical trap: when the mean is large compared with the spread, the two terms are nearly equal and the subtraction cancels all the significant digits.
@@ -348,7 +348,9 @@ A product grid with m points per axis needs mᵈ points, and a rule of order p h
 
 :::answer Full solution with line-by-line explanation
 ```julia
-using Random, Statistics, Printf
+using Random, Statistics
+fix(x, d) = round(x; digits=d)          # fixed decimals, for printing
+sig(x, d) = round(x; sigdigits=d)       # significant digits
 
 function sweep!(s::Matrix{Int8}, prob::NTuple{5,Float64}, rng)
     L = size(s, 1)
@@ -404,20 +406,21 @@ end
 
 Tc = 2 / log(1 + sqrt(2))
 L = 16
-@printf("L = %d, T_c = %.4f\n", L, Tc)
-@printf("%6s %18s %18s %16s %8s\n", "T", "E/N", "|M|/N", "C", "τ_E")
+println("L = ", L, ", T_c = ", fix(Tc, 4))
+println("    T     E/N                |M|/N             C                τ_E")
 results = []
 for T in (1.5, 2.0, 2.2, 2.269, 2.35, 2.5, 3.0, 3.5)
     r = simulate(L, T)
     push!(results, (T, r))
-    @printf("%6.3f %10.4f ± %.4f %10.4f ± %.4f %9.3f ± %.3f %8.1f\n", T, r.e, r.de, r.m, r.dm, r.C, r.dC, r.τ)
+    println(rpad(T, 7), rpad(fix(r.e, 4), 8), "± ", rpad(fix(r.de, 4), 8), rpad(fix(r.m, 4), 7), "± ", rpad(fix(r.dm, 4), 8),
+            rpad(fix(r.C, 3), 6), "± ", rpad(fix(r.dC, 3), 8), fix(r.τ, 1))
 end
 Tpk, rpk = results[argmax([r.C for (T, r) in results])]
-@printf("\nspecific heat peak among these temperatures: T = %.3f (C = %.2f)\n", Tpk, rpk.C)
+println("\nspecific heat peak among these temperatures: T = ", Tpk, " (C = ", fix(rpk.C, 2), ")")
 rc = simulate(L, Tc; rng=Xoshiro(99))
-@printf("E/N at T_c: %.4f ± %.4f  (infinite lattice: %.4f; finite-size corrections are O(1/L))\n", rc.e, rc.de, -sqrt(2))
-@printf("independent run with another seed agrees: |ΔE/N| = %.4f vs combined error %.4f\n",
-        abs(rc.e - results[4][2].e), hypot(rc.de, results[4][2].de))
+println("E/N at T_c: ", fix(rc.e, 4), " ± ", fix(rc.de, 4), "  (infinite lattice: ", fix(-sqrt(2), 4), "; finite-size corrections are O(1/L))")
+println("independent run with another seed agrees: |ΔE/N| = ", fix(abs(rc.e - results[4][2].e), 4),
+        " vs combined error ", fix(hypot(rc.de, results[4][2].de), 4))
 ```
 
 **Results.** At T = 1.5 the lattice is almost fully magnetised (|M|/N ≈ 0.99) and E/N ≈ −1.95, close to the ground-state value −2. Above T_c the magnetisation collapses toward zero (it isn't exactly zero on a finite lattice, because |M| fluctuates) and the energy rises toward 0. The specific heat peaks near T ≈ 2.27–2.35: on a finite lattice the divergence of the infinite system becomes a finite, slightly shifted peak that sharpens as L grows. At T_c the energy per spin is about −1.45, a little below −√2, consistent with the O(1/L) finite-size correction; two runs with different seeds agree within their error bars. The autocorrelation times are 2–5 sweeps away from T_c but grow to 10–20 sweeps near it: **critical slowing down**. The naive error bars there would be too small by a factor of 4 to 6.

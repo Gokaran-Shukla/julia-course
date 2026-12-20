@@ -416,7 +416,9 @@ For small angles K → π/2 and T → 2π/ω₀. Write the integral yourself and
 
 :::answer Full solution with line-by-line explanation
 ```julia
-using LinearAlgebra, Printf
+using LinearAlgebra
+fix(x, d) = round(x; digits=d)          # fixed decimals, for printing
+sig(x, d) = round(x; sigdigits=d)       # significant digits
 
 # ---- quadrature rules from this module ----
 function simpson(f, a, b, n)
@@ -450,21 +452,21 @@ end
 K_agm(k) = π / (2 * agm(one(k), sqrt(1 - k^2)))
 
 println("K(k) by three methods (reference: AGM)")
-@printf("%8s %20s %12s %12s\n", "θ₀", "K (AGM)", "Simpson err", "Gauss err")
+println("    θ₀     K (AGM)               Simpson err   Gauss err")
 for θdeg in (10, 60, 120, 170, 179)
     k = sin(deg2rad(θdeg) / 2)
     ref = K_agm(k)
-    @printf("%7d° %20.15f %12.2e %12.2e\n", θdeg, ref, abs(K_simpson(k) - ref), abs(K_gauss(k) - ref))
+    println(lpad(θdeg, 6), "°   ", rpad(fix(ref, 15), 20), "  ", rpad(sig(abs(K_simpson(k) - ref), 3), 12), "  ", sig(abs(K_gauss(k) - ref), 3))
 end
 
 # ---- period ratio T/T₀ = (2/π) K(sin(θ₀/2)) ----
 ratio(θ) = 2 / π * K_agm(sin(θ / 2))
 series(θ) = 1 + θ^2 / 16 + 11θ^4 / 3072
 println("\nperiod relative to the small-angle value")
-@printf("%8s %12s %12s %10s\n", "θ₀", "T/T₀", "series", "series err")
+println("    θ₀     T/T₀        series      series err")
 for θdeg in (10, 30, 60, 90, 120, 150, 179)
     θ = deg2rad(θdeg)
-    @printf("%7d° %12.6f %12.6f %10.2e\n", θdeg, ratio(θ), series(θ), abs(series(θ) - ratio(θ)))
+    println(lpad(θdeg, 6), "°   ", rpad(fix(ratio(θ), 6), 10), "  ", rpad(fix(series(θ), 6), 10), "  ", sig(abs(series(θ) - ratio(θ)), 3))
 end
 
 # ---- the amplitude with a 10 % longer period ----
@@ -490,16 +492,17 @@ end
 g(θ) = ratio(θ) - 1.1
 dg(θ) = imag(g(θ + im * 1e-20)) / 1e-20         # complex-step derivative of the whole chain
 θstar, its = safe_newton(g, dg, 0.1, 3.0)
-@printf("\nT = 1.1 T₀ at θ₀ = %.10f rad = %.6f°  (%d iterations, check: %.15f)\n",
-        θstar, rad2deg(θstar), its, ratio(θstar))
-@printf("complex-step derivative there: %.12f, central difference: %.12f\n",
-        dg(θstar), (g(θstar + 1e-5) - g(θstar - 1e-5)) / 2e-5)
+println("\nT = 1.1 T₀ at θ₀ = ", fix(θstar, 10), " rad = ", fix(rad2deg(θstar), 6), "°  (", its,
+        " iterations, check: ", ratio(θstar), ")")
+println("complex-step derivative there: ", fix(dg(θstar), 12), ", central difference: ",
+        fix((g(θstar + 1e-5) - g(θstar - 1e-5)) / 2e-5, 12))
 
 # ---- why θ₀ → 180° is hard ----
 println("\nnear the top: K(k) ~ ln(4/k′) with k′ = cos(θ₀/2)")
 for θdeg in (179.0, 179.9, 179.99)
     θ = deg2rad(θdeg); k = sin(θ / 2); kp = cos(θ / 2)
-    @printf("θ₀ = %7.2f°  K = %.8f   ln(4/k′) = %.8f   Gauss error %.1e\n", θdeg, K_agm(k), log(4 / kp), abs(K_gauss(k) - K_agm(k)))
+    println("θ₀ = ", rpad(θdeg, 6), "°  K = ", rpad(fix(K_agm(k), 8), 11), "  ln(4/k′) = ", rpad(fix(log(4 / kp), 8), 11),
+            "  Gauss error ", sig(abs(K_gauss(k) - K_agm(k)), 2))
 end
 ```
 
