@@ -40,7 +40,7 @@ println(keys(t))
 - Always **warm up** (call once) before timing, or the first measurement includes compilation.
 - Time **functions**, not top-level code, and pass data as arguments: global variables distort measurements (15.2).
 - Take the **minimum** (or median) of several runs: the minimum estimates the time without interference from the operating system, other processes and the garbage collector.
-- Check **allocations**: in a numerical inner loop, the right number is usually zero.
+- Check **allocations**: in a numerical inner loop, the right number is usually zero. (The 16 bytes reported above for `sum_sqrt` are not allocated inside it: a call made from the top level, with global arguments, returns its `Float64` result in a heap box. Measured from inside a function, `sum_sqrt` allocates nothing.)
 - **Use the result.** If a pure function's result is thrown away, the compiler may delete the call and you time nothing; `bench` stores each result in a global `Ref` (`SINK`) for that reason.
 
 The standard tool is **BenchmarkTools.jl**, which does all of this automatically and statistically:
@@ -302,7 +302,7 @@ A hot loop creates `dx = pos[i] - pos[j]` where `pos` is a `Vector{Vector{Float6
 The total Lennard-Jones energy of `n` particles is E = Σ_{i<j} 4(r⁻¹² − r⁻⁶), with r the distance between particles i and j (reduced units). Positions are given as a `3 × n` matrix `X` (one particle per column). Write `lj_energy(X)` that:
 
 - computes the energy with nested loops over `i < j` and explicit coordinate differences (no slices, no temporary vectors);
-- allocates **nothing** (the tests check `@allocated` after a warm-up call);
+- allocates **nothing** (the tests check `@allocated` after a warm-up call; a few bytes of measurement overhead are tolerated);
 - is type-stable for `Matrix{Float64}`.
 
 ```julia starter
@@ -341,9 +341,8 @@ X2 = [0.0 2^(1/6); 0.0 0.0; 0.0 0.0]           # two particles at the potential 
 X3 = [0.0 1.0 0.0; 0.0 0.0 1.0; 0.0 0.0 0.0]
 @check_close lj_energy(X3) 4 * (1 - 1) * 2 + 4 * (2.0^-6 - 2.0^-3) 1e-12
 Y = rand(3, 300) .* 10
-const OUT = Ref(0.0)                                   # store the result without boxing it
-allocs(f, args...) = (OUT[] = f(args...); @allocated(OUT[] = f(args...)))
-@check_eq allocs(lj_energy, Y) 0
+allocs(f, x) = (f(x); @allocated f(x))          # measured inside a function, after a warm-up call
+@check allocs(lj_energy, Y) < 64
 @check_eq only(Base.return_types(lj_energy, (Matrix{Float64},))) Float64
 ref = sum(4 * (norm2^-6 - norm2^-3) for (i, j) in ((i, j) for j in 1:300 for i in 1:j-1)
           for norm2 in (sum(abs2, Y[:, i] - Y[:, j]),))

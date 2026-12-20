@@ -214,13 +214,12 @@ end
 corners(x, y, h) = ntuple(k -> (x + h * ((k - 1) & 1), y + h * ((k - 1) >> 1)), 4)
 
 X = rand(3, 200); D = zeros(200, 200)
-pairwise_dist!(D, X)
-println("pairwise_dist! allocations: ", @allocated(pairwise_dist!(D, X)))
+allocs(f, a, b) = (f(a, b); @allocated f(a, b))      # measure inside a function, after a warm-up
+println("pairwise_dist! allocations: ", allocs(pairwise_dist!, D, X))
 ws = Workspace(Float64[])
 smoothed_max!(ws, rand(1000))
-y = rand(1000)
-println("smoothed_max! allocations (warm buffer): ", @allocated(smoothed_max!(ws, y)))
-println(corners(0.0, 0.0, 1.0), " allocations: ", @allocated(corners(0.0, 0.0, 1.0)))
+println("smoothed_max! allocations (warm buffer): ", allocs(smoothed_max!, ws, rand(1000)))
+println(corners(0.0, 0.0, 1.0))
 ```
 
 Workspaces like this are how numerical libraries (linear solvers, ODE integrators, optimisers) avoid allocating at each iteration: the caller creates the workspace once, and every iteration reuses it.
@@ -272,6 +271,15 @@ end
 
 Every run adds the same 4 million numbers. With stride 1 each cache line is fully used and the hardware prefetcher streams data ahead; as the stride grows past 8, each access needs its own cache line and the time rises severalfold. This is the column-major rule of Module 6 in numbers, and the reason for **cache blocking**: processing a large problem in tiles small enough to stay in cache (the subject of the first exercise).
 
+:::quiz single
+A loop reads every element of a 100 MB `Vector{Float64}` once, in order, and a second loop reads the same elements with a stride of 16. Roughly how many cache lines does each loop load from main memory?
+- [ ] the same number: each loop reads every element once
+- [x] the sequential loop loads each line once (about 1.6 million lines); the strided loop loads a line for almost every element (about 13 million)
+- [ ] the strided loop loads fewer lines because it skips elements
+- [ ] neither loads lines: the data stay in the L1 cache
+> A 64-byte line holds 8 `Float64`s. In order, each line is loaded once and all 8 values are used. With stride 16, consecutive accesses are 128 bytes apart, and by the time the loop returns to a line for its other values the line has long been evicted from cache (100 MB doesn't fit), so nearly every one of the 13 million accesses misses. Same work, up to 8 times the memory traffic.
+:::
+
 ## Exercises
 
 :::exercise A cache-blocked transpose
@@ -317,7 +325,7 @@ B = zeros(53, 37)
 @check transpose_blocked!(B, A, 16) === B
 @check_throws DimensionMismatch transpose_blocked!(zeros(37, 53), A, 8)
 @check_throws DimensionMismatch transpose_naive!(zeros(5, 5), A)
-M = rand(2048, 2048); T = similar(M)
+M = rand(1024, 1024); T = similar(M)
 transpose_naive!(T, M); transpose_blocked!(T, M, 32)
 tn = minimum(@elapsed(transpose_naive!(T, M)) for _ in 1:3)
 tb = minimum(@elapsed(transpose_blocked!(T, M, 32)) for _ in 1:3)
@@ -326,7 +334,7 @@ println("naive ", round(tn * 1e3; digits=1), " ms, blocked ", round(tb * 1e3; di
 check_done()
 ```
 
-**Line by line.** In the naive version `A` is read in memory order, but consecutive writes to `B[j, i]` with `i` changing are `size(B, 1)` elements apart, so each write touches a different cache line; for a 2048 × 2048 matrix the destination lines are evicted before they can be reused. The blocked version visits the matrix in `bs × bs` tiles (`1:bs:n` gives each tile's first index; `min(… , n)` handles the ragged last tiles). A 32 × 32 tile of `Float64` is 8 KB for the source and 8 KB for the destination, which fits in the L1 cache, so each destination line is filled completely while it is cached. The tests check correctness for block sizes that don't divide the dimensions, a block size larger than the matrix, and the degenerate `bs = 1`; the timing typically shows a 2–4× gain for the blocked version on large matrices. Base's `permutedims` and `transpose!` use a similar blocked algorithm.
+**Line by line.** In the naive version `A` is read in memory order, but consecutive writes to `B[j, i]` with `i` changing are `size(B, 1)` elements apart, so each write touches a different cache line; for a 2048 × 2048 matrix the destination lines are evicted before they can be reused. The blocked version visits the matrix in `bs × bs` tiles (`1:bs:n` gives each tile's first index; `min(… , n)` handles the ragged last tiles). A 32 × 32 tile of `Float64` is 8 KB for the source and 8 KB for the destination, which fits in the L1 cache, so each destination line is filled completely while it is cached. (The test uses a 1024 × 1024 matrix to stay within the online runner's memory limit; try 4096 × 4096 on your own machine, where the difference is larger.) The tests check correctness for block sizes that don't divide the dimensions, a block size larger than the matrix, and the degenerate `bs = 1`; the timing typically shows a 2–4× gain for the blocked version on large matrices. Base's `permutedims` and `transpose!` use a similar blocked algorithm.
 :::
 
 :::exercise An allocation-free ring buffer
@@ -541,7 +549,7 @@ end
 
 **Welford's algorithm.** The textbook formula var = (Σx² − n x̄²)/(n − 1) subtracts two huge, nearly equal numbers and loses most of its digits for large n (catastrophic cancellation, Module 2). Welford's update keeps the running mean and the running sum of squared deviations `m2`, each updated with quantities of normal size, and is accurate in one pass. The comparison with `Statistics.var` on the 2-million-value stream agrees to about 12 digits.
 
-**Constant memory.** The streaming version allocates one 100 000-element buffer, reused for every chunk (`next_chunk!` fills it in place with `randn!` and a fused broadcast), plus a fixed-size state object of about 10 KiB. Twenty million values pass through without ever existing at once. The naive version must hold every value and keeps reallocating as `append!` grows its vector: its memory grows linearly with the data, which is why it runs here on a ten times smaller stream.
+**Constant memory.** The streaming version allocates one 100 000-element buffer, reused for every chunk (`next_chunk!` fills it in place with `randn!` and a fused broadcast), plus a fixed-size state object of about 15 KiB. Twenty million values pass through without ever existing at once. The naive version must hold every value and keeps reallocating as `append!` grows its vector: its memory grows linearly with the data, which is why it runs here on a ten times smaller stream.
 
 **Histogram and reservoir.** Binning maps x to `1 + floor((x − lo)/(hi − lo) × nbins)`, with values outside the range counted separately rather than silently dropped. **Reservoir sampling** keeps a uniform random sample of fixed size from a stream of unknown length: the n-th value replaces a random reservoir slot with probability 1000/n, so at every moment each value seen so far is in the sample with equal probability.
 
