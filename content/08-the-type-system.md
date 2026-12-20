@@ -183,7 +183,7 @@ end
 println(fill_with(Float32, 3), " ", fill_with(Rational{Int}, 2), " ", fill_with(ComplexF64, 2))
 
 widen_sum(v::AbstractVector{T}) where {T<:Integer} = sum(widen, v)   # sum in a wider type
-println(widen_sum(Int8[100, 100, 100]), " vs ", sum(Int8[100, 100, 100]))
+println(widen_sum(Int8[100, 100, 100]), " vs ", reduce(+, Int8[100, 100, 100]), " (Int8 arithmetic wraps around)")
 ```
 
 - `where {T}` introduces `T`, which the method can use in its body: here `first_type` returns it.
@@ -346,7 +346,7 @@ p = Polynomial([1, 0, 3])
 @check_eq p(2) 13
 @check_eq p(0.5) 1.75
 @check_eq p(1//3) 4//3
-@check_eq p(im) -2 + 0im
+@check_eq p(im) (-2 + 0im)
 @check_eq degree(p) 2
 @check_eq degree(Polynomial([5, 0, 0])) 0
 @check_eq derivative(p).coeffs [0, 6]
@@ -513,7 +513,8 @@ println("height   = ", height)
 println("E_kin    = ", E_kin)
 println("E_pot    = ", E_pot, "  (at the top; E_kin there is ", mass * (v0 * cos(θ))^2 / 2, ")")
 println("power    = ", P)
-println("energy check: ", E_kin ≈ E_pot + mass * (v0 * cos(θ))^2 / 2 ? "conserved" : "broken",
+E_top = E_pot + mass * (v0 * cos(θ))^2 / 2
+println("energy check: ", isapprox(E_kin.value, E_top.value) ? "conserved" : "broken",
         "   speed from energy: ", sqrt(2E_kin / mass))
 println("dimensionless ratio range/height = ", range_ / height, " (", typeof(range_ / height), ")")
 println(typeof(g))
