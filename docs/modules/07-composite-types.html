@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Composite Types · Julia Mastery</title>
+<meta name="description" content="An interactive Julia course for science and engineering, from beginner to expert, with tutorials, diagrams and step-by-step memory visualizations, single- and multiple-answer quizzes and an auto-graded exercise for every concept, and an ambitious project after every module, all with line-by-line solutions. Readers run Julia in the browser. Similar to an online textbook or tutorial site.">
+<meta name="description" content="Julia for science and engineering, from first program to expert: multiple dispatch, types, performance, numerics and parallel computing">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232856b6'/><text x='50' y='72' font-size='44' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>jl</text></svg>">
+<script>try{var t=localStorage.getItem('cxx-theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/pygments.css">
+
+</head>
+<body data-page="module" data-root="../">
+<div class="progress-bar" id="readbar"></div>
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" aria-label="Open navigation">☰</button>
+  <a class="brand" href="../index.html"><span class="logo">jl</span> <span>Julia Mastery</span></a>
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="Search the course…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+  <nav class="top-links">
+    <a href="../playground.html">Playground</a>
+    <a href="../arena.html">Practice Arena</a>
+    <a href="../progress.html">Progress</a>
+  </nav>
+  <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><div class="side-head">Course modules</div><ol class="modlist"><li class="side-part">Part I · Foundations</li><li class=""><a href="../modules/01-how-julia-works.html" data-mod="01-how-julia-works"><span class="mnum">1</span><span class="mtitle">How Julia Works</span><span class="mprog" data-mod="01-how-julia-works"></span></a></li><li class=""><a href="../modules/02-numbers-types-variables.html" data-mod="02-numbers-types-variables"><span class="mnum">2</span><span class="mtitle">Numbers, Types and Variables</span><span class="mprog" data-mod="02-numbers-types-variables"></span></a></li><li class=""><a href="../modules/03-control-flow-and-functions.html" data-mod="03-control-flow-and-functions"><span class="mnum">3</span><span class="mtitle">Control Flow and Functions</span><span class="mprog" data-mod="03-control-flow-and-functions"></span></a></li><li class=""><a href="../modules/04-strings-and-text.html" data-mod="04-strings-and-text"><span class="mnum">4</span><span class="mtitle">Strings and Text</span><span class="mprog" data-mod="04-strings-and-text"></span></a></li><li class=""><a href="../modules/05-collections.html" data-mod="05-collections"><span class="mnum">5</span><span class="mtitle">Collections: Arrays, Tuples, Dictionaries and Sets</span><span class="mprog" data-mod="05-collections"></span></a></li><li class=""><a href="../modules/06-arrays-in-depth.html" data-mod="06-arrays-in-depth"><span class="mnum">6</span><span class="mtitle">Arrays in Depth</span><span class="mprog" data-mod="06-arrays-in-depth"></span></a></li><li class="side-part">Part II · The Julia Way</li><li class="active"><a href="../modules/07-composite-types.html" data-mod="07-composite-types"><span class="mnum">7</span><span class="mtitle">Composite Types</span><span class="mprog" data-mod="07-composite-types"></span></a></li></ol><div class="side-foot"><a href="../index.html#plan">Study plan</a> · <a href="../cheatsheet.html">Cheat sheet</a></div></aside>
+  <main class="content" id="main">
+<article class="module" data-module="07-composite-types">
+  <div class="module-hero">
+    <div class="kicker">Module 07 <span class="pill focus">★★★ Core</span><span class="pill">⏱ 9 h</span><span class="pill">1 quiz</span><span class="pill">2 exercises</span><span class="pill">1 memory diagram</span></div>
+    <h1>Composite Types</h1>
+    <p class="lede">Defining your own types with struct; fields, field types and immutability; mutable struct and when to use it; equality and identity for user types (== versus ===, and why two equal-looking mutable objects are not ==); concrete versus abstract field types and their cost; constructors (default, outer convenience constructors, inner constructors that enforce invariants with new, @kwdef for keyword constructors and defaults); custom printing with show; updating immutable values; memory layout (isbits types stored inline, mutable objects referenced). Project: an ASCII ray tracer built from Vec3, Ray, Sphere, Light and Camera types.</p>
+    <div class="mod-score" data-mod="07-composite-types"></div>
+  </div>
+  <details class="toc" open><summary>In this module</summary><ol><li><a href="#7-1-structs">7.1 Structs</a></li><li><a href="#7-2-mutable-structs">7.2 Mutable structs</a></li><li><a href="#7-3-field-types-and-performance">7.3 Field types and performance</a></li><li><a href="#7-4-constructors">7.4 Constructors</a></li><li><a href="#7-5-custom-printing">7.5 Custom printing</a></li><li><a href="#7-6-updating-immutable-values">7.6 Updating immutable values</a></li><li><a href="#7-7-memory-layout">7.7 Memory layout</a></li><li><a href="#exercises">Exercises</a></li><li><a href="#challenge-questions">Challenge questions</a></li><li><a href="#module-project-an-ascii-ray-tracer">Module project: an ASCII ray tracer</a></li></ol></details>
+  <p>So far all data has been numbers, strings and built-in collections. Real programs model <em>things</em>: particles, atoms, matrices with structure, measurements with units, simulation states. A <strong>composite type</strong> (a <code>struct</code>) groups named fields into a new type. Julia's structs are the foundation of everything in Part II: you define the data with a struct, and the behaviour with functions that <strong>dispatch</strong> on its type (Module 9). Unlike classes in Python, C++ or Java, Julia structs contain <strong>only data</strong>; methods live outside them.</p>
+<h2 id="7-1-structs"><a class="anchor" href="#7-1-structs">#</a>7.1 Structs</h2>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span> <span class="kt">Point</span>
+</span><span class="ln"><span class="w">    </span><span class="n">x</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="w">    </span><span class="n">y</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Point</span><span class="p">(</span><span class="mf">3.0</span><span class="p">,</span><span class="w"> </span><span class="mf">4.0</span><span class="p">)</span><span class="w">                  </span><span class="c"># the default constructor takes the fields in order</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="s">"  "</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="o">.</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="s">"  "</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="o">.</span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="s">"  "</span><span class="p">,</span><span class="w"> </span><span class="n">typeof</span><span class="p">(</span><span class="n">p</span><span class="p">))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">fieldnames</span><span class="p">(</span><span class="n">Point</span><span class="p">),</span><span class="w"> </span><span class="s">"  "</span><span class="p">,</span><span class="w"> </span><span class="n">fieldtypes</span><span class="p">(</span><span class="n">Point</span><span class="p">))</span>
+</span><span class="ln"><span class="n">distance</span><span class="p">(</span><span class="n">a</span><span class="o">::</span><span class="kt">Point</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="o">::</span><span class="kt">Point</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sqrt</span><span class="p">((</span><span class="n">a</span><span class="o">.</span><span class="n">x</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="o">.</span><span class="n">x</span><span class="p">)</span><span class="o">^</span><span class="mi">2</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">y</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="o">.</span><span class="n">y</span><span class="p">)</span><span class="o">^</span><span class="mi">2</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">distance</span><span class="p">(</span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="n">Point</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)))</span><span class="w">    </span><span class="c"># 0 and 0 are converted to Float64 automatically</span>
+</span><span class="ln"><span class="n">q</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Point</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>struct Point
+    x::Float64
+    y::Float64
+end
+
+p = Point(3.0, 4.0)                  # the default constructor takes the fields in order
+println(p, &quot;  &quot;, p.x, &quot;  &quot;, p.y, &quot;  &quot;, typeof(p))
+println(fieldnames(Point), &quot;  &quot;, fieldtypes(Point))
+distance(a::Point, b::Point) = sqrt((a.x - b.x)^2 + (a.y - b.y)^2)
+println(distance(p, Point(0, 0)))    # 0 and 0 are converted to Float64 automatically
+q = Point(1, 2)
+println(q)</textarea></div>
+<ul>
+<li><code>struct Name … end</code> defines a type with named, typed fields. By convention type names are <code>CamelCase</code>.</li>
+<li>The <strong>default constructor</strong> <code>Point(x, y)</code> takes the fields in order and <strong>converts</strong> each argument to the declared field type, so <code>Point(0, 0)</code> stores two <code>Float64</code> zeros.</li>
+<li>Field access is <code>p.x</code>. Functions that work on points are defined <em>outside</em> the struct, with type annotations (<code>a::Point</code>) that make them apply only to points.</li>
+</ul>
+<p>A struct is <strong>immutable</strong> by default: once created, its fields can't change.</p>
+<div class="code runnable" data-lang="julia" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">Julia · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span> <span class="kt">Point</span>
+</span><span class="ln"><span class="w">    </span><span class="n">x</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="w">    </span><span class="n">y</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Point</span><span class="p">(</span><span class="mf">3.0</span><span class="p">,</span><span class="w"> </span><span class="mf">4.0</span><span class="p">)</span>
+</span><span class="ln"><span class="n">p</span><span class="o">.</span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">10.0</span>
+</span></code></pre><textarea class="raw" hidden>struct Point
+    x::Float64
+    y::Float64
+end
+p = Point(3.0, 4.0)
+p.x = 10.0</textarea></div>
+<p>To "change" an immutable value you create a new one: <code>p = Point(10.0, p.y)</code>. This sounds wasteful but is usually free: small immutable structs live in registers or directly inside arrays, are never shared, and can't be modified behind your back, which makes them safe and fast. <strong>Make structs immutable unless you have a good reason not to.</strong></p>
+<h2 id="7-2-mutable-structs"><a class="anchor" href="#7-2-mutable-structs">#</a>7.2 Mutable structs</h2>
+<p>When an object's state genuinely evolves over time and is shared between parts of a program (a simulation's state, a bank account, a buffer with a write position), use <code>mutable struct</code>:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">mutable</span><span class="w"> </span><span class="k">struct</span> <span class="kt">Counter</span>
+</span><span class="ln"><span class="w">    </span><span class="n">name</span><span class="o">::</span><span class="kt">String</span>
+</span><span class="ln"><span class="w">    </span><span class="n">count</span><span class="o">::</span><span class="kt">Int</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Counter</span><span class="p">(</span><span class="s">"clicks"</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+</span><span class="ln"><span class="n">c</span><span class="o">.</span><span class="n">count</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span>
+</span><span class="ln"><span class="n">c</span><span class="o">.</span><span class="n">count</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+</span><span class="ln"><span class="n">d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">c</span><span class="w">                          </span><span class="c"># a second name for the same object</span>
+</span><span class="ln"><span class="n">d</span><span class="o">.</span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">count</span><span class="p">)</span><span class="w">               </span><span class="c"># 100: c and d are the same object</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">reset!</span><span class="p">(</span><span class="n">c</span><span class="o">::</span><span class="kt">Counter</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">c</span><span class="o">.</span><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">c</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">reset!</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>mutable struct Counter
+    name::String
+    count::Int
+end
+
+c = Counter(&quot;clicks&quot;, 0)
+c.count += 1
+c.count += 1
+println(c)
+d = c                          # a second name for the same object
+d.count = 100
+println(c.count)               # 100: c and d are the same object
+
+function reset!(c::Counter)
+    c.count = 0
+    return c
+end
+reset!(c)
+println(d)</textarea></div>
+<p>Mutable objects are allocated on the heap and referred to by reference, exactly like arrays: assignment shares, and functions can modify them (hence <code>reset!</code> with a <code>!</code>). A single field of a mutable struct can be declared <code>const</code> (Julia 1.8+) to make just that field unchangeable: <code>mutable struct Account; const id::Int; balance::Float64; end</code>.</p>
+<h3 id="equality-and-identity"><a class="anchor" href="#equality-and-identity">#</a>Equality and identity</h3>
+<p>For your own types, <code>==</code> defaults to <code>===</code> (identity). For <strong>immutable</strong> structs, <code>===</code> compares the field values, so equal-looking values are equal. For <strong>mutable</strong> structs, <code>===</code> means "the same object in memory", so two separately created objects with identical contents are <strong>not</strong> <code>==</code>:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span> <span class="kt">ImmPoint</span>
+</span><span class="ln"><span class="w">    </span><span class="n">x</span><span class="o">::</span><span class="kt">Int</span>
+</span><span class="ln"><span class="w">    </span><span class="n">y</span><span class="o">::</span><span class="kt">Int</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">mutable</span><span class="w"> </span><span class="k">struct</span> <span class="kt">MutPoint</span>
+</span><span class="ln"><span class="w">    </span><span class="n">x</span><span class="o">::</span><span class="kt">Int</span>
+</span><span class="ln"><span class="w">    </span><span class="n">y</span><span class="o">::</span><span class="kt">Int</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">ImmPoint</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">ImmPoint</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="s">"  "</span><span class="p">,</span><span class="w"> </span><span class="n">ImmPoint</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="n">ImmPoint</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">))</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">MutPoint</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">MutPoint</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="s">"  "</span><span class="p">,</span><span class="w"> </span><span class="n">MutPoint</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="n">MutPoint</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">))</span>
+</span><span class="ln"><span class="n">m</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MutPoint</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">m</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">m</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">Base</span><span class="o">.:</span><span class="p">(</span><span class="o">==</span><span class="p">)(</span><span class="n">a</span><span class="o">::</span><span class="kt">MutPoint</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="o">::</span><span class="kt">MutPoint</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">x</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">b</span><span class="o">.</span><span class="n">x</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">y</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">b</span><span class="o">.</span><span class="n">y</span><span class="w">   </span><span class="c"># define equality by value</span>
+</span><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="n">hash</span><span class="p">(</span><span class="n">p</span><span class="o">::</span><span class="kt">MutPoint</span><span class="p">,</span><span class="w"> </span><span class="n">h</span><span class="o">::</span><span class="kt">UInt</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hash</span><span class="p">((</span><span class="n">p</span><span class="o">.</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="o">.</span><span class="n">y</span><span class="p">),</span><span class="w"> </span><span class="n">h</span><span class="p">)</span><span class="w">              </span><span class="c"># keep hash consistent with ==</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">MutPoint</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">MutPoint</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="s">"  "</span><span class="p">,</span><span class="w"> </span><span class="n">MutPoint</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">[</span><span class="n">MutPoint</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)])</span>
+</span></code></pre><textarea class="raw" hidden>struct ImmPoint
+    x::Int
+    y::Int
+end
+mutable struct MutPoint
+    x::Int
+    y::Int
+end
+println(ImmPoint(1, 2) == ImmPoint(1, 2), &quot;  &quot;, ImmPoint(1, 2) === ImmPoint(1, 2))
+println(MutPoint(1, 2) == MutPoint(1, 2), &quot;  &quot;, MutPoint(1, 2) === MutPoint(1, 2))
+m = MutPoint(1, 2)
+println(m == m)
+
+Base.:(==)(a::MutPoint, b::MutPoint) = a.x == b.x &amp;&amp; a.y == b.y   # define equality by value
+Base.hash(p::MutPoint, h::UInt) = hash((p.x, p.y), h)              # keep hash consistent with ==
+println(MutPoint(1, 2) == MutPoint(1, 2), &quot;  &quot;, MutPoint(1, 2) in [MutPoint(1, 2)])</textarea></div>
+<p>To give a mutable type value semantics, add a method to <code>==</code> (and to <code>hash</code>, so that the type works correctly as a dictionary key or in a <code>Set</code>). Adding methods to functions such as <code>Base.:(==)</code> is ordinary multiple dispatch, covered in Module 9.</p>
+<div class="quiz" data-qid="07-composite-types-q1" data-type="multi"><div class="quiz-head"><span class="quiz-tag">Quiz</span><span class="quiz-badge multi">Multiple answers — select all that apply</span></div><div class="quiz-q"><p>Given <code>struct A; v::Vector{Int}; end</code>, which statements are true? (Select all that apply.)</p></div><div class="opts"><label class="opt" data-correct="1"><input type="checkbox" name="07-composite-types-q1"><span class="opt-text"><code>a = A([1, 2]); a.v[1] = 10</code> is allowed</span></label><label class="opt" data-correct="0"><input type="checkbox" name="07-composite-types-q1"><span class="opt-text"><code>a = A([1, 2]); a.v = [3, 4]</code> is allowed</span></label><label class="opt" data-correct="1"><input type="checkbox" name="07-composite-types-q1"><span class="opt-text"><code>A([1, 2]) == A([1, 2])</code> is <code>false</code> by default</span></label><label class="opt" data-correct="0"><input type="checkbox" name="07-composite-types-q1"><span class="opt-text">declaring the struct <code>mutable</code> would make <code>A([1, 2]) == A([1, 2])</code> true</span></label></div><div class="quiz-actions"><button class="btn check">Check answer</button><button class="btn ghost retry" hidden>Try again</button><span class="verdict" aria-live="polite"></span></div><div class="explain" hidden><p>The struct is immutable, so its field <code>v</code> can't be rebound to a new array, but the array it refers to is itself mutable, so its elements can change. The default <code>==</code> is <code>===</code>, which for an immutable struct compares the fields with <code>===</code>; two separately created arrays are different objects, so the structs are not <code>==</code>. Making the struct mutable only makes identity stricter. Define <code>Base.:(==)</code> to compare contents.</p></div></div>
+<h2 id="7-3-field-types-and-performance"><a class="anchor" href="#7-3-field-types-and-performance">#</a>7.3 Field types and performance</h2>
+<p>Field types should be <strong>concrete</strong> (<code>Float64</code>, <code>Vector{Int}</code>, <code>String</code>), not abstract (<code>Real</code>, <code>AbstractVector</code>, <code>Any</code>), or left out (which means <code>Any</code>). With concrete field types, the compiler knows the exact layout and type of every field; with abstract ones, every access must look up the actual type at run time.</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span> <span class="kt">FastBox</span>
+</span><span class="ln"><span class="w">    </span><span class="n">x</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">struct</span> <span class="kt">SlowBox</span>
+</span><span class="ln"><span class="w">    </span><span class="n">x</span><span class="o">::</span><span class="kt">Real</span><span class="w">                 </span><span class="c"># abstract: could be any kind of real number</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">struct</span> <span class="kt">UntypedBox</span>
+</span><span class="ln"><span class="w">    </span><span class="n">x</span><span class="w">                       </span><span class="c"># no annotation means ::Any</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">total</span><span class="p">(</span><span class="n">boxes</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">boxes</span>
+</span><span class="ln"><span class="w">        </span><span class="n">s</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">b</span><span class="o">.</span><span class="n">x</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">s</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">fast</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">FastBox</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mf">1.0</span><span class="o">:</span><span class="mf">1e6</span><span class="p">]</span>
+</span><span class="ln"><span class="n">slow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">SlowBox</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mf">1.0</span><span class="o">:</span><span class="mf">1e6</span><span class="p">]</span>
+</span><span class="ln"><span class="n">untyped</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">UntypedBox</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mf">1.0</span><span class="o">:</span><span class="mf">1e6</span><span class="p">]</span>
+</span><span class="ln"><span class="k">for</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">(</span><span class="n">fast</span><span class="p">,</span><span class="w"> </span><span class="n">slow</span><span class="p">,</span><span class="w"> </span><span class="n">untyped</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">total</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nd">@elapsed</span><span class="w"> </span><span class="n">total</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">println</span><span class="p">(</span><span class="n">rpad</span><span class="p">(</span><span class="n">string</span><span class="p">(</span><span class="n">eltype</span><span class="p">(</span><span class="n">v</span><span class="p">)),</span><span class="w"> </span><span class="mi">11</span><span class="p">),</span><span class="w"> </span><span class="n">round</span><span class="p">(</span><span class="n">t</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1000</span><span class="p">;</span><span class="w"> </span><span class="n">digits</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="s">" ms   isbits: "</span><span class="p">,</span><span class="w"> </span><span class="n">isbitstype</span><span class="p">(</span><span class="n">eltype</span><span class="p">(</span><span class="n">v</span><span class="p">)))</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre><textarea class="raw" hidden>struct FastBox
+    x::Float64
+end
+struct SlowBox
+    x::Real                 # abstract: could be any kind of real number
+end
+struct UntypedBox
+    x                       # no annotation means ::Any
+end
+
+function total(boxes)
+    s = 0.0
+    for b in boxes
+        s += b.x
+    end
+    return s
+end
+
+fast = [FastBox(i) for i in 1.0:1e6]
+slow = [SlowBox(i) for i in 1.0:1e6]
+untyped = [UntypedBox(i) for i in 1.0:1e6]
+for v in (fast, slow, untyped)
+    total(v)
+    t = @elapsed total(v)
+    println(rpad(string(eltype(v)), 11), round(t * 1000; digits=2), &quot; ms   isbits: &quot;, isbitstype(eltype(v)))
+end</textarea></div>
+<p><code>FastBox</code> is an <strong>isbits</strong> type (plain data with no references), so a <code>Vector{FastBox}</code> stores the numbers inline and the loop is as fast as summing a <code>Vector{Float64}</code>. <code>SlowBox</code> and <code>UntypedBox</code> must store their field as a pointer to a boxed value, and every <code>b.x</code> involves a type check and a dynamic dispatch: much slower. When a field must be able to hold different types, make the struct <strong>parametric</strong> instead, <code>struct Box{T&lt;:Real}; x::T; end</code>, so that each concrete <code>T</code> gets its own fast layout (Module 8).</p>
+<h2 id="7-4-constructors"><a class="anchor" href="#7-4-constructors">#</a>7.4 Constructors</h2>
+<h3 id="outer-constructors"><a class="anchor" href="#outer-constructors">#</a>Outer constructors</h3>
+<p>An <strong>outer constructor</strong> is just another method of the type's name, defined outside the struct, usually for convenience:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span> <span class="kt">Particle</span>
+</span><span class="ln"><span class="w">    </span><span class="n">mass</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="w">    </span><span class="n">position</span><span class="o">::</span><span class="kt">NTuple</span><span class="p">{</span><span class="mi">3</span><span class="p">,</span><span class="kt">Float64</span><span class="p">}</span><span class="w">      </span><span class="c"># a tuple of exactly three Float64</span>
+</span><span class="ln"><span class="w">    </span><span class="n">velocity</span><span class="o">::</span><span class="kt">NTuple</span><span class="p">{</span><span class="mi">3</span><span class="p">,</span><span class="kt">Float64</span><span class="p">}</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">Particle</span><span class="p">(</span><span class="n">mass</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Particle</span><span class="p">(</span><span class="n">mass</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">))</span><span class="w">        </span><span class="c"># at rest at the origin</span>
+</span><span class="ln"><span class="n">Particle</span><span class="p">(</span><span class="n">mass</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">z</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Particle</span><span class="p">(</span><span class="n">mass</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">z</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">))</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">p1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Particle</span><span class="p">(</span><span class="mf">2.0</span><span class="p">)</span>
+</span><span class="ln"><span class="n">p2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Particle</span><span class="p">(</span><span class="mf">1.5</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">p1</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">p2</span><span class="o">.</span><span class="n">position</span><span class="p">,</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">p2</span><span class="o">.</span><span class="n">velocity</span><span class="p">)</span>
+</span><span class="ln"><span class="n">kinetic</span><span class="p">(</span><span class="n">p</span><span class="o">::</span><span class="kt">Particle</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="o">.</span><span class="n">mass</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">abs2</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="o">.</span><span class="n">velocity</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">kinetic</span><span class="p">(</span><span class="n">Particle</span><span class="p">(</span><span class="mf">2.0</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="mf">3.0</span><span class="p">,</span><span class="w"> </span><span class="mf">4.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">))))</span>
+</span></code></pre><textarea class="raw" hidden>struct Particle
+    mass::Float64
+    position::NTuple{3,Float64}      # a tuple of exactly three Float64
+    velocity::NTuple{3,Float64}
+end
+
+Particle(mass) = Particle(mass, (0.0, 0.0, 0.0), (0.0, 0.0, 0.0))        # at rest at the origin
+Particle(mass, x, y, z) = Particle(mass, (x, y, z), (0.0, 0.0, 0.0))
+
+p1 = Particle(2.0)
+p2 = Particle(1.5, 1, 2, 3)
+println(p1)
+println(p2.position, &quot; &quot;, p2.velocity)
+kinetic(p::Particle) = p.mass * sum(abs2, p.velocity) / 2
+println(kinetic(Particle(2.0, (0.0, 0.0, 0.0), (3.0, 4.0, 0.0))))</textarea></div>
+<h3 id="inner-constructors-and-invariants"><a class="anchor" href="#inner-constructors-and-invariants">#</a>Inner constructors and invariants</h3>
+<p>An <strong>inner constructor</strong>, written inside the struct, <em>replaces</em> the default constructor. It is the place to <strong>validate</strong> arguments and enforce <strong>invariants</strong>: properties every value of the type must satisfy. Inside it, the special function <code>new</code> creates the object:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span> <span class="kt">Interval</span>
+</span><span class="ln"><span class="w">    </span><span class="n">lo</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="w">    </span><span class="n">hi</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="w">    </span><span class="k">function</span><span class="w"> </span><span class="n">Interval</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span><span class="w"> </span><span class="n">hi</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">lo</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">hi</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">throw</span><span class="p">(</span><span class="kt">ArgumentError</span><span class="p">(</span><span class="s">"empty interval: lo = </span><span class="si">$lo</span><span class="s"> &gt; hi = </span><span class="si">$hi</span><span class="s">"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">new</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span><span class="w"> </span><span class="n">hi</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">width</span><span class="p">(</span><span class="n">i</span><span class="o">::</span><span class="kt">Interval</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="o">.</span><span class="n">hi</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">i</span><span class="o">.</span><span class="n">lo</span>
+</span><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="k">in</span><span class="p">(</span><span class="n">x</span><span class="o">::</span><span class="kt">Real</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="o">::</span><span class="kt">Interval</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">i</span><span class="o">.</span><span class="n">lo</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">i</span><span class="o">.</span><span class="n">hi</span><span class="w">       </span><span class="c"># makes `x in i` work</span>
+</span><span class="ln"><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Interval</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="s">"  width "</span><span class="p">,</span><span class="w"> </span><span class="n">width</span><span class="p">(</span><span class="n">i</span><span class="p">),</span><span class="w"> </span><span class="s">"  "</span><span class="p">,</span><span class="w"> </span><span class="mf">2.5</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">i</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>struct Interval
+    lo::Float64
+    hi::Float64
+    function Interval(lo, hi)
+        lo &lt;= hi || throw(ArgumentError(&quot;empty interval: lo = $lo &gt; hi = $hi&quot;))
+        return new(lo, hi)
+    end
+end
+
+width(i::Interval) = i.hi - i.lo
+Base.in(x::Real, i::Interval) = i.lo &lt;= x &lt;= i.hi       # makes `x in i` work
+i = Interval(1, 3)
+println(i, &quot;  width &quot;, width(i), &quot;  &quot;, 2.5 in i, &quot; &quot;, 4 in i)</textarea></div>
+<div class="code runnable" data-lang="julia" data-mode="error" data-flags=""><div class="code-head"><span class="code-label">Julia · fails on purpose</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span> <span class="kt">Interval</span>
+</span><span class="ln"><span class="w">    </span><span class="n">lo</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="w">    </span><span class="n">hi</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="w">    </span><span class="k">function</span><span class="w"> </span><span class="n">Interval</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span><span class="w"> </span><span class="n">hi</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="n">lo</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">hi</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">throw</span><span class="p">(</span><span class="kt">ArgumentError</span><span class="p">(</span><span class="s">"empty interval: lo = </span><span class="si">$lo</span><span class="s"> &gt; hi = </span><span class="si">$hi</span><span class="s">"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">new</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span><span class="w"> </span><span class="n">hi</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">Interval</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>struct Interval
+    lo::Float64
+    hi::Float64
+    function Interval(lo, hi)
+        lo &lt;= hi || throw(ArgumentError(&quot;empty interval: lo = $lo &gt; hi = $hi&quot;))
+        return new(lo, hi)
+    end
+end
+Interval(5, 2)</textarea></div>
+<p>Because the inner constructor is the <em>only</em> way to create an <code>Interval</code>, and the struct is immutable, <strong>every <code>Interval</code> in the program is guaranteed valid</strong>: functions receiving one never need to check <code>lo &lt;= hi</code> again. This is the main reason for inner constructors; for convenience methods, prefer outer constructors.</p>
+<h3 id="keyword-constructors-and-defaults-kwdef"><a class="anchor" href="#keyword-constructors-and-defaults-kwdef">#</a>Keyword constructors and defaults: @kwdef</h3>
+<p>Types with many fields, such as simulation parameters, are easier to construct by name with defaults. <code>Base.@kwdef</code> generates a keyword constructor:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="nd">@kwdef</span><span class="w"> </span><span class="k">struct</span> <span class="kt">SimulationParams</span>
+</span><span class="ln"><span class="w">    </span><span class="n">n_particles</span><span class="o">::</span><span class="kt">Int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1000</span>
+</span><span class="ln"><span class="w">    </span><span class="n">dt</span><span class="o">::</span><span class="kt">Float64</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1e-3</span>
+</span><span class="ln"><span class="w">    </span><span class="n">t_end</span><span class="o">::</span><span class="kt">Float64</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">10.0</span>
+</span><span class="ln"><span class="w">    </span><span class="n">temperature</span><span class="o">::</span><span class="kt">Float64</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">300.0</span>
+</span><span class="ln"><span class="w">    </span><span class="n">seed</span><span class="o">::</span><span class="kt">Int</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">42</span>
+</span><span class="ln"><span class="w">    </span><span class="n">integrator</span><span class="o">::</span><span class="kt">Symbol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ss">:verlet</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SimulationParams</span><span class="p">()</span><span class="w">                                   </span><span class="c"># all defaults</span>
+</span><span class="ln"><span class="n">q</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SimulationParams</span><span class="p">(</span><span class="n">temperature</span><span class="o">=</span><span class="mf">77.0</span><span class="p">,</span><span class="w"> </span><span class="n">dt</span><span class="o">=</span><span class="mf">5e-4</span><span class="p">)</span><span class="w">           </span><span class="c"># override some by name</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">n_particles</span><span class="p">,</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="o">.</span><span class="n">integrator</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">q</span><span class="o">.</span><span class="n">temperature</span><span class="p">,</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="o">.</span><span class="n">dt</span><span class="p">,</span><span class="w"> </span><span class="s">" steps: "</span><span class="p">,</span><span class="w"> </span><span class="n">round</span><span class="p">(</span><span class="kt">Int</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="o">.</span><span class="n">t_end</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">q</span><span class="o">.</span><span class="n">dt</span><span class="p">))</span>
+</span><span class="ln"><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SimulationParams</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mf">0.1</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">10.0</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="ss">:euler</span><span class="p">)</span><span class="w">        </span><span class="c"># the positional constructor still exists</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>Base.@kwdef struct SimulationParams
+    n_particles::Int = 1000
+    dt::Float64 = 1e-3
+    t_end::Float64 = 10.0
+    temperature::Float64 = 300.0
+    seed::Int = 42
+    integrator::Symbol = :verlet
+end
+
+p = SimulationParams()                                   # all defaults
+q = SimulationParams(temperature=77.0, dt=5e-4)           # override some by name
+println(p.n_particles, &quot; &quot;, p.integrator)
+println(q.temperature, &quot; &quot;, q.dt, &quot; steps: &quot;, round(Int, q.t_end / q.dt))
+r = SimulationParams(1, 0.1, 1.0, 10.0, 0, :euler)        # the positional constructor still exists
+println(r)</textarea></div>
+<h2 id="7-5-custom-printing"><a class="anchor" href="#7-5-custom-printing">#</a>7.5 Custom printing</h2>
+<p>By default a struct prints as <code>TypeName(field1, field2, …)</code>. To control how values appear, add a method to <code>Base.show</code>:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span> <span class="kt">Money</span>
+</span><span class="ln"><span class="w">    </span><span class="n">cents</span><span class="o">::</span><span class="kt">Int</span>
+</span><span class="ln"><span class="w">    </span><span class="n">currency</span><span class="o">::</span><span class="kt">Symbol</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">io</span><span class="o">::</span><span class="kt">IO</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="o">::</span><span class="kt">Money</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">print</span><span class="p">(</span><span class="n">io</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="o">.</span><span class="n">cents</span><span class="w"> </span><span class="o">÷</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="s">"."</span><span class="p">,</span><span class="w"> </span><span class="n">lpad</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">cents</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="sc">'0'</span><span class="p">),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="o">.</span><span class="n">currency</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Money</span><span class="p">(</span><span class="mi">1999</span><span class="p">,</span><span class="w"> </span><span class="ss">:EUR</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">price</span><span class="p">)</span><span class="w">                         </span><span class="c"># println calls show</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"total: </span><span class="si">$</span><span class="p">(</span><span class="n">Money</span><span class="p">(</span><span class="mi">250</span><span class="p">,</span><span class="w"> </span><span class="ss">:USD</span><span class="p">))</span><span class="s">"</span><span class="p">)</span><span class="w">  </span><span class="c"># so does interpolation</span>
+</span><span class="ln"><span class="n">println</span><span class="p">([</span><span class="n">Money</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="ss">:EUR</span><span class="p">),</span><span class="w"> </span><span class="n">Money</span><span class="p">(</span><span class="mi">12345</span><span class="p">,</span><span class="w"> </span><span class="ss">:EUR</span><span class="p">)])</span>
+</span></code></pre><textarea class="raw" hidden>struct Money
+    cents::Int
+    currency::Symbol
+end
+
+Base.show(io::IO, m::Money) = print(io, m.cents ÷ 100, &quot;.&quot;, lpad(m.cents % 100, 2, &#x27;0&#x27;), &quot; &quot;, m.currency)
+
+price = Money(1999, :EUR)
+println(price)                         # println calls show
+println(&quot;total: $(Money(250, :USD))&quot;)  # so does interpolation
+println([Money(5, :EUR), Money(12345, :EUR)])</textarea></div>
+<p><code>show(io, x)</code> should print a compact, one-line representation, ideally valid Julia code or something close to it. For a richer multi-line display in the REPL, also define the three-argument form <code>Base.show(io::IO, ::MIME"text/plain", x)</code>; the REPL and <code>display</code> use it when available.</p>
+<h2 id="7-6-updating-immutable-values"><a class="anchor" href="#7-6-updating-immutable-values">#</a>7.6 Updating immutable values</h2>
+<p>Since immutable structs can't be modified, updates create new values. For a handful of fields, call the constructor; for many fields, a small helper keeps the code readable:</p>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span> <span class="kt">State</span>
+</span><span class="ln"><span class="w">    </span><span class="n">t</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="w">    </span><span class="n">x</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="w">    </span><span class="n">v</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">advance</span><span class="p">(</span><span class="n">s</span><span class="o">::</span><span class="kt">State</span><span class="p">,</span><span class="w"> </span><span class="n">dt</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="o">.</span><span class="n">v</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">dt</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">State</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">t</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">dt</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="o">.</span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">dt</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">)</span><span class="w">       </span><span class="c"># a brand-new State</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">State</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">10.0</span><span class="p">)</span>
+</span><span class="ln"><span class="k">for</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="mi">3</span>
+</span><span class="ln"><span class="w">    </span><span class="k">global</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">advance</span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="mf">0.1</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mf">9.81</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">with</span><span class="p">(</span><span class="n">s</span><span class="o">::</span><span class="kt">State</span><span class="p">;</span><span class="w"> </span><span class="n">t</span><span class="o">=</span><span class="n">s</span><span class="o">.</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="o">=</span><span class="n">s</span><span class="o">.</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="o">=</span><span class="n">s</span><span class="o">.</span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">State</span><span class="p">(</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">)</span><span class="w">   </span><span class="c"># copy with some fields changed</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">with</span><span class="p">(</span><span class="n">s</span><span class="p">;</span><span class="w"> </span><span class="n">v</span><span class="o">=</span><span class="mf">0.0</span><span class="p">))</span>
+</span></code></pre><textarea class="raw" hidden>struct State
+    t::Float64
+    x::Float64
+    v::Float64
+end
+
+function advance(s::State, dt, a)
+    v = s.v + a * dt
+    return State(s.t + dt, s.x + v * dt, v)       # a brand-new State
+end
+
+s = State(0.0, 0.0, 10.0)
+for _ in 1:3
+    global s = advance(s, 0.1, -9.81)
+end
+println(s)
+
+with(s::State; t=s.t, x=s.x, v=s.v) = State(t, x, v)   # copy with some fields changed
+println(with(s; v=0.0))</textarea></div>
+<p>The package <strong>Accessors.jl</strong> generalises <code>with</code>: <code>@set s.v = 0.0</code> returns a copy of <code>s</code> with one field changed, even in nested structs. Working with immutable values like this makes code easier to reason about (a value never changes once you have it), and the compiler keeps such small structs in registers, so it is not slower than mutation.</p>
+<h2 id="7-7-memory-layout"><a class="anchor" href="#7-7-memory-layout">#</a>7.7 Memory layout</h2>
+<p>Whether a type is immutable and contains only plain data decides how it is stored, and this has large performance effects:</p>
+<div class="memviz" data-title="An array of an isbits struct stores the fields inline; an array of mutable structs stores references"><script type="application/json">{"code": ["struct P; x::Float64; y::Float64; end", "mutable struct M; x::Float64; y::Float64; end", "ps = [P(1, 2), P(3, 4)]", "ms = [M(1, 2), M(3, 4)]"], "steps": [{"line": 3, "caption": "P is immutable and isbits: the array holds the four numbers contiguously", "stack": [{"name": "Main", "vars": [{"name": "ps", "type": "Vector{P}", "changed": true, "to": "#p", "dangling": false, "ptr": true}]}], "heap": [{"name": "#p", "type": "Vector{P}", "changed": true, "items": [{"label": "x", "v": "1.0"}, {"label": "y", "v": "2.0"}, {"label": "x", "v": "3.0"}, {"label": "y", "v": "4.0"}]}], "static": []}, {"line": 4, "caption": "M is mutable: each element is a separate heap object; the array holds pointers", "stack": [{"name": "Main", "vars": [{"name": "ps", "type": "Vector{P}", "to": "#p", "dangling": false, "ptr": true}, {"name": "ms", "type": "Vector{M}", "changed": true, "to": "#m", "dangling": false, "ptr": true}]}], "heap": [{"name": "#p", "type": "Vector{P}", "items": [{"label": "x", "v": "1.0"}, {"label": "y", "v": "2.0"}, {"label": "x", "v": "3.0"}, {"label": "y", "v": "4.0"}]}, {"name": "#m", "type": "Vector{M}", "changed": true, "items": [{"to": "#m1", "dangling": false, "ptr": true}, {"to": "#m2", "dangling": false, "ptr": true}]}, {"name": "#m1", "type": "M", "changed": true, "items": [{"label": "x", "v": "1.0"}, {"label": "y", "v": "2.0"}]}, {"name": "#m2", "type": "M", "changed": true, "items": [{"label": "x", "v": "3.0"}, {"label": "y", "v": "4.0"}]}], "static": []}]}</script><div class="memviz-loading muted">Loading memory diagram…</div></div>
+<div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span> <span class="kt">P</span>
+</span><span class="ln"><span class="w">    </span><span class="n">x</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="w">    </span><span class="n">y</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="k">mutable</span><span class="w"> </span><span class="k">struct</span> <span class="kt">M</span>
+</span><span class="ln"><span class="w">    </span><span class="n">x</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="w">    </span><span class="n">y</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">isbitstype</span><span class="p">(</span><span class="n">P</span><span class="p">),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">isbitstype</span><span class="p">(</span><span class="n">M</span><span class="p">),</span><span class="w"> </span><span class="s">" "</span><span class="p">,</span><span class="w"> </span><span class="n">sizeof</span><span class="p">(</span><span class="n">P</span><span class="p">))</span>
+</span><span class="ln"><span class="n">ps</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">P</span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="mi">10</span><span class="o">^</span><span class="mi">6</span><span class="p">]</span>
+</span><span class="ln"><span class="n">ms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">M</span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="mi">10</span><span class="o">^</span><span class="mi">6</span><span class="p">]</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"Vector{P}: "</span><span class="p">,</span><span class="w"> </span><span class="n">Base</span><span class="o">.</span><span class="n">summarysize</span><span class="p">(</span><span class="n">ps</span><span class="p">)</span><span class="w"> </span><span class="o">÷</span><span class="w"> </span><span class="mi">1024</span><span class="p">,</span><span class="w"> </span><span class="s">" KiB;  Vector{M}: "</span><span class="p">,</span><span class="w"> </span><span class="n">Base</span><span class="o">.</span><span class="n">summarysize</span><span class="p">(</span><span class="n">ms</span><span class="p">)</span><span class="w"> </span><span class="o">÷</span><span class="w"> </span><span class="mi">1024</span><span class="p">,</span><span class="w"> </span><span class="s">" KiB"</span><span class="p">)</span>
+</span><span class="ln"><span class="n">sumx</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sum</span><span class="p">(</span><span class="n">e</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">e</span><span class="o">.</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">)</span>
+</span><span class="ln"><span class="n">sumx</span><span class="p">(</span><span class="n">ps</span><span class="p">);</span><span class="w"> </span><span class="n">sumx</span><span class="p">(</span><span class="n">ms</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"sum over Vector{P}: "</span><span class="p">,</span><span class="w"> </span><span class="n">round</span><span class="p">(</span><span class="nd">@elapsed</span><span class="p">(</span><span class="n">sumx</span><span class="p">(</span><span class="n">ps</span><span class="p">))</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1000</span><span class="p">;</span><span class="w"> </span><span class="n">digits</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="s">" ms"</span><span class="p">)</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="s">"sum over Vector{M}: "</span><span class="p">,</span><span class="w"> </span><span class="n">round</span><span class="p">(</span><span class="nd">@elapsed</span><span class="p">(</span><span class="n">sumx</span><span class="p">(</span><span class="n">ms</span><span class="p">))</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1000</span><span class="p">;</span><span class="w"> </span><span class="n">digits</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span><span class="w"> </span><span class="s">" ms"</span><span class="p">)</span>
+</span><span class="ln"><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">reinterpret</span><span class="p">(</span><span class="kt">Float64</span><span class="p">,</span><span class="w"> </span><span class="n">ps</span><span class="p">)</span><span class="w">          </span><span class="c"># view the same memory as plain Float64s: x1 y1 x2 y2 …</span>
+</span><span class="ln"><span class="n">println</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="mi">1</span><span class="o">:</span><span class="mi">4</span><span class="p">])</span>
+</span></code></pre><textarea class="raw" hidden>struct P
+    x::Float64
+    y::Float64
+end
+mutable struct M
+    x::Float64
+    y::Float64
+end
+println(isbitstype(P), &quot; &quot;, isbitstype(M), &quot; &quot;, sizeof(P))
+ps = [P(i, i) for i in 1:10^6]
+ms = [M(i, i) for i in 1:10^6]
+println(&quot;Vector{P}: &quot;, Base.summarysize(ps) ÷ 1024, &quot; KiB;  Vector{M}: &quot;, Base.summarysize(ms) ÷ 1024, &quot; KiB&quot;)
+sumx(v) = sum(e -&gt; e.x, v)
+sumx(ps); sumx(ms)
+println(&quot;sum over Vector{P}: &quot;, round(@elapsed(sumx(ps)) * 1000; digits=2), &quot; ms&quot;)
+println(&quot;sum over Vector{M}: &quot;, round(@elapsed(sumx(ms)) * 1000; digits=2), &quot; ms&quot;)
+v = reinterpret(Float64, ps)          # view the same memory as plain Float64s: x1 y1 x2 y2 …
+println(v[1:4])</textarea></div>
+<p>A <code>Vector{P}</code> is a single block of 16 MB of numbers that the processor streams through; a <code>Vector{M}</code> is 8 MB of pointers plus a million separate 16-byte objects with headers, scattered across memory. <code>reinterpret</code> shows that the isbits array really is just consecutive numbers. This is why numerical code in Julia favours <strong>small immutable structs</strong> (points, vectors, complex numbers, dual numbers, colours): they behave like built-in numbers.</p>
+<h2 id="exercises"><a class="anchor" href="#exercises">#</a>Exercises</h2>
+<div class="exercise" data-eid="07-composite-types-ex1" data-flags=""><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">A validated interval type</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Define an immutable type <code>Iv</code> (an interval of real numbers) with fields <code>lo::Float64</code> and <code>hi::Float64</code> and an <strong>inner constructor</strong> that throws an <code>ArgumentError</code> if <code>lo &gt; hi</code> or if either bound is <code>NaN</code>. Add an outer constructor <code>Iv(x)</code> for the degenerate interval <code>[x, x]</code>. Then write:</p>
+<ul>
+<li><code>width(a::Iv)</code> and <code>midpoint(a::Iv)</code>;</li>
+<li><code>overlap(a::Iv, b::Iv)</code>: the intersection as an <code>Iv</code>, or <code>nothing</code> if the intervals are disjoint (touching endpoints count as overlapping);</li>
+<li><code>hull(a::Iv, b::Iv)</code>: the smallest interval containing both;</li>
+<li>a <code>Base.show</code> method printing <code>[lo, hi]</code>, e.g. <code>[1.0, 2.5]</code>.</li>
+</ul></div><textarea class="ex-starter" hidden>struct Iv
+    lo::Float64
+    hi::Float64
+end
+width(a::Iv) = 0.0
+midpoint(a::Iv) = 0.0
+overlap(a::Iv, b::Iv) = nothing
+hull(a::Iv, b::Iv) = a</textarea><textarea class="ex-tests" hidden>a = Iv(1, 4); b = Iv(3, 6.5)
+@check_eq width(a) 3.0
+@check_eq midpoint(b) 4.75
+@check_eq overlap(a, b) Iv(3, 4)
+@check_eq overlap(a, Iv(5, 6)) nothing
+@check_eq overlap(a, Iv(4, 9)) Iv(4)
+@check_eq hull(a, Iv(-2, 0)) Iv(-2, 4)
+@check_throws ArgumentError Iv(2, 1)
+@check_throws ArgumentError Iv(NaN, 1)
+@check_eq sprint(show, Iv(1, 2.5)) &quot;[1.0, 2.5]&quot;
+@check_eq string(Iv(3)) &quot;[3.0, 3.0]&quot;
+check_done()</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · Julia 1.11 on Compiler Explorer · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 10 checks your code must pass</summary><div class="answer-body"><ul><li><code>@check_eq width(a) 3.0</code></li><li><code>@check_eq midpoint(b) 4.75</code></li><li><code>@check_eq overlap(a, b) Iv(3, 4)</code></li><li><code>@check_eq overlap(a, Iv(5, 6)) nothing</code></li><li><code>@check_eq overlap(a, Iv(4, 9)) Iv(4)</code></li><li><code>@check_eq hull(a, Iv(-2, 0)) Iv(-2, 4)</code></li><li><code>@check_throws ArgumentError Iv(2, 1)</code></li><li><code>@check_throws ArgumentError Iv(NaN, 1)</code></li><li><code>@check_eq sprint(show, Iv(1, 2.5)) &quot;[1.0, 2.5]&quot;</code></li><li><code>@check_eq string(Iv(3)) &quot;[3.0, 3.0]&quot;</code></li></ul><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Iv</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">);</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Iv</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mf">6.5</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">width</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="w"> </span><span class="mf">3.0</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">midpoint</span><span class="p">(</span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="mf">4.75</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">overlap</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="n">Iv</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">overlap</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">Iv</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">))</span><span class="w"> </span><span class="nb">nothing</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">overlap</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">Iv</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">9</span><span class="p">))</span><span class="w"> </span><span class="n">Iv</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">hull</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">Iv</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">))</span><span class="w"> </span><span class="n">Iv</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check_throws</span><span class="w"> </span><span class="kt">ArgumentError</span><span class="w"> </span><span class="n">Iv</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check_throws</span><span class="w"> </span><span class="kt">ArgumentError</span><span class="w"> </span><span class="n">Iv</span><span class="p">(</span><span class="nb">NaN</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">sprint</span><span class="p">(</span><span class="n">show</span><span class="p">,</span><span class="w"> </span><span class="n">Iv</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mf">2.5</span><span class="p">))</span><span class="w"> </span><span class="s">"[1.0, 2.5]"</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">string</span><span class="p">(</span><span class="n">Iv</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span><span class="w"> </span><span class="s">"[3.0, 3.0]"</span>
+</span><span class="ln"><span class="n">check_done</span><span class="p">()</span>
+</span></code></pre><textarea class="raw" hidden>a = Iv(1, 4); b = Iv(3, 6.5)
+@check_eq width(a) 3.0
+@check_eq midpoint(b) 4.75
+@check_eq overlap(a, b) Iv(3, 4)
+@check_eq overlap(a, Iv(5, 6)) nothing
+@check_eq overlap(a, Iv(4, 9)) Iv(4)
+@check_eq hull(a, Iv(-2, 0)) Iv(-2, 4)
+@check_throws ArgumentError Iv(2, 1)
+@check_throws ArgumentError Iv(NaN, 1)
+@check_eq sprint(show, Iv(1, 2.5)) &quot;[1.0, 2.5]&quot;
+@check_eq string(Iv(3)) &quot;[3.0, 3.0]&quot;
+check_done()</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span> <span class="kt">Iv</span>
+</span><span class="ln"><span class="w">    </span><span class="n">lo</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="w">    </span><span class="n">hi</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="w">    </span><span class="k">function</span><span class="w"> </span><span class="n">Iv</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span><span class="w"> </span><span class="n">hi</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="p">(</span><span class="n">isnan</span><span class="p">(</span><span class="n">lo</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">isnan</span><span class="p">(</span><span class="n">hi</span><span class="p">))</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">throw</span><span class="p">(</span><span class="kt">ArgumentError</span><span class="p">(</span><span class="s">"interval bounds must not be NaN"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">        </span><span class="n">lo</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">hi</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">throw</span><span class="p">(</span><span class="kt">ArgumentError</span><span class="p">(</span><span class="s">"lo = </span><span class="si">$lo</span><span class="s"> is greater than hi = </span><span class="si">$hi</span><span class="s">"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">new</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span><span class="w"> </span><span class="n">hi</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">Iv</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Iv</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">width</span><span class="p">(</span><span class="n">a</span><span class="o">::</span><span class="kt">Iv</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">hi</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">lo</span>
+</span><span class="ln"><span class="n">midpoint</span><span class="p">(</span><span class="n">a</span><span class="o">::</span><span class="kt">Iv</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">lo</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">hi</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">overlap</span><span class="p">(</span><span class="n">a</span><span class="o">::</span><span class="kt">Iv</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="o">::</span><span class="kt">Iv</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">lo</span><span class="p">,</span><span class="w"> </span><span class="n">hi</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">max</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">lo</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="o">.</span><span class="n">lo</span><span class="p">),</span><span class="w"> </span><span class="n">min</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">hi</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="o">.</span><span class="n">hi</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">lo</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">hi</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">Iv</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span><span class="w"> </span><span class="n">hi</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="nb">nothing</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">hull</span><span class="p">(</span><span class="n">a</span><span class="o">::</span><span class="kt">Iv</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="o">::</span><span class="kt">Iv</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Iv</span><span class="p">(</span><span class="n">min</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">lo</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="o">.</span><span class="n">lo</span><span class="p">),</span><span class="w"> </span><span class="n">max</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">hi</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="o">.</span><span class="n">hi</span><span class="p">))</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">io</span><span class="o">::</span><span class="kt">IO</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="o">::</span><span class="kt">Iv</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">print</span><span class="p">(</span><span class="n">io</span><span class="p">,</span><span class="w"> </span><span class="s">"["</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">lo</span><span class="p">,</span><span class="w"> </span><span class="s">", "</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">hi</span><span class="p">,</span><span class="w"> </span><span class="s">"]"</span><span class="p">)</span>
+</span></code></pre><textarea class="raw" hidden>struct Iv
+    lo::Float64
+    hi::Float64
+    function Iv(lo, hi)
+        (isnan(lo) || isnan(hi)) &amp;&amp; throw(ArgumentError(&quot;interval bounds must not be NaN&quot;))
+        lo &lt;= hi || throw(ArgumentError(&quot;lo = $lo is greater than hi = $hi&quot;))
+        return new(lo, hi)
+    end
+end
+Iv(x) = Iv(x, x)
+
+width(a::Iv) = a.hi - a.lo
+midpoint(a::Iv) = (a.lo + a.hi) / 2
+
+function overlap(a::Iv, b::Iv)
+    lo, hi = max(a.lo, b.lo), min(a.hi, b.hi)
+    return lo &lt;= hi ? Iv(lo, hi) : nothing
+end
+
+hull(a::Iv, b::Iv) = Iv(min(a.lo, b.lo), max(a.hi, b.hi))
+
+Base.show(io::IO, a::Iv) = print(io, &quot;[&quot;, a.lo, &quot;, &quot;, a.hi, &quot;]&quot;)</textarea></div><p><strong>Line by line.</strong> The inner constructor is the only way to build an <code>Iv</code>, so its two checks establish the invariant once for the whole program. NaN needs its own test because every comparison with NaN is false: <code>NaN &lt;= 1</code> is false, which would be caught, but <code>1 &lt;= NaN</code> is also false, and an explicit <code>isnan</code> check gives a clearer message. <code>new(lo, hi)</code> converts the arguments to the field types, so <code>Iv(1, 4)</code> stores <code>1.0</code> and <code>4.0</code>. The outer constructor <code>Iv(x)</code> simply calls the inner one. <code>overlap</code> takes the larger lower bound and the smaller upper bound; if they cross, there is no intersection, and otherwise constructing the result through <code>Iv</code> can't fail. Equality of results works out of the box (<code>overlap(a, b) == Iv(3, 4)</code>) because <code>Iv</code> is immutable and its fields are plain numbers. <code>Base.show</code> makes <code>println</code>, <code>string</code> and interpolation print intervals readably.</p></div></details></div>
+<div class="exercise" data-eid="07-composite-types-ex2" data-flags=""><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">A bank account with history</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>Define a <code>mutable struct Account</code> with fields <code>owner::String</code>, <code>balance::Int</code> (in cents) and <code>history::Vector{Int}</code> (every deposit as a positive number and every withdrawal as a negative number). Provide a constructor <code>Account(owner)</code> that starts empty. Write:</p>
+<ul>
+<li><code>deposit!(acc, amount)</code>: adds a positive amount (throw <code>ArgumentError</code> for <code>amount &lt;= 0</code>) and returns the account;</li>
+<li><code>withdraw!(acc, amount)</code>: subtracts a positive amount, throwing an <code>ErrorException</code> (via <code>error</code>) with the message <code>"insufficient funds"</code> if the balance would go negative, and leaving the account unchanged in that case;</li>
+<li><code>transfer!(from, to, amount)</code>: moves money between accounts, atomically: if the withdrawal fails, neither account changes.</li>
+</ul></div><textarea class="ex-starter" hidden>mutable struct Account
+    owner::String
+    balance::Int
+    history::Vector{Int}
+end
+Account(owner) = Account(owner, 0, Int[])
+deposit!(acc, amount) = acc
+withdraw!(acc, amount) = acc
+transfer!(from, to, amount) = nothing</textarea><textarea class="ex-tests" hidden>a = Account(&quot;Ada&quot;); b = Account(&quot;Bob&quot;)
+@check deposit!(a, 1000) === a
+withdraw!(a, 300)
+@check_eq a.balance 700
+@check_eq a.history [1000, -300]
+@check_throws ArgumentError deposit!(a, 0)
+@check_throws ErrorException withdraw!(a, 701)
+@check_eq a.balance 700
+@check_eq a.history [1000, -300]
+transfer!(a, b, 200)
+@check_eq (a.balance, b.balance) (500, 200)
+@check_throws ErrorException transfer!(b, a, 1000)
+@check_eq (a.balance, b.balance) (500, 200)
+@check_eq b.history [200]
+check_done()</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · Julia 1.11 on Compiler Explorer · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 11 checks your code must pass</summary><div class="answer-body"><ul><li><code>@check deposit!(a, 1000) === a</code></li><li><code>@check_eq a.balance 700</code></li><li><code>@check_eq a.history [1000, -300]</code></li><li><code>@check_throws ArgumentError deposit!(a, 0)</code></li><li><code>@check_throws ErrorException withdraw!(a, 701)</code></li><li><code>@check_eq a.balance 700</code></li><li><code>@check_eq a.history [1000, -300]</code></li><li><code>@check_eq (a.balance, b.balance) (500, 200)</code></li><li><code>@check_throws ErrorException transfer!(b, a, 1000)</code></li><li><code>@check_eq (a.balance, b.balance) (500, 200)</code></li><li><code>@check_eq b.history [200]</code></li></ul><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Account</span><span class="p">(</span><span class="s">"Ada"</span><span class="p">);</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Account</span><span class="p">(</span><span class="s">"Bob"</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="n">deposit!</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span><span class="p">)</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="n">a</span>
+</span><span class="ln"><span class="n">withdraw!</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="mi">300</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">balance</span><span class="w"> </span><span class="mi">700</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">history</span><span class="w"> </span><span class="p">[</span><span class="mi">1000</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">300</span><span class="p">]</span>
+</span><span class="ln"><span class="nd">@check_throws</span><span class="w"> </span><span class="kt">ArgumentError</span><span class="w"> </span><span class="n">deposit!</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check_throws</span><span class="w"> </span><span class="kt">ErrorException</span><span class="w"> </span><span class="n">withdraw!</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="mi">701</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">balance</span><span class="w"> </span><span class="mi">700</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">history</span><span class="w"> </span><span class="p">[</span><span class="mi">1000</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">300</span><span class="p">]</span>
+</span><span class="ln"><span class="n">transfer!</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="mi">200</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">balance</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="o">.</span><span class="n">balance</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="mi">500</span><span class="p">,</span><span class="w"> </span><span class="mi">200</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check_throws</span><span class="w"> </span><span class="kt">ErrorException</span><span class="w"> </span><span class="n">transfer!</span><span class="p">(</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">balance</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="o">.</span><span class="n">balance</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="mi">500</span><span class="p">,</span><span class="w"> </span><span class="mi">200</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check_eq</span><span class="w"> </span><span class="n">b</span><span class="o">.</span><span class="n">history</span><span class="w"> </span><span class="p">[</span><span class="mi">200</span><span class="p">]</span>
+</span><span class="ln"><span class="n">check_done</span><span class="p">()</span>
+</span></code></pre><textarea class="raw" hidden>a = Account(&quot;Ada&quot;); b = Account(&quot;Bob&quot;)
+@check deposit!(a, 1000) === a
+withdraw!(a, 300)
+@check_eq a.balance 700
+@check_eq a.history [1000, -300]
+@check_throws ArgumentError deposit!(a, 0)
+@check_throws ErrorException withdraw!(a, 701)
+@check_eq a.balance 700
+@check_eq a.history [1000, -300]
+transfer!(a, b, 200)
+@check_eq (a.balance, b.balance) (500, 200)
+@check_throws ErrorException transfer!(b, a, 1000)
+@check_eq (a.balance, b.balance) (500, 200)
+@check_eq b.history [200]
+check_done()</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">mutable</span><span class="w"> </span><span class="k">struct</span> <span class="kt">Account</span>
+</span><span class="ln"><span class="w">    </span><span class="n">owner</span><span class="o">::</span><span class="kt">String</span>
+</span><span class="ln"><span class="w">    </span><span class="n">balance</span><span class="o">::</span><span class="kt">Int</span>
+</span><span class="ln"><span class="w">    </span><span class="n">history</span><span class="o">::</span><span class="kt">Vector</span><span class="p">{</span><span class="kt">Int</span><span class="p">}</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">Account</span><span class="p">(</span><span class="n">owner</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Account</span><span class="p">(</span><span class="n">owner</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="kt">Int</span><span class="p">[])</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">deposit!</span><span class="p">(</span><span class="n">acc</span><span class="o">::</span><span class="kt">Account</span><span class="p">,</span><span class="w"> </span><span class="n">amount</span><span class="o">::</span><span class="kt">Integer</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">amount</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">throw</span><span class="p">(</span><span class="kt">ArgumentError</span><span class="p">(</span><span class="s">"deposit must be positive, got </span><span class="si">$amount</span><span class="s">"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="n">acc</span><span class="o">.</span><span class="n">balance</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">amount</span>
+</span><span class="ln"><span class="w">    </span><span class="n">push!</span><span class="p">(</span><span class="n">acc</span><span class="o">.</span><span class="n">history</span><span class="p">,</span><span class="w"> </span><span class="n">amount</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">acc</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">withdraw!</span><span class="p">(</span><span class="n">acc</span><span class="o">::</span><span class="kt">Account</span><span class="p">,</span><span class="w"> </span><span class="n">amount</span><span class="o">::</span><span class="kt">Integer</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">amount</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">throw</span><span class="p">(</span><span class="kt">ArgumentError</span><span class="p">(</span><span class="s">"withdrawal must be positive, got </span><span class="si">$amount</span><span class="s">"</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="n">acc</span><span class="o">.</span><span class="n">balance</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">amount</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">error</span><span class="p">(</span><span class="s">"insufficient funds"</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">acc</span><span class="o">.</span><span class="n">balance</span><span class="w"> </span><span class="o">-=</span><span class="w"> </span><span class="n">amount</span>
+</span><span class="ln"><span class="w">    </span><span class="n">push!</span><span class="p">(</span><span class="n">acc</span><span class="o">.</span><span class="n">history</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="n">amount</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">acc</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">transfer!</span><span class="p">(</span><span class="n">from</span><span class="o">::</span><span class="kt">Account</span><span class="p">,</span><span class="w"> </span><span class="n">to</span><span class="o">::</span><span class="kt">Account</span><span class="p">,</span><span class="w"> </span><span class="n">amount</span><span class="o">::</span><span class="kt">Integer</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">withdraw!</span><span class="p">(</span><span class="n">from</span><span class="p">,</span><span class="w"> </span><span class="n">amount</span><span class="p">)</span><span class="w">            </span><span class="c"># throws before anything changes if funds are short</span>
+</span><span class="ln"><span class="w">    </span><span class="n">deposit!</span><span class="p">(</span><span class="n">to</span><span class="p">,</span><span class="w"> </span><span class="n">amount</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nb">nothing</span>
+</span><span class="ln"><span class="k">end</span>
+</span></code></pre><textarea class="raw" hidden>mutable struct Account
+    owner::String
+    balance::Int
+    history::Vector{Int}
+end
+Account(owner) = Account(owner, 0, Int[])
+
+function deposit!(acc::Account, amount::Integer)
+    amount &gt; 0 || throw(ArgumentError(&quot;deposit must be positive, got $amount&quot;))
+    acc.balance += amount
+    push!(acc.history, amount)
+    return acc
+end
+
+function withdraw!(acc::Account, amount::Integer)
+    amount &gt; 0 || throw(ArgumentError(&quot;withdrawal must be positive, got $amount&quot;))
+    acc.balance &gt;= amount || error(&quot;insufficient funds&quot;)
+    acc.balance -= amount
+    push!(acc.history, -amount)
+    return acc
+end
+
+function transfer!(from::Account, to::Account, amount::Integer)
+    withdraw!(from, amount)            # throws before anything changes if funds are short
+    deposit!(to, amount)
+    return nothing
+end</textarea></div><p><strong>Line by line.</strong> The struct is <code>mutable</code> because an account's balance changes over time and every part of the program holding the account must see the same balance. The functions end in <code>!</code> because they modify their arguments, and <code>deposit!</code> returns the account so calls can be chained. Each function <strong>checks before it modifies</strong>: <code>withdraw!</code> tests the balance first, so a failed withdrawal leaves both the balance and the history untouched, which the tests verify. <code>transfer!</code> gets atomicity for free from that ordering: the withdrawal is the only step that can fail, and it happens first. (In a concurrent program you would also need a lock, Module 18.) Storing money as integer cents avoids the rounding errors of binary floating point (Module 2).</p></div></details></div>
+<h2 id="challenge-questions"><a class="anchor" href="#challenge-questions">#</a>Challenge questions</h2>
+<p><strong>1.</strong> Why does Julia make structs immutable by default, when most object-oriented languages make objects mutable?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>Immutability enables both correctness and speed. An immutable value can be shared freely without anyone modifying it behind your back, can be used safely as a dictionary key, and makes reasoning and threading simpler. For the compiler, an immutable isbits struct has no identity, so it can be copied, kept in registers, stored inline in arrays and passed without heap allocation, exactly like a number; a mutable object must live at a fixed heap address so that all references see its changes. Since most small data types (points, complex numbers, intervals, colours, parameters) are naturally values, immutability is the better default, with <code>mutable struct</code> available when state really must change in place.</p></div></details>
+<p><strong>2.</strong> A struct is declared <code>struct Spectrum; energies::AbstractVector; intensities::AbstractVector; end</code>. Why is this slow, and what are two ways to fix it?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p><code>AbstractVector</code> is an abstract type, so the compiler doesn't know the concrete type of the fields: every access returns a value of unknown type, and loops over them use dynamic dispatch. Fix 1: use concrete types, <code>Vector{Float64}</code>, if that is all you need. Fix 2: make the struct parametric, <code>struct Spectrum{V&lt;:AbstractVector}; energies::V; intensities::V; end</code> (or two parameters if the two vectors can differ), so that each instance has concrete field types while the struct still accepts ranges, views or GPU arrays (Module 8).</p></div></details>
+<p><strong>3.</strong> Inner constructors can enforce invariants for immutable types. Why is this weaker for mutable types, and what can you do about it?</p>
+<details class="answer"><summary>Answer</summary><div class="answer-body"><p>For a mutable struct, any code can assign to the fields after construction (<code>acc.balance = -5</code>), bypassing the constructor's checks. Options: keep the struct immutable and create new values; mark fields that must never change as <code>const</code> (Julia 1.8+); provide mutating functions (<code>deposit!</code>, <code>withdraw!</code>) that maintain the invariant and treat direct field assignment as private by convention; or overload <code>Base.setproperty!</code> for the type to validate assignments, which intercepts <code>x.field = value</code>.</p></div></details>
+<h2 id="module-project-an-ascii-ray-tracer"><a class="anchor" href="#module-project-an-ascii-ray-tracer">#</a>Module project: an ASCII ray tracer</h2>
+<p><strong>Goal.</strong> Render a small 3-D scene as ASCII art using <strong>ray tracing</strong>: for every character cell, shoot a ray from a camera through the cell, find the nearest sphere it hits, and choose a character from the brightness at that point. Build it from small immutable types:</p>
+<ol>
+<li><code>Vec3</code> with <code>+</code>, <code>-</code>, scalar <code>*</code>, <code>dot</code>, <code>norm</code> and <code>normalize</code>;</li>
+<li><code>Ray</code> (origin and unit direction), <code>Sphere</code> (centre, radius, albedo), <code>Light</code> (direction and intensity) and <code>Camera</code> (position and field of view);</li>
+<li>ray–sphere intersection by solving the quadratic |o + t d − c|² = r²;</li>
+<li>Lambertian (diffuse) shading with an ambient term and <strong>shadows</strong> (a shadow ray towards the light);</li>
+<li>a <code>render</code> function that returns a vector of strings, and a scene with a ground sphere and three spheres.</li>
+</ol>
+<details class="answer"><summary>Full solution with line-by-line explanation</summary><div class="answer-body"><div class="code runnable" data-lang="julia" data-mode="" data-flags=""><div class="code-head"><span class="code-label">Julia</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">struct</span> <span class="kt">Vec3</span>
+</span><span class="ln"><span class="w">    </span><span class="n">x</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="w">    </span><span class="n">y</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="w">    </span><span class="n">z</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">Base</span><span class="o">.:+</span><span class="p">(</span><span class="n">a</span><span class="o">::</span><span class="kt">Vec3</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="o">::</span><span class="kt">Vec3</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Vec3</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="o">.</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">y</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="o">.</span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">z</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="o">.</span><span class="n">z</span><span class="p">)</span>
+</span><span class="ln"><span class="n">Base</span><span class="o">.:-</span><span class="p">(</span><span class="n">a</span><span class="o">::</span><span class="kt">Vec3</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="o">::</span><span class="kt">Vec3</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Vec3</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">x</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="o">.</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">y</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="o">.</span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">z</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">b</span><span class="o">.</span><span class="n">z</span><span class="p">)</span>
+</span><span class="ln"><span class="n">Base</span><span class="o">.:*</span><span class="p">(</span><span class="n">s</span><span class="o">::</span><span class="kt">Real</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="o">::</span><span class="kt">Vec3</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Vec3</span><span class="p">(</span><span class="n">s</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">z</span><span class="p">)</span>
+</span><span class="ln"><span class="n">dot</span><span class="p">(</span><span class="n">a</span><span class="o">::</span><span class="kt">Vec3</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="o">::</span><span class="kt">Vec3</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">b</span><span class="o">.</span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">y</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">b</span><span class="o">.</span><span class="n">y</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">a</span><span class="o">.</span><span class="n">z</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">b</span><span class="o">.</span><span class="n">z</span>
+</span><span class="ln"><span class="n">norm</span><span class="p">(</span><span class="n">a</span><span class="o">::</span><span class="kt">Vec3</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sqrt</span><span class="p">(</span><span class="n">dot</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">))</span>
+</span><span class="ln"><span class="n">normalize</span><span class="p">(</span><span class="n">a</span><span class="o">::</span><span class="kt">Vec3</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">norm</span><span class="p">(</span><span class="n">a</span><span class="p">))</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">a</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span> <span class="kt">Ray</span>
+</span><span class="ln"><span class="w">    </span><span class="n">origin</span><span class="o">::</span><span class="kt">Vec3</span>
+</span><span class="ln"><span class="w">    </span><span class="n">dir</span><span class="o">::</span><span class="kt">Vec3</span><span class="w">                       </span><span class="c"># unit length</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Ray</span><span class="p">(</span><span class="n">o</span><span class="o">::</span><span class="kt">Vec3</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="o">::</span><span class="kt">Vec3</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">new</span><span class="p">(</span><span class="n">o</span><span class="p">,</span><span class="w"> </span><span class="n">normalize</span><span class="p">(</span><span class="n">d</span><span class="p">))</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln"><span class="n">at</span><span class="p">(</span><span class="n">r</span><span class="o">::</span><span class="kt">Ray</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">r</span><span class="o">.</span><span class="n">origin</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">r</span><span class="o">.</span><span class="n">dir</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span> <span class="kt">Sphere</span>
+</span><span class="ln"><span class="w">    </span><span class="n">center</span><span class="o">::</span><span class="kt">Vec3</span>
+</span><span class="ln"><span class="w">    </span><span class="n">radius</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="w">    </span><span class="n">albedo</span><span class="o">::</span><span class="kt">Float64</span><span class="w">                 </span><span class="c"># fraction of light reflected</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">struct</span> <span class="kt">Light</span>
+</span><span class="ln"><span class="w">    </span><span class="n">dir</span><span class="o">::</span><span class="kt">Vec3</span><span class="w">                       </span><span class="c"># direction TOWARDS the light, unit length</span>
+</span><span class="ln"><span class="w">    </span><span class="n">intensity</span><span class="o">::</span><span class="kt">Float64</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">Base</span><span class="o">.</span><span class="nd">@kwdef</span><span class="w"> </span><span class="k">struct</span> <span class="kt">Camera</span>
+</span><span class="ln"><span class="w">    </span><span class="n">position</span><span class="o">::</span><span class="kt">Vec3</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Vec3</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">4</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">fov</span><span class="o">::</span><span class="kt">Float64</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">60.0</span><span class="w">             </span><span class="c"># horizontal field of view in degrees</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="s">"Smallest positive t with the ray hitting the sphere, or nothing."</span>
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">ray_hit</span><span class="p">(</span><span class="n">r</span><span class="o">::</span><span class="kt">Ray</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="o">::</span><span class="kt">Sphere</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">oc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">r</span><span class="o">.</span><span class="n">origin</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">s</span><span class="o">.</span><span class="n">center</span>
+</span><span class="ln"><span class="w">    </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dot</span><span class="p">(</span><span class="n">oc</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="o">.</span><span class="n">dir</span><span class="p">)</span><span class="w">              </span><span class="c"># half the linear coefficient (dir has unit length)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dot</span><span class="p">(</span><span class="n">oc</span><span class="p">,</span><span class="w"> </span><span class="n">oc</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">s</span><span class="o">.</span><span class="n">radius</span><span class="o">^</span><span class="mi">2</span>
+</span><span class="ln"><span class="w">    </span><span class="n">disc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="o">^</span><span class="mi">2</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">c</span>
+</span><span class="ln"><span class="w">    </span><span class="n">disc</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">nothing</span>
+</span><span class="ln"><span class="w">    </span><span class="n">sq</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sqrt</span><span class="p">(</span><span class="n">disc</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="p">(</span><span class="o">-</span><span class="n">b</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">sq</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="n">b</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">sq</span><span class="p">)</span><span class="w">     </span><span class="c"># the nearer root first</span>
+</span><span class="ln"><span class="w">        </span><span class="n">t</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">1e-6</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">t</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nb">nothing</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">nearest_hit</span><span class="p">(</span><span class="n">r</span><span class="o">::</span><span class="kt">Ray</span><span class="p">,</span><span class="w"> </span><span class="n">scene</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">best_t</span><span class="p">,</span><span class="w"> </span><span class="n">best_s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Inf</span><span class="p">,</span><span class="w"> </span><span class="nb">nothing</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">scene</span>
+</span><span class="ln"><span class="w">        </span><span class="n">t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ray_hit</span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">)</span>
+</span><span class="ln"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="nb">nothing</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">best_t</span>
+</span><span class="ln"><span class="w">            </span><span class="n">best_t</span><span class="p">,</span><span class="w"> </span><span class="n">best_s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">s</span>
+</span><span class="ln"><span class="w">        </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">best_s</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nb">nothing</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="nb">nothing</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="n">best_t</span><span class="p">,</span><span class="w"> </span><span class="n">best_s</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">shade</span><span class="p">(</span><span class="n">r</span><span class="o">::</span><span class="kt">Ray</span><span class="p">,</span><span class="w"> </span><span class="n">scene</span><span class="p">,</span><span class="w"> </span><span class="n">light</span><span class="o">::</span><span class="kt">Light</span><span class="p">;</span><span class="w"> </span><span class="n">ambient</span><span class="o">=</span><span class="mf">0.08</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">hit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">nearest_hit</span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="n">scene</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">hit</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nb">nothing</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mf">0.0</span><span class="w">                       </span><span class="c"># background</span>
+</span><span class="ln"><span class="w">    </span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">hit</span>
+</span><span class="ln"><span class="w">    </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">at</span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">normalize</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">s</span><span class="o">.</span><span class="n">center</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">diffuse</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">max</span><span class="p">(</span><span class="n">dot</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">light</span><span class="o">.</span><span class="n">dir</span><span class="p">),</span><span class="w"> </span><span class="mf">0.0</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">diffuse</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">nearest_hit</span><span class="p">(</span><span class="n">Ray</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1e-4</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">light</span><span class="o">.</span><span class="n">dir</span><span class="p">),</span><span class="w"> </span><span class="n">scene</span><span class="p">)</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="nb">nothing</span>
+</span><span class="ln"><span class="w">        </span><span class="n">diffuse</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="w">                                   </span><span class="c"># something blocks the light: shadow</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">s</span><span class="o">.</span><span class="n">albedo</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">ambient</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">light</span><span class="o">.</span><span class="n">intensity</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">diffuse</span><span class="p">)</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">render</span><span class="p">(</span><span class="n">scene</span><span class="p">,</span><span class="w"> </span><span class="n">light</span><span class="p">,</span><span class="w"> </span><span class="n">cam</span><span class="o">::</span><span class="kt">Camera</span><span class="p">;</span><span class="w"> </span><span class="n">width</span><span class="o">=</span><span class="mi">72</span><span class="p">,</span><span class="w"> </span><span class="n">height</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">ramp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">" .,:;-=+*#%@"</span>
+</span><span class="ln"><span class="w">    </span><span class="n">aspect</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.5</span><span class="w">                                        </span><span class="c"># terminal characters are about twice as tall as wide</span>
+</span><span class="ln"><span class="w">    </span><span class="n">half</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tand</span><span class="p">(</span><span class="n">cam</span><span class="o">.</span><span class="n">fov</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">lines</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">String</span><span class="p">[]</span>
+</span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="n">height</span>
+</span><span class="ln"><span class="w">        </span><span class="n">line</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">Char</span><span class="p">[]</span>
+</span><span class="ln"><span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="n">width</span>
+</span><span class="ln"><span class="w">            </span><span class="n">u</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">col</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">0.5</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">width</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">half</span>
+</span><span class="ln"><span class="w">            </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">row</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">0.5</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">height</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">half</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">height</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">width</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">aspect</span>
+</span><span class="ln"><span class="w">            </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">shade</span><span class="p">(</span><span class="n">Ray</span><span class="p">(</span><span class="n">cam</span><span class="o">.</span><span class="n">position</span><span class="p">,</span><span class="w"> </span><span class="n">Vec3</span><span class="p">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)),</span><span class="w"> </span><span class="n">scene</span><span class="p">,</span><span class="w"> </span><span class="n">light</span><span class="p">)</span>
+</span><span class="ln"><span class="w">            </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">clamp</span><span class="p">(</span><span class="n">round</span><span class="p">(</span><span class="kt">Int</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">length</span><span class="p">(</span><span class="n">ramp</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)),</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">length</span><span class="p">(</span><span class="n">ramp</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span>
+</span><span class="ln"><span class="w">            </span><span class="n">push!</span><span class="p">(</span><span class="n">line</span><span class="p">,</span><span class="w"> </span><span class="n">ramp</span><span class="p">[</span><span class="n">k</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">])</span>
+</span><span class="ln"><span class="w">        </span><span class="k">end</span>
+</span><span class="ln"><span class="w">        </span><span class="n">push!</span><span class="p">(</span><span class="n">lines</span><span class="p">,</span><span class="w"> </span><span class="kt">String</span><span class="p">(</span><span class="n">line</span><span class="p">))</span>
+</span><span class="ln"><span class="w">    </span><span class="k">end</span>
+</span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">lines</span>
+</span><span class="ln"><span class="k">end</span>
+</span><span class="ln">
+</span><span class="ln"><span class="n">scene</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Sphere</span><span class="p">(</span><span class="n">Vec3</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1000</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="mf">1000.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.6</span><span class="p">),</span><span class="w">          </span><span class="c"># the ground: a huge sphere</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Sphere</span><span class="p">(</span><span class="n">Vec3</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.9</span><span class="p">),</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Sphere</span><span class="p">(</span><span class="n">Vec3</span><span class="p">(</span><span class="o">-</span><span class="mf">2.2</span><span class="p">,</span><span class="w"> </span><span class="mf">0.7</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="mf">0.7</span><span class="p">,</span><span class="w"> </span><span class="mf">0.8</span><span class="p">),</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Sphere</span><span class="p">(</span><span class="n">Vec3</span><span class="p">(</span><span class="mf">1.8</span><span class="p">,</span><span class="w"> </span><span class="mf">0.5</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mf">0.8</span><span class="p">),</span><span class="w"> </span><span class="mf">0.5</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">),</span>
+</span><span class="ln"><span class="p">]</span>
+</span><span class="ln"><span class="n">light</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Light</span><span class="p">(</span><span class="n">normalize</span><span class="p">(</span><span class="n">Vec3</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mf">1.5</span><span class="p">)),</span><span class="w"> </span><span class="mf">1.0</span><span class="p">)</span>
+</span><span class="ln"><span class="n">foreach</span><span class="p">(</span><span class="n">println</span><span class="p">,</span><span class="w"> </span><span class="n">render</span><span class="p">(</span><span class="n">scene</span><span class="p">,</span><span class="w"> </span><span class="n">light</span><span class="p">,</span><span class="w"> </span><span class="n">Camera</span><span class="p">()))</span>
+</span></code></pre><textarea class="raw" hidden>struct Vec3
+    x::Float64
+    y::Float64
+    z::Float64
+end
+Base.:+(a::Vec3, b::Vec3) = Vec3(a.x + b.x, a.y + b.y, a.z + b.z)
+Base.:-(a::Vec3, b::Vec3) = Vec3(a.x - b.x, a.y - b.y, a.z - b.z)
+Base.:*(s::Real, a::Vec3) = Vec3(s * a.x, s * a.y, s * a.z)
+dot(a::Vec3, b::Vec3) = a.x * b.x + a.y * b.y + a.z * b.z
+norm(a::Vec3) = sqrt(dot(a, a))
+normalize(a::Vec3) = (1 / norm(a)) * a
+
+struct Ray
+    origin::Vec3
+    dir::Vec3                       # unit length
+    Ray(o::Vec3, d::Vec3) = new(o, normalize(d))
+end
+at(r::Ray, t) = r.origin + t * r.dir
+
+struct Sphere
+    center::Vec3
+    radius::Float64
+    albedo::Float64                 # fraction of light reflected
+end
+
+struct Light
+    dir::Vec3                       # direction TOWARDS the light, unit length
+    intensity::Float64
+end
+
+Base.@kwdef struct Camera
+    position::Vec3 = Vec3(0, 1, -4)
+    fov::Float64 = 60.0             # horizontal field of view in degrees
+end
+
+&quot;Smallest positive t with the ray hitting the sphere, or nothing.&quot;
+function ray_hit(r::Ray, s::Sphere)
+    oc = r.origin - s.center
+    b = dot(oc, r.dir)              # half the linear coefficient (dir has unit length)
+    c = dot(oc, oc) - s.radius^2
+    disc = b^2 - c
+    disc &lt; 0 &amp;&amp; return nothing
+    sq = sqrt(disc)
+    for t in (-b - sq, -b + sq)     # the nearer root first
+        t &gt; 1e-6 &amp;&amp; return t
+    end
+    return nothing
+end
+
+function nearest_hit(r::Ray, scene)
+    best_t, best_s = Inf, nothing
+    for s in scene
+        t = ray_hit(r, s)
+        if t !== nothing &amp;&amp; t &lt; best_t
+            best_t, best_s = t, s
+        end
+    end
+    return best_s === nothing ? nothing : (best_t, best_s)
+end
+
+function shade(r::Ray, scene, light::Light; ambient=0.08)
+    hit = nearest_hit(r, scene)
+    hit === nothing &amp;&amp; return 0.0                       # background
+    t, s = hit
+    p = at(r, t)
+    n = normalize(p - s.center)
+    diffuse = max(dot(n, light.dir), 0.0)
+    if diffuse &gt; 0 &amp;&amp; nearest_hit(Ray(p + 1e-4 * n, light.dir), scene) !== nothing
+        diffuse = 0.0                                   # something blocks the light: shadow
+    end
+    return s.albedo * (ambient + light.intensity * diffuse)
+end
+
+function render(scene, light, cam::Camera; width=72, height=30)
+    ramp = &quot; .,:;-=+*#%@&quot;
+    aspect = 0.5                                        # terminal characters are about twice as tall as wide
+    half = tand(cam.fov / 2)
+    lines = String[]
+    for row in 1:height
+        line = Char[]
+        for col in 1:width
+            u = (2 * (col - 0.5) / width - 1) * half
+            v = (1 - 2 * (row - 0.5) / height) * half * height / width / aspect
+            b = shade(Ray(cam.position, Vec3(u, v, 1)), scene, light)
+            k = clamp(round(Int, b * (length(ramp) - 1)), 0, length(ramp) - 1)
+            push!(line, ramp[k + 1])
+        end
+        push!(lines, String(line))
+    end
+    return lines
+end
+
+scene = [
+    Sphere(Vec3(0, -1000, 0), 1000.0, 0.6),          # the ground: a huge sphere
+    Sphere(Vec3(0, 1, 0), 1.0, 0.9),
+    Sphere(Vec3(-2.2, 0.7, 1), 0.7, 0.8),
+    Sphere(Vec3(1.8, 0.5, -0.8), 0.5, 1.0),
+]
+light = Light(normalize(Vec3(-1, 2, -1.5)), 1.0)
+foreach(println, render(scene, light, Camera()))</textarea></div>
+<p><strong>Value types.</strong> <code>Vec3</code>, <code>Ray</code>, <code>Sphere</code>, <code>Light</code> and <code>Camera</code> are all immutable and isbits (or nearly), so creating millions of temporary vectors during rendering costs nothing: they live in registers. <code>Base.:+(a::Vec3, b::Vec3)</code> adds a <strong>method</strong> to the built-in <code>+</code> function, so <code>a + b</code> works for our vectors; Module 9 explains this properly. <code>Ray</code> has an inner constructor that normalises the direction, so every ray in the program has a unit direction, an invariant <code>ray_hit</code> relies on. <code>Camera</code> uses <code>@kwdef</code> for defaults.</p>
+<p><strong>Intersection.</strong> Substituting the ray o + t d into |p − c|² = r² gives t² + 2bt + c = 0 with b = (o − c)·d (since |d| = 1) and c = |o − c|² − r². The nearer positive root is the visible hit; the tiny threshold <code>1e-6</code> stops a ray from re-hitting the surface it starts on because of rounding. The function returns <code>nothing</code> for a miss, and <code>nearest_hit</code> keeps the smallest <code>t</code> over all spheres.</p>
+<p><strong>Shading.</strong> Lambert's law says a matte surface's brightness is proportional to cos θ = n · l between the surface normal and the light direction. A <strong>shadow ray</strong> from the hit point towards the light checks whether any sphere is in the way; it starts slightly above the surface (<code>p + 1e-4 n</code>) to avoid "shadow acne". The ambient term keeps shadows from being pitch black, and the albedo scales the result per sphere.</p>
+<p><strong>Rendering.</strong> Each character cell maps to a point on an image plane at distance 1 in front of the camera; <code>tand</code> is the tangent of an angle in degrees. Terminal characters are roughly twice as tall as they are wide, so the vertical coordinate is stretched by <code>1/aspect</code>. Brightness is mapped to a ramp of 12 characters from dark to bright. The ground is a sphere of radius 1000, a standard ray-tracing trick: near the camera its surface is practically flat. Try moving the light, adding spheres or changing the camera; real renderers add reflection and refraction by tracing further rays recursively from each hit point.</p></div></details>
+  <div class="module-done"><button class="btn" id="mark-done" data-mod="07-composite-types">Mark module as completed ✓</button></div>
+  <nav class="prevnext"><a class="prev" href="06-arrays-in-depth.html">← 06. Arrays in Depth</a><a class="next" href="../progress.html">See your progress →</a></nav>
+</article></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/memviz.js" defer></script>
+<script src="../assets/widgets.js" defer></script>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>
