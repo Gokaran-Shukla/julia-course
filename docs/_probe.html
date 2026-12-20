@@ -1,0 +1,31 @@
+<!DOCTYPE html><html><body><pre id="o">running…</pre><script>
+const src = `using LinearAlgebra, Printf, Statistics, Random, Test
+println("hello ", VERSION)
+A = [1.0 2; 3 4]
+@printf("det = %.3f\\n", det(A))
+f(x) = x^2
+@show f(3) mean([1,2,3])
+t = @elapsed sum(rand(10^6))
+println(stderr, "to stderr")
+@test 1 + 1 == 2
+println("threads ", Threads.nthreads())
+x = [1,2,3]; x[5]`;
+const ids = (new URLSearchParams(location.search).get("id") || "julia_1_12_7").split(",");
+(async () => {
+  let out = "";
+  for (const id of ids) {
+    const t0 = performance.now();
+    try {
+      const r = await fetch(`https://godbolt.org/api/compiler/${id}/compile`, {method:"POST",
+        headers:{"Content-Type":"application/json",Accept:"application/json"},
+        body: JSON.stringify({source: src, lang:"julia", options:{userArguments:"", executeParameters:{args:[],stdin:"",env:{JULIA_NUM_THREADS:"2"}},
+          compilerOptions:{executorRequest:true, skipAsm:true}, filters:{execute:true}, tools:[], libraries:[]}})});
+      const j = await r.json();
+      const L = a => (a||[]).map(x=>x.text).join("\n");
+      out += `=== ${id} ${Math.round(performance.now()-t0)} ms didExecute=${j.didExecute} code=${j.code}\nSTDOUT:\n${L(j.stdout)}\nSTDERR:\n${L(j.stderr)}\nBUILD:\n${L((j.buildResult||{}).stderr)}\n${L((j.buildResult||{}).stdout)}\nKEYS ${Object.keys(j)}\n`;
+    } catch (e) { out += `=== ${id} ERROR ${e}\n`; }
+    document.getElementById("o").textContent = out;
+  }
+  document.title = "DONE";
+})();
+</script></body></html>
