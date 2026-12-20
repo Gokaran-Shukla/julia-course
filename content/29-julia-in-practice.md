@@ -153,6 +153,7 @@ function fast_part(n)
 end
 work(n) = slow_part(n) + fast_part(10n)
 work(10)                                    # compile first
+Profile.init(n = 10^5, delay = 0.001)       # a small sample buffer (the default one takes ~80 MB)
 Profile.clear()
 @profile work(300_000)
 Profile.print(format=:flat, sortedby=:count, mincount=50, noisefloor=2)
@@ -289,7 +290,7 @@ check_done()
 :::
 
 :::exercise A testset of your own
-The function `rk2(f, u0, t0, t1, n)` below (given, and correct) integrates du/dt = f(u, t) with the second-order midpoint method. Write a function `rk2_tests()` that runs a `@testset` named `"rk2"` with **at least five** `@test`s of the kinds discussed in 29.2: an exact case, a convergence order, an invariant, an edge case and a type check with `@inferred`. It must return the testset object (the value of the `@testset` expression). The course tests check that your testset ran, that all your tests passed and that there are at least five of them, and they also run your testset against a broken version of `rk2` to check that it catches the bug.
+The function `rk2(f, u0, t0, t1, n)` below (given, and correct) integrates du/dt = f(u, t) with the second-order midpoint method. Write a function `rk2_tests(rk=rk2)` that runs a `@testset` named `"rk2"` on the integrator `rk` (call `rk(...)` inside, so that other integrators can be tested with the same suite) with **at least five** `@test`s of the kinds discussed in 29.2: an exact case, a convergence order, an invariant, an edge case and a type check with `@inferred`. It must return the testset object (the value of the `@testset` expression). The course tests check that your testset passes for `rk2` with at least five tests, and that it **fails** for a broken integrator, Euler's method.
 
 ```julia starter
 using Test
@@ -303,7 +304,7 @@ function rk2(f, u0, t0, t1, n)
     end
     return u
 end
-rk2_tests() = @testset "rk2" begin
+rk2_tests(rk=rk2) = @testset "rk2" begin
     @test true
 end
 ```
@@ -320,53 +321,52 @@ function rk2(f, u0, t0, t1, n)
     end
     return u
 end
-rk2_tests() = @testset "rk2" begin
+rk2_tests(rk=rk2) = @testset "rk2" begin
     # exact: the midpoint rule integrates u' = 2t exactly (the solution t² is quadratic)
-    @test rk2((u, t) -> 2t, 0.0, 0.0, 1.0, 3) ≈ 1.0
+    @test rk((u, t) -> 2t, 0.0, 0.0, 1.0, 3) ≈ 1.0
     # convergence order: error ratio ≈ 4 on u' = u
-    e(n) = abs(rk2((u, t) -> u, 1.0, 0.0, 1.0, n) - ℯ)
+    e(n) = abs(rk((u, t) -> u, 1.0, 0.0, 1.0, n) - ℯ)
     @test 3.8 < e(40) / e(80) < 4.2
-    # invariant: for u' = (v, -x) the energy x² + v² changes slowly, at O(h²) per unit time
-    rot(u, t) = [u[2], -u[1]]
-    u = rk2(rot, [1.0, 0.0], 0.0, 1.0, 1000)
+    # invariant: for u' = (v, -x) the norm x² + v² changes only at O(h²) per unit time
+    u = rk((u, t) -> [u[2], -u[1]], [1.0, 0.0], 0.0, 1.0, 1000)
     @test abs(sum(abs2, u) - 1) < 1e-5
-    # edge case: zero steps of zero length change nothing
-    @test rk2((u, t) -> u, 2.5, 0.0, 0.0, 1) == 2.5
+    # edge case: an interval of zero length changes nothing
+    @test rk((u, t) -> u, 2.5, 0.0, 0.0, 1) == 2.5
     # type stability and type preservation
-    @test @inferred(rk2((u, t) -> -u, 1.0f0, 0.0f0, 1.0f0, 10)) isa Float32
+    @test @inferred(rk((u, t) -> -u, 1.0f0, 0.0f0, 1.0f0, 10)) isa Float32
 end
 ```
 
 ```julia tests
 using Test
+counts(ts) = (c = Test.get_test_counts(ts); (c.passes + c.cumulative_passes, c.fails + c.errors + c.cumulative_fails + c.cumulative_errors))
 ts = rk2_tests()
 @check ts isa Test.DefaultTestSet
-c = Test.get_test_counts(ts)
-@check c.passes + c.cumulative_passes >= 5
-@check c.fails + c.errors + c.cumulative_fails + c.cumulative_errors == 0
-# a broken integrator (Euler's method, first order) must be caught by the student's tests
-rk2_good = rk2
-@eval function rk2(f, u0, t0, t1, n)
+passes, failures = counts(ts)
+@check passes >= 5
+@check failures == 0
+# Euler's method looks right but is only first order: a good test suite must catch it
+function euler(f, u0, t0, t1, n)
     h = (t1 - t0) / n; u, t = u0, t0
     for _ in 1:n
         u = u + h * f(u, t); t += h
     end
     return u
 end
-caught = try
+outer = Test.DefaultTestSet("course checks")   # run inside a parent testset: failures are recorded, not thrown
+Test.push_testset(outer)
+ts2 = try
     redirect_stdout(devnull) do
-        ts2 = rk2_tests()
-        c2 = Test.get_test_counts(ts2)
-        c2.fails + c2.errors + c2.cumulative_fails + c2.cumulative_errors > 0
+        rk2_tests(euler)
     end
-catch err
-    err isa Test.TestSetException                   # a failing top-level testset throws at the end
+finally
+    Test.pop_testset()
 end
-@check caught
+@check counts(ts2)[2] > 0
 check_done()
 ```
 
-**Line by line.** Each test checks something that is true for a correct second-order method and false for typical bugs: u′ = 2t has a quadratic solution, which the midpoint rule integrates exactly; the error ratio on u′ = u confirms second order; the rotation test checks an invariant (for this method the norm is not exactly conserved, so the tolerance must reflect the O(h²) error); a zero-length interval must return the input; and `@inferred` together with `isa Float32` checks both type stability and that the method doesn't promote `Float32` to `Float64`. The course tests replace `rk2` with Euler's method: a correct-looking but first-order integrator. Your exact-solution and convergence tests must fail for it. A failing top-level `@testset` throws a `TestSetException` after printing its summary, which the course test catches. The starter's single `@test true` passes for any implementation and so tests nothing.
+**Line by line.** Passing the integrator as an argument makes the suite reusable: the same tests can check a new implementation, a refactored one or a deliberately broken one. Each test checks something that holds for a correct second-order method and fails for typical bugs. u′ = 2t has a quadratic solution, which the midpoint rule integrates exactly. The error ratio on u′ = u confirms second order. The rotation test checks an invariant; for this method the norm isn't exactly conserved, so the tolerance must reflect the O(h²) error. A zero-length interval must return the input. `@inferred` together with `isa Float32` checks both type stability and that the method doesn't promote `Float32` to `Float64`. The course tests run your suite on Euler's method, a correct-looking but first-order integrator, inside a parent testset so that the failures are recorded instead of stopping the program; your exact-solution and convergence tests must fail for it. The starter's single `@test true` passes for any implementation and so tests nothing.
 :::
 
 ## Challenge questions

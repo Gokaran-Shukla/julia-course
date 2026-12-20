@@ -343,6 +343,7 @@ function lanczos_ground(H; k=80, rng=Xoshiro(1))
     end
     E = eigen(SymTridiagonal(α[1:m], β[1:m-1]))
     ψ = V[:, 1:m] * E.vectors[:, 1]
+    V = nothing; GC.gc()                     # free the Lanczos basis now: the online runner has little memory
     return E.values[1], ψ / norm(ψ)
 end
 
@@ -416,7 +417,7 @@ end
 
 - `hop` is the exercise's `apply_hop`, returning a zero sign instead of `nothing` so that it stays type-stable (Module 15).
 - `hubbard` enumerates the sector as pairs (up configuration, down configuration) in up-major order. Lookup dictionaries map each configuration to its index in its species' list, so the basis index of a pair is computed in O(1). The interaction is diagonal: `count_ones(a & b)` counts doubly occupied sites. Each up or down hop produces one off-diagonal entry with its sign; the triplets are assembled into a `SparseMatrixCSC` in one call (Module 24).
-- `lanczos_ground` keeps the Lanczos vectors (only 80 × 4900 numbers here) to reorthogonalise and to rebuild the ground-state vector from the tridiagonal eigenvector. It stops early if the Krylov space is exhausted (β ≈ 0), which happens for tiny sectors.
+- `lanczos_ground` keeps the Lanczos vectors (only 80 × 4900 numbers here) to reorthogonalise and to rebuild the ground-state vector from the tridiagonal eigenvector. It stops early if the Krylov space is exhausted (β ≈ 0), which happens for tiny sectors. The explicit `GC.gc()` returns memory promptly between the many diagonalizations, which matters only on memory-constrained machines such as the online runner.
 - The Heisenberg Hamiltonian in the S^z = 0 sector uses bits for spin up/down: aligned neighbours contribute +¼, anti-aligned ones −¼ and a spin flip with amplitude ½. It is small enough (70 states) for a dense `eigmin`.
 - The double occupancy is the expectation value of a diagonal operator, Σ|ψ_k|²·(number of doubly occupied sites in state k)/L. Equivalently, by the Hellmann–Feynman theorem, it is (1/L)·dE/dU, which you can check by finite differences of the energies.
 - The spin correlation is diagonal in this basis too: S^z_r = (n_r↑ − n_r↓)/2.

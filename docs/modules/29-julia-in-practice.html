@@ -214,6 +214,7 @@ println(&quot;which method: &quot;, @which mean_of_squares([1.0]))</textarea></d
 </span><span class="ln"><span class="k">end</span>
 </span><span class="ln"><span class="n">work</span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">slow_part</span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">fast_part</span><span class="p">(</span><span class="mi">10</span><span class="n">n</span><span class="p">)</span>
 </span><span class="ln"><span class="n">work</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="w">                                    </span><span class="c"># compile first</span>
+</span><span class="ln"><span class="n">Profile</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="o">^</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="n">delay</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.001</span><span class="p">)</span><span class="w">       </span><span class="c"># a small sample buffer (the default one takes ~80 MB)</span>
 </span><span class="ln"><span class="n">Profile</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
 </span><span class="ln"><span class="nd">@profile</span><span class="w"> </span><span class="n">work</span><span class="p">(</span><span class="mi">300_000</span><span class="p">)</span>
 </span><span class="ln"><span class="n">Profile</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="n">format</span><span class="o">=</span><span class="ss">:flat</span><span class="p">,</span><span class="w"> </span><span class="n">sortedby</span><span class="o">=</span><span class="ss">:count</span><span class="p">,</span><span class="w"> </span><span class="n">mincount</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span><span class="w"> </span><span class="n">noisefloor</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
@@ -234,6 +235,7 @@ function fast_part(n)
 end
 work(n) = slow_part(n) + fast_part(10n)
 work(10)                                    # compile first
+Profile.init(n = 10^5, delay = 0.001)       # a small sample buffer (the default one takes ~80 MB)
 Profile.clear()
 @profile work(300_000)
 Profile.print(format=:flat, sortedby=:count, mincount=50, noisefloor=2)</textarea></div>
@@ -437,7 +439,7 @@ check_done()</textarea></div></div></details><details class="answer"><summary>So
     end
     return B
 end</textarea></div><p><strong>Line by line.</strong> <code>float.(A)</code> creates the result with a floating-point element type matching the input (<code>Float32</code> stays <code>Float32</code>, integers become <code>Float64</code>): the one allocation that is required. The column norm is accumulated in a scalar of that element type, so no temporaries are created, and the zero test leaves zero columns untouched without introducing an <code>Int</code>. Multiplying by <code>inv_n</code> instead of dividing each element is a small classic optimisation. Looping down columns with <code>axes</code> follows the column-major memory order (Module 16) and works for any index range. The tests check values, type stability with <code>@inferred</code> from the Test library inside the course harness, the element type for <code>Float32</code> input, and that allocation stays at the size of the result. The starter allocates three temporaries per column and makes <code>n</code> an <code>Int</code> or a <code>Float64</code> depending on the data.</p></div></details></div>
-<div class="exercise" data-eid="29-julia-in-practice-ex2" data-flags=""><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">A testset of your own</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>The function <code>rk2(f, u0, t0, t1, n)</code> below (given, and correct) integrates du/dt = f(u, t) with the second-order midpoint method. Write a function <code>rk2_tests()</code> that runs a <code>@testset</code> named <code>"rk2"</code> with <strong>at least five</strong> <code>@test</code>s of the kinds discussed in 29.2: an exact case, a convergence order, an invariant, an edge case and a type check with <code>@inferred</code>. It must return the testset object (the value of the <code>@testset</code> expression). The course tests check that your testset ran, that all your tests passed and that there are at least five of them, and they also run your testset against a broken version of <code>rk2</code> to check that it catches the bug.</p></div><textarea class="ex-starter" hidden>using Test
+<div class="exercise" data-eid="29-julia-in-practice-ex2" data-flags=""><div class="ex-head"><span class="ex-tag">Exercise · auto-graded</span><span class="ex-title">A testset of your own</span><span class="ex-status">not solved yet</span></div><div class="ex-prompt"><p>The function <code>rk2(f, u0, t0, t1, n)</code> below (given, and correct) integrates du/dt = f(u, t) with the second-order midpoint method. Write a function <code>rk2_tests(rk=rk2)</code> that runs a <code>@testset</code> named <code>"rk2"</code> on the integrator <code>rk</code> (call <code>rk(...)</code> inside, so that other integrators can be tested with the same suite) with <strong>at least five</strong> <code>@test</code>s of the kinds discussed in 29.2: an exact case, a convergence order, an invariant, an edge case and a type check with <code>@inferred</code>. It must return the testset object (the value of the <code>@testset</code> expression). The course tests check that your testset passes for <code>rk2</code> with at least five tests, and that it <strong>fails</strong> for a broken integrator, Euler's method.</p></div><textarea class="ex-starter" hidden>using Test
 function rk2(f, u0, t0, t1, n)
     h = (t1 - t0) / n
     u, t = u0, t0
@@ -448,84 +450,84 @@ function rk2(f, u0, t0, t1, n)
     end
     return u
 end
-rk2_tests() = @testset &quot;rk2&quot; begin
+rk2_tests(rk=rk2) = @testset &quot;rk2&quot; begin
     @test true
 end</textarea><textarea class="ex-tests" hidden>using Test
+counts(ts) = (c = Test.get_test_counts(ts); (c.passes + c.cumulative_passes, c.fails + c.errors + c.cumulative_fails + c.cumulative_errors))
 ts = rk2_tests()
 @check ts isa Test.DefaultTestSet
-c = Test.get_test_counts(ts)
-@check c.passes + c.cumulative_passes &gt;= 5
-@check c.fails + c.errors + c.cumulative_fails + c.cumulative_errors == 0
-# a broken integrator (Euler&#x27;s method, first order) must be caught by the student&#x27;s tests
-rk2_good = rk2
-@eval function rk2(f, u0, t0, t1, n)
+passes, failures = counts(ts)
+@check passes &gt;= 5
+@check failures == 0
+# Euler&#x27;s method looks right but is only first order: a good test suite must catch it
+function euler(f, u0, t0, t1, n)
     h = (t1 - t0) / n; u, t = u0, t0
     for _ in 1:n
         u = u + h * f(u, t); t += h
     end
     return u
 end
-caught = try
+outer = Test.DefaultTestSet(&quot;course checks&quot;)   # run inside a parent testset: failures are recorded, not thrown
+Test.push_testset(outer)
+ts2 = try
     redirect_stdout(devnull) do
-        ts2 = rk2_tests()
-        c2 = Test.get_test_counts(ts2)
-        c2.fails + c2.errors + c2.cumulative_fails + c2.cumulative_errors &gt; 0
+        rk2_tests(euler)
     end
-catch err
-    err isa Test.TestSetException                   # a failing top-level testset throws at the end
+finally
+    Test.pop_testset()
 end
-@check caught
-check_done()</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · Julia 1.11 on Compiler Explorer · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 4 checks your code must pass</summary><div class="answer-body"><ul><li><code>@check ts isa Test.DefaultTestSet</code></li><li><code>@check c.passes + c.cumulative_passes &gt;= 5</code></li><li><code>@check c.fails + c.errors + c.cumulative_fails + c.cumulative_errors == 0</code></li><li><code>@check caught</code></li></ul><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">Test</span>
+@check counts(ts2)[2] &gt; 0
+check_done()</textarea><div class="ex-editor-wrap"></div><div class="ex-actions"><button class="btn ex-run">▶ Run tests</button><button class="btn ghost ex-reset">↺ Reset</button><span class="hint">Ctrl+Enter runs the tests · Julia 1.11 on Compiler Explorer · your code is saved in this browser</span></div><div class="ex-results" hidden></div><details class="answer"><summary>The 4 checks your code must pass</summary><div class="answer-body"><ul><li><code>@check ts isa Test.DefaultTestSet</code></li><li><code>@check passes &gt;= 5</code></li><li><code>@check failures == 0</code></li><li><code>@check counts(ts2)[2] &gt; 0</code></li></ul><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">Test</span>
+</span><span class="ln"><span class="n">counts</span><span class="p">(</span><span class="n">ts</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Test</span><span class="o">.</span><span class="n">get_test_counts</span><span class="p">(</span><span class="n">ts</span><span class="p">);</span><span class="w"> </span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">passes</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">c</span><span class="o">.</span><span class="n">cumulative_passes</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="o">.</span><span class="n">fails</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">c</span><span class="o">.</span><span class="n">errors</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">c</span><span class="o">.</span><span class="n">cumulative_fails</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">c</span><span class="o">.</span><span class="n">cumulative_errors</span><span class="p">))</span>
 </span><span class="ln"><span class="n">ts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rk2_tests</span><span class="p">()</span>
 </span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="n">ts</span><span class="w"> </span><span class="k">isa</span><span class="w"> </span><span class="n">Test</span><span class="o">.</span><span class="n">DefaultTestSet</span>
-</span><span class="ln"><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Test</span><span class="o">.</span><span class="n">get_test_counts</span><span class="p">(</span><span class="n">ts</span><span class="p">)</span>
-</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="n">c</span><span class="o">.</span><span class="n">passes</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">c</span><span class="o">.</span><span class="n">cumulative_passes</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">5</span>
-</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="n">c</span><span class="o">.</span><span class="n">fails</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">c</span><span class="o">.</span><span class="n">errors</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">c</span><span class="o">.</span><span class="n">cumulative_fails</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">c</span><span class="o">.</span><span class="n">cumulative_errors</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span>
-</span><span class="ln"><span class="c"># a broken integrator (Euler's method, first order) must be caught by the student's tests</span>
-</span><span class="ln"><span class="n">rk2_good</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rk2</span>
-</span><span class="ln"><span class="nd">@eval</span><span class="w"> </span><span class="k">function</span><span class="w"> </span><span class="n">rk2</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">u0</span><span class="p">,</span><span class="w"> </span><span class="n">t0</span><span class="p">,</span><span class="w"> </span><span class="n">t1</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span>
+</span><span class="ln"><span class="n">passes</span><span class="p">,</span><span class="w"> </span><span class="n">failures</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">counts</span><span class="p">(</span><span class="n">ts</span><span class="p">)</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="n">passes</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">5</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="n">failures</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span>
+</span><span class="ln"><span class="c"># Euler's method looks right but is only first order: a good test suite must catch it</span>
+</span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">euler</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">u0</span><span class="p">,</span><span class="w"> </span><span class="n">t0</span><span class="p">,</span><span class="w"> </span><span class="n">t1</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span>
 </span><span class="ln"><span class="w">    </span><span class="n">h</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">t1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t0</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">u0</span><span class="p">,</span><span class="w"> </span><span class="n">t0</span>
 </span><span class="ln"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="n">n</span>
 </span><span class="ln"><span class="w">        </span><span class="n">u</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">u</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">f</span><span class="p">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">);</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">h</span>
 </span><span class="ln"><span class="w">    </span><span class="k">end</span>
 </span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">u</span>
 </span><span class="ln"><span class="k">end</span>
-</span><span class="ln"><span class="n">caught</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">try</span>
+</span><span class="ln"><span class="n">outer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Test</span><span class="o">.</span><span class="n">DefaultTestSet</span><span class="p">(</span><span class="s">"course checks"</span><span class="p">)</span><span class="w">   </span><span class="c"># run inside a parent testset: failures are recorded, not thrown</span>
+</span><span class="ln"><span class="n">Test</span><span class="o">.</span><span class="n">push_testset</span><span class="p">(</span><span class="n">outer</span><span class="p">)</span>
+</span><span class="ln"><span class="n">ts2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">try</span>
 </span><span class="ln"><span class="w">    </span><span class="n">redirect_stdout</span><span class="p">(</span><span class="nb">devnull</span><span class="p">)</span><span class="w"> </span><span class="k">do</span>
-</span><span class="ln"><span class="w">        </span><span class="n">ts2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rk2_tests</span><span class="p">()</span>
-</span><span class="ln"><span class="w">        </span><span class="n">c2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Test</span><span class="o">.</span><span class="n">get_test_counts</span><span class="p">(</span><span class="n">ts2</span><span class="p">)</span>
-</span><span class="ln"><span class="w">        </span><span class="n">c2</span><span class="o">.</span><span class="n">fails</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">c2</span><span class="o">.</span><span class="n">errors</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">c2</span><span class="o">.</span><span class="n">cumulative_fails</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">c2</span><span class="o">.</span><span class="n">cumulative_errors</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span>
+</span><span class="ln"><span class="w">        </span><span class="n">rk2_tests</span><span class="p">(</span><span class="n">euler</span><span class="p">)</span>
 </span><span class="ln"><span class="w">    </span><span class="k">end</span>
-</span><span class="ln"><span class="k">catch</span><span class="w"> </span><span class="n">err</span>
-</span><span class="ln"><span class="w">    </span><span class="n">err</span><span class="w"> </span><span class="k">isa</span><span class="w"> </span><span class="n">Test</span><span class="o">.</span><span class="n">TestSetException</span><span class="w">                   </span><span class="c"># a failing top-level testset throws at the end</span>
+</span><span class="ln"><span class="k">finally</span>
+</span><span class="ln"><span class="w">    </span><span class="n">Test</span><span class="o">.</span><span class="n">pop_testset</span><span class="p">()</span>
 </span><span class="ln"><span class="k">end</span>
-</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="n">caught</span>
+</span><span class="ln"><span class="nd">@check</span><span class="w"> </span><span class="n">counts</span><span class="p">(</span><span class="n">ts2</span><span class="p">)[</span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span>
 </span><span class="ln"><span class="n">check_done</span><span class="p">()</span>
 </span></code></pre><textarea class="raw" hidden>using Test
+counts(ts) = (c = Test.get_test_counts(ts); (c.passes + c.cumulative_passes, c.fails + c.errors + c.cumulative_fails + c.cumulative_errors))
 ts = rk2_tests()
 @check ts isa Test.DefaultTestSet
-c = Test.get_test_counts(ts)
-@check c.passes + c.cumulative_passes &gt;= 5
-@check c.fails + c.errors + c.cumulative_fails + c.cumulative_errors == 0
-# a broken integrator (Euler&#x27;s method, first order) must be caught by the student&#x27;s tests
-rk2_good = rk2
-@eval function rk2(f, u0, t0, t1, n)
+passes, failures = counts(ts)
+@check passes &gt;= 5
+@check failures == 0
+# Euler&#x27;s method looks right but is only first order: a good test suite must catch it
+function euler(f, u0, t0, t1, n)
     h = (t1 - t0) / n; u, t = u0, t0
     for _ in 1:n
         u = u + h * f(u, t); t += h
     end
     return u
 end
-caught = try
+outer = Test.DefaultTestSet(&quot;course checks&quot;)   # run inside a parent testset: failures are recorded, not thrown
+Test.push_testset(outer)
+ts2 = try
     redirect_stdout(devnull) do
-        ts2 = rk2_tests()
-        c2 = Test.get_test_counts(ts2)
-        c2.fails + c2.errors + c2.cumulative_fails + c2.cumulative_errors &gt; 0
+        rk2_tests(euler)
     end
-catch err
-    err isa Test.TestSetException                   # a failing top-level testset throws at the end
+finally
+    Test.pop_testset()
 end
-@check caught
+@check counts(ts2)[2] &gt; 0
 check_done()</textarea></div></div></details><details class="answer"><summary>Solution with line-by-line explanation (try first!)</summary><div class="answer-body"><div class="code" data-lang="julia" data-mode="norun" data-flags=""><div class="code-head"><span class="code-label">Julia · display only</span><span class="code-actions"></span></div><pre><code><span class="ln"><span class="k">using</span><span class="w"> </span><span class="n">Test</span>
 </span><span class="ln"><span class="k">function</span><span class="w"> </span><span class="n">rk2</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="n">u0</span><span class="p">,</span><span class="w"> </span><span class="n">t0</span><span class="p">,</span><span class="w"> </span><span class="n">t1</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span>
 </span><span class="ln"><span class="w">    </span><span class="n">h</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">t1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t0</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">n</span>
@@ -537,20 +539,19 @@ check_done()</textarea></div></div></details><details class="answer"><summary>So
 </span><span class="ln"><span class="w">    </span><span class="k">end</span>
 </span><span class="ln"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">u</span>
 </span><span class="ln"><span class="k">end</span>
-</span><span class="ln"><span class="n">rk2_tests</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nd">@testset</span><span class="w"> </span><span class="s">"rk2"</span><span class="w"> </span><span class="k">begin</span>
+</span><span class="ln"><span class="n">rk2_tests</span><span class="p">(</span><span class="n">rk</span><span class="o">=</span><span class="n">rk2</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nd">@testset</span><span class="w"> </span><span class="s">"rk2"</span><span class="w"> </span><span class="k">begin</span>
 </span><span class="ln"><span class="w">    </span><span class="c"># exact: the midpoint rule integrates u' = 2t exactly (the solution t² is quadratic)</span>
-</span><span class="ln"><span class="w">    </span><span class="nd">@test</span><span class="w"> </span><span class="n">rk2</span><span class="p">((</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="mi">2</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="o">≈</span><span class="w"> </span><span class="mf">1.0</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@test</span><span class="w"> </span><span class="n">rk</span><span class="p">((</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="mi">2</span><span class="n">t</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w"> </span><span class="o">≈</span><span class="w"> </span><span class="mf">1.0</span>
 </span><span class="ln"><span class="w">    </span><span class="c"># convergence order: error ratio ≈ 4 on u' = u</span>
-</span><span class="ln"><span class="w">    </span><span class="n">e</span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">abs</span><span class="p">(</span><span class="n">rk2</span><span class="p">((</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nb">ℯ</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="n">e</span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">abs</span><span class="p">(</span><span class="n">rk</span><span class="p">((</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nb">ℯ</span><span class="p">)</span>
 </span><span class="ln"><span class="w">    </span><span class="nd">@test</span><span class="w"> </span><span class="mf">3.8</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">e</span><span class="p">(</span><span class="mi">40</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">e</span><span class="p">(</span><span class="mi">80</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">4.2</span>
-</span><span class="ln"><span class="w">    </span><span class="c"># invariant: for u' = (v, -x) the energy x² + v² changes slowly, at O(h²) per unit time</span>
-</span><span class="ln"><span class="w">    </span><span class="n">rot</span><span class="p">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="n">u</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span><span class="w"> </span><span class="o">-</span><span class="n">u</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span>
-</span><span class="ln"><span class="w">    </span><span class="n">u</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rk2</span><span class="p">(</span><span class="n">rot</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">],</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span><span class="p">)</span>
+</span><span class="ln"><span class="w">    </span><span class="c"># invariant: for u' = (v, -x) the norm x² + v² changes only at O(h²) per unit time</span>
+</span><span class="ln"><span class="w">    </span><span class="n">u</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rk</span><span class="p">((</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">[</span><span class="n">u</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span><span class="w"> </span><span class="o">-</span><span class="n">u</span><span class="p">[</span><span class="mi">1</span><span class="p">]],</span><span class="w"> </span><span class="p">[</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">],</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="mi">1000</span><span class="p">)</span>
 </span><span class="ln"><span class="w">    </span><span class="nd">@test</span><span class="w"> </span><span class="n">abs</span><span class="p">(</span><span class="n">sum</span><span class="p">(</span><span class="n">abs2</span><span class="p">,</span><span class="w"> </span><span class="n">u</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">1e-5</span>
-</span><span class="ln"><span class="w">    </span><span class="c"># edge case: zero steps of zero length change nothing</span>
-</span><span class="ln"><span class="w">    </span><span class="nd">@test</span><span class="w"> </span><span class="n">rk2</span><span class="p">((</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="mf">2.5</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mf">2.5</span>
+</span><span class="ln"><span class="w">    </span><span class="c"># edge case: an interval of zero length changes nothing</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@test</span><span class="w"> </span><span class="n">rk</span><span class="p">((</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="mf">2.5</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mf">2.5</span>
 </span><span class="ln"><span class="w">    </span><span class="c"># type stability and type preservation</span>
-</span><span class="ln"><span class="w">    </span><span class="nd">@test</span><span class="w"> </span><span class="nd">@inferred</span><span class="p">(</span><span class="n">rk2</span><span class="p">((</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="o">-</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0f0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0f0</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0f0</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">))</span><span class="w"> </span><span class="k">isa</span><span class="w"> </span><span class="kt">Float32</span>
+</span><span class="ln"><span class="w">    </span><span class="nd">@test</span><span class="w"> </span><span class="nd">@inferred</span><span class="p">(</span><span class="n">rk</span><span class="p">((</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="o">-</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0f0</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0f0</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0f0</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">))</span><span class="w"> </span><span class="k">isa</span><span class="w"> </span><span class="kt">Float32</span>
 </span><span class="ln"><span class="k">end</span>
 </span></code></pre><textarea class="raw" hidden>using Test
 function rk2(f, u0, t0, t1, n)
@@ -563,21 +564,20 @@ function rk2(f, u0, t0, t1, n)
     end
     return u
 end
-rk2_tests() = @testset &quot;rk2&quot; begin
+rk2_tests(rk=rk2) = @testset &quot;rk2&quot; begin
     # exact: the midpoint rule integrates u&#x27; = 2t exactly (the solution t² is quadratic)
-    @test rk2((u, t) -&gt; 2t, 0.0, 0.0, 1.0, 3) ≈ 1.0
+    @test rk((u, t) -&gt; 2t, 0.0, 0.0, 1.0, 3) ≈ 1.0
     # convergence order: error ratio ≈ 4 on u&#x27; = u
-    e(n) = abs(rk2((u, t) -&gt; u, 1.0, 0.0, 1.0, n) - ℯ)
+    e(n) = abs(rk((u, t) -&gt; u, 1.0, 0.0, 1.0, n) - ℯ)
     @test 3.8 &lt; e(40) / e(80) &lt; 4.2
-    # invariant: for u&#x27; = (v, -x) the energy x² + v² changes slowly, at O(h²) per unit time
-    rot(u, t) = [u[2], -u[1]]
-    u = rk2(rot, [1.0, 0.0], 0.0, 1.0, 1000)
+    # invariant: for u&#x27; = (v, -x) the norm x² + v² changes only at O(h²) per unit time
+    u = rk((u, t) -&gt; [u[2], -u[1]], [1.0, 0.0], 0.0, 1.0, 1000)
     @test abs(sum(abs2, u) - 1) &lt; 1e-5
-    # edge case: zero steps of zero length change nothing
-    @test rk2((u, t) -&gt; u, 2.5, 0.0, 0.0, 1) == 2.5
+    # edge case: an interval of zero length changes nothing
+    @test rk((u, t) -&gt; u, 2.5, 0.0, 0.0, 1) == 2.5
     # type stability and type preservation
-    @test @inferred(rk2((u, t) -&gt; -u, 1.0f0, 0.0f0, 1.0f0, 10)) isa Float32
-end</textarea></div><p><strong>Line by line.</strong> Each test checks something that is true for a correct second-order method and false for typical bugs: u′ = 2t has a quadratic solution, which the midpoint rule integrates exactly; the error ratio on u′ = u confirms second order; the rotation test checks an invariant (for this method the norm is not exactly conserved, so the tolerance must reflect the O(h²) error); a zero-length interval must return the input; and <code>@inferred</code> together with <code>isa Float32</code> checks both type stability and that the method doesn't promote <code>Float32</code> to <code>Float64</code>. The course tests replace <code>rk2</code> with Euler's method: a correct-looking but first-order integrator. Your exact-solution and convergence tests must fail for it. A failing top-level <code>@testset</code> throws a <code>TestSetException</code> after printing its summary, which the course test catches. The starter's single <code>@test true</code> passes for any implementation and so tests nothing.</p></div></details></div>
+    @test @inferred(rk((u, t) -&gt; -u, 1.0f0, 0.0f0, 1.0f0, 10)) isa Float32
+end</textarea></div><p><strong>Line by line.</strong> Passing the integrator as an argument makes the suite reusable: the same tests can check a new implementation, a refactored one or a deliberately broken one. Each test checks something that holds for a correct second-order method and fails for typical bugs. u′ = 2t has a quadratic solution, which the midpoint rule integrates exactly. The error ratio on u′ = u confirms second order. The rotation test checks an invariant; for this method the norm isn't exactly conserved, so the tolerance must reflect the O(h²) error. A zero-length interval must return the input. <code>@inferred</code> together with <code>isa Float32</code> checks both type stability and that the method doesn't promote <code>Float32</code> to <code>Float64</code>. The course tests run your suite on Euler's method, a correct-looking but first-order integrator, inside a parent testset so that the failures are recorded instead of stopping the program; your exact-solution and convergence tests must fail for it. The starter's single <code>@test true</code> passes for any implementation and so tests nothing.</p></div></details></div>
 <h2 id="challenge-questions"><a class="anchor" href="#challenge-questions">#</a>Challenge questions</h2>
 <p><strong>1.</strong> Your test suite passes, yet a user reports wrong results. Give three ways this happens even with "good coverage", and what to add.</p>
 <details class="answer"><summary>Answer</summary><div class="answer-body"><p>(1) The tests exercise the code with easy inputs (small sizes, simple values) and miss regimes such as large n, ill-conditioned matrices, <code>NaN</code>s, <code>Float32</code> or unusual array types; add randomised and edge-case tests over the input space the users actually have. (2) The tests compare with expected values taken from the code itself (golden values) rather than independent truths; replace them with exact solutions, invariants and convergence orders. (3) The bug lies in the combination of correct parts (wrong units between modules, a default argument changed, a convention mismatch such as row- versus column-major, or periodic versus antiperiodic boundaries); add end-to-end tests of whole workflows against known physical results. Line coverage only says code was executed, not that its output was checked.</p></div></details>
