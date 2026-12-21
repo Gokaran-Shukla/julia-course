@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this course, please cite it as below."
+type: software
+title: "Julia Mastery: Julia from first principles to high-performance scientific computing"
+authors:
+  - family-names: Shukla
+    given-names: Gokaran
+    orcid: "https://orcid.org/0000-0001-9332-3332"
+version: 1.0.0
+date-released: 2026-12-21
+url: "https://gokaran-shukla.github.io/julia-course/"
+repository-code: "https://github.com/Gokaran-Shukla/julia-course"
+license:
+  - CC-BY-4.0
+  - MIT
+keywords:
+  - Julia
+  - scientific computing
+  - high-performance computing
+  - numerical methods
+  - computational physics
+  - course

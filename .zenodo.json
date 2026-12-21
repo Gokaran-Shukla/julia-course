@@ -1,0 +1,16 @@
+{
+  "title": "Julia Mastery: Julia from first principles to high-performance scientific computing",
+  "upload_type": "lesson",
+  "description": "An interactive course in Julia in 29 modules (about 260 hours), from a first program to multiple dispatch, type-stable high-performance code, parallel computing, numerical methods and two research-style capstones (molecular dynamics and exact diagonalization of the Hubbard model). Every example runs in the browser; the course has 59 quizzes, 58 auto-graded exercises and 29 projects with full solutions. Website: https://gokaran-shukla.github.io/julia-course/",
+  "creators": [
+    {
+      "name": "Shukla, Gokaran",
+      "orcid": "0000-0001-9332-3332",
+    }
+  ],
+  "license": "cc-by-4.0",
+  "keywords": ["Julia", "scientific computing", "high-performance computing", "numerical methods", "computational physics", "course"],
+  "related_identifiers": [
+    {"identifier": "https://gokaran-shukla.github.io/julia-course/", "relation": "isDocumentedBy", "resource_type": "publication-other"}
+  ]
+}
